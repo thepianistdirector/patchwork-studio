@@ -1,6 +1,6 @@
 # Contributing to Patchwork Studio
 
-Welcome! Patchwork Studio is an open-source (`AGPL-3.0-only`) local-first visual builder for small, exportable applications. Contributions are welcome through **GitHub pull requests**. The project page on [Tanduna](https://tanduna.com) is not published yet; until it is, quests are claimed on GitHub issues.
+Welcome! Patchwork Studio is an open-source (`AGPL-3.0-only`) local-first visual builder for small, exportable applications. Quests are listed as tasks on **[Tanduna](https://tanduna.com/projects/patchwork-studio)** and as GitHub issues; contributions arrive as **GitHub pull requests**.
 
 ## Finding Work
 
