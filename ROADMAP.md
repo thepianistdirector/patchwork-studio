@@ -37,7 +37,7 @@ By **December 2027**, our target is that **any non-technical community organizer
 - **Out of scope (owner-ratified, `owner: 2026-12-08-patchwork-studio-patchwork-studio-out-of-scope-c12d3c`):**
   - Arbitrary user code execution inside project JSON.
   - Third-party runtime plugins or dynamic remote package loading.
-  - Cloud sync, Patchwork-hosted SaaS runtime, multi-tenant hosting, or hosted deployment automation.
+  - Cloud sync, Patchwork-hosted builder or runtime, multi-tenant hosting, or hosted deployment automation.
   - Extension marketplace or mobile-native packaging.
 
 ## 12-Month Quarterly Arc
