@@ -1,0 +1,93 @@
+{
+  "vision": "Every community group can own the software it runs on. A food bank, a tenant union or a volunteer crew builds the small app it needs by clicking, not coding: sign-up sheets with seat limits, request queues, lending logs, membership lists. Then it takes the app home as one folder that runs on an old laptop, a small single-board computer or its own server, with the data in a file it controls. No subscription can be raised, no account can be closed and no company can shut the tool down. Apps built today still open, upgrade and run years from now without losing a record, work in the languages people speak and with the tools they use to read a screen, and can be handed to a sister organization as easily as a document.",
+  "horizons": [
+    {
+      "label": "5 years",
+      "summary": "The Patchwork project file is an open, documented standard with more than one independent implementation, so community apps outlive any single tool, including this one. Thousands of groups run apps they fully own on hardware cheaper than one month of a typical software subscription, and networks of groups share app designs and data in the same open format with no central service in between.",
+      "goals": [
+        "The project file format is published as an open standard with at least two independent implementations that pass the same conformance suite.",
+        "An app built in 2027 opens, upgrades and runs in 2031 without losing a record.",
+        "Networks of food banks, tenant unions or clinics exchange data between their own apps in the shared open format, with no central service.",
+        "A non-technical organizer goes from an idea to a running, accessible, bilingual app their group owns in one afternoon.",
+        "Most maintainers of the project come from the organizations that use it."
+      ]
+    },
+    {
+      "label": "3 years",
+      "summary": "Patchwork Studio is the usual way a community group gets the software it needs without renting it. More than a hundred ready-made apps, written and maintained by organizers and contributors, cover intake, scheduling, lending, inventory, membership, small grants and emergency response, and every app works offline on a laptop in a shelter or rural hall.",
+      "goals": [
+        "More than 100 ready-made apps, maintained by organizers and contributors, cover intake, scheduling, lending, inventory, membership, small grants and emergency response.",
+        "Apps run fully offline on one laptop and move to the group's own server with one command when they grow.",
+        "The builder and every exported app work in English, Spanish, Portuguese and French.",
+        "Every app meets WCAG 2.2 AA out of the box, checked automatically on every change.",
+        "A group can hand a working app, with or without its data, to a sister organization as one folder."
+      ]
+    },
+    {
+      "label": "12 months",
+      "summary": "By the end of 2027 an organizer picks one of ten or more ready-made apps, adapts it in under 15 minutes and runs it on their own machine for years, upgrading it safely as needs change, with backups, roles, calendars, Spanish and accessibility built in. Version 1.0 is tested with 100,000 records and 100 people using it at once.",
+      "goals": [
+        "An organizer adapts a ready-made app in under 15 minutes and runs it on their own machine with no online account.",
+        "Apps that already hold records upgrade safely, with a preview of every change and an encrypted backup first.",
+        "Ten or more ready-made apps: volunteer shifts, mutual-aid requests, lending library, workshop booking, pantry inventory, event RSVPs and more.",
+        "Builder and apps work in English and Spanish, on phones, with a keyboard only and with screen readers.",
+        "Version 1.0 passes a 100,000-record, 100-concurrent-user test and a security review, with exports anyone can rebuild and verify."
+      ]
+    }
+  ],
+  "quarters": [
+    {
+      "label": "Q1 · Dec 2026–Feb 2027",
+      "status": "now",
+      "theme": "Build, try and take home one real app",
+      "summary": "Version 0.1: an organizer builds a volunteer shift sign-up app in the browser builder, tries it with test data, exports it and runs it with plain Node on SQLite or their own Postgres. A shift never gets more confirmed volunteers than it has seats, every confirmation is logged, other tools are told through signed messages, and automated tests prove the exported app behaves exactly like the preview. Six two-week waves, 52 quests.",
+      "goals": [
+        "Project files are checked for broken links and unsafe settings, with plain messages.",
+        "Data lives in one SQLite file or the group's Postgres, and confirming can never overbook a shift.",
+        "Volunteers sign up on a public page; coordinators log in, see lists and confirm people.",
+        "Signed messages reach the group's other tools, never a private address, and never lose a sign-up.",
+        "The browser builder edits tables, forms, lists, the confirm button and messages, starting from a template.",
+        "One click exports a standalone app, and tests prove it matches the preview."
+      ]
+    },
+    {
+      "label": "Q2 · Mar–May 2027",
+      "status": "next",
+      "theme": "Keep the app running for years",
+      "summary": "An app that holds real people's data must change without losing anything. Organizers can change an app that already holds records and upgrade it with a preview of exactly what will change, take encrypted backups with one command, export everything to spreadsheet files, run waitlists that promote people automatically, and give several coordinators different permissions. Four ready-made apps ship.",
+      "goals": [
+        "Safe upgrades of apps that already hold records, refusing anything that would lose data unless confirmed.",
+        "One-command encrypted backup and restore, plus export to CSV and JSON.",
+        "Waitlists that promote the next person automatically when a seat frees up.",
+        "Several coordinators with different permissions (admin, coordinator, viewer).",
+        "Four ready-made apps: volunteer shifts, mutual-aid requests, equipment lending library, workshop booking."
+      ]
+    },
+    {
+      "label": "Q3 · Jun–Aug 2027",
+      "status": "later",
+      "theme": "Calendars, Spanish and everyone included",
+      "summary": "People see shifts on a calendar or a board, track seats left without setup, and use the builder and exported apps in English or Spanish, on a phone, with a keyboard only or with a screen reader, checked automatically against WCAG 2.2 AA. Coordinators can see and resend failed messages, and contributors can add field types, views and actions through a reviewed extension kit.",
+      "goals": [
+        "Calendar and board views, printable rosters and seats-left counts with no setup.",
+        "English and Spanish throughout the builder and exported apps.",
+        "Automatic WCAG 2.2 AA checks on every screen, on every change.",
+        "A queue that retries failed messages and lets coordinators resend them.",
+        "A reviewed extension kit for new field types, views and actions, with no code inside project files."
+      ]
+    },
+    {
+      "label": "Q4 · Sep–Nov 2027",
+      "status": "later",
+      "theme": "Ten ready-made apps and version 1.0",
+      "summary": "An organizer picks one of ten or more ready-made apps, adapts it in under 15 minutes and runs it for years with step-by-step hosting guides. Version 1.0 is tested with 100,000 records and 100 people at once, passes a security review, and produces exports that anyone can rebuild and verify.",
+      "goals": [
+        "Ten or more ready-made apps, including pantry inventory, event RSVPs, facility repairs, expense approvals and membership renewals.",
+        "Step-by-step guides for running an app for years on a laptop, a small board or a home server.",
+        "A 100,000-record, 100-concurrent-user test on SQLite and Postgres passes on every release.",
+        "A security review of login, forged-request protection and message sending, with findings fixed.",
+        "Version 1.0 release candidate with exports anyone can rebuild and verify."
+      ]
+    }
+  ]
+}
