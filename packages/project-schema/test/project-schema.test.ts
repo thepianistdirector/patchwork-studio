@@ -180,9 +180,15 @@ describe("@patchwork-studio/project-schema", () => {
     badWebhookEvent.webhooks[0]!.event = "arbitrary.code" as never;
     expect(validateProjectSchema(badWebhookEvent).ok).toBe(false);
 
+    const queryWebhook = makeValidVolunteerProject();
+    queryWebhook.webhooks[0]!.url = "https://hooks.example.org?event=signup";
+    expect(validateProjectSchema(queryWebhook).ok).toBe(true);
+
     for (const badUrl of [
       "https://?",
       "https:///no-host",
+      "https://hooks.example.org:99999",
+      "https://[abc]/",
       "https://user:pass@hooks.example.org/hook",
       "https://not a url"
     ]) {

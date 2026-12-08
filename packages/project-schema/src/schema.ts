@@ -272,8 +272,7 @@ export const projectJsonSchema = {
           type: "string",
           minLength: 8,
           maxLength: 2048,
-          pattern:
-            "^https?://([a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?(\\.[a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?)*|\\[[0-9a-fA-F:]+\\])(:[0-9]{1,5})?(/\\S*)?$"
+          format: "webhook-http-url"
         },
         enabled: { type: "boolean" },
         secretEnvVar: { $ref: "#/$defs/envVarName" }

@@ -14,6 +14,21 @@ const ajv = new Ajv2020({
   strict: true
 });
 
+ajv.addFormat("webhook-http-url", (value: string): boolean => {
+  if (/\s/.test(value)) return false;
+  if (!/^https?:\/\/[^/?#@]/.test(value)) return false;
+  let parsed: URL;
+  try {
+    parsed = new URL(value);
+  } catch {
+    return false;
+  }
+  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return false;
+  if (!parsed.hostname) return false;
+  if (parsed.username !== "" || parsed.password !== "") return false;
+  return true;
+});
+
 const validateFn = ajv.compile<PatchworkProject>(projectJsonSchema);
 
 function mapAjvError(error: ErrorObject): SchemaDiagnostic {
