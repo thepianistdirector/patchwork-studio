@@ -35,10 +35,10 @@ Project JSON is declarative data and cannot contain executable code. In-reposito
 
 When these editor tasks are in scope, their writable Playwright specs and filtered commands are:
 
-- Data model: `apps/studio/e2e/data-model.spec.ts`; `pnpm e2e --project=studio --grep data-model`
-- Relations: `apps/studio/e2e/relations.spec.ts`; `pnpm e2e --project=studio --grep relations`
-- Form builder: `apps/studio/e2e/form-builder.spec.ts`; `pnpm e2e --project=studio --grep form-builder`
-- Saved views: `apps/studio/e2e/saved-views.spec.ts`; `pnpm e2e --project=studio --grep saved-views`
-- Action editor: `apps/studio/e2e/action-editor.spec.ts`; `pnpm e2e --project=studio --grep action-editor`
+- Data model: `apps/studio/e2e/data-model.spec.ts`; `pnpm --filter @patchwork-studio/studio e2e -- --grep data-model`
+- Relations: `apps/studio/e2e/relations.spec.ts`; `pnpm --filter @patchwork-studio/studio e2e -- --grep relations`
+- Form builder: `apps/studio/e2e/form-builder.spec.ts`; `pnpm --filter @patchwork-studio/studio e2e -- --grep form-builder`
+- Saved views: `apps/studio/e2e/saved-views.spec.ts`; `pnpm --filter @patchwork-studio/studio e2e -- --grep saved-views`
+- Action editor: `apps/studio/e2e/action-editor.spec.ts`; `pnpm --filter @patchwork-studio/studio e2e -- --grep action-editor`
 
 Each filter must discover and execute at least one relevant assertion-bearing test; zero tests fails the task. Run focused checks first, then every required task command. Report actual changed paths, base, commands, pass/fail/not-run results, runtime evidence, and remaining gates. Local simulation is not hosted CI, and a local candidate is not a release.

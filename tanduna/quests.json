@@ -214,7 +214,7 @@
         "apps/studio/**",
         "docs/extensions.md"
       ],
-      "test_command": "pnpm --filter @patchwork-studio/studio test && pnpm e2e --project=studio",
+      "test_command": "pnpm --filter @patchwork-studio/studio test && pnpm --filter @patchwork-studio/studio e2e",
       "expected_deliverable": "Merged PR with React + Vite Studio UI, volunteer template, Playwright specs, and extension contract docs.",
       "difficulty": "advanced",
       "depends_on": ["PS-Q08", "PS-Q09"],
