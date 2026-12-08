@@ -107,30 +107,39 @@ export const projectJsonSchema = {
       ]
     },
     fieldDef: {
-      type: "object",
-      additionalProperties: false,
-      required: ["id", "label", "type", "required"],
-      properties: {
-        id: { $ref: "#/$defs/opaqueId" },
-        label: { type: "string", minLength: 1, maxLength: 120 },
-        type: {
-          type: "string",
-          enum: ["text", "email", "integer", "number", "boolean", "date", "enum"]
-        },
-        required: { type: "boolean" },
-        options: {
-          type: "array",
-          minItems: 1,
-          uniqueItems: true,
-          items: { type: "string", minLength: 1, maxLength: 80 }
-        },
-        helpText: { type: "string", maxLength: 300 }
-      },
-      allOf: [
+      oneOf: [
         {
-          if: { properties: { type: { const: "enum" } }, required: ["type"] },
-          then: { required: ["options"] },
-          else: { not: { required: ["options"] } }
+          type: "object",
+          additionalProperties: false,
+          required: ["id", "label", "type", "required", "options"],
+          properties: {
+            id: { $ref: "#/$defs/opaqueId" },
+            label: { type: "string", minLength: 1, maxLength: 120 },
+            type: { const: "enum" },
+            required: { type: "boolean" },
+            options: {
+              type: "array",
+              minItems: 1,
+              uniqueItems: true,
+              items: { type: "string", minLength: 1, maxLength: 80 }
+            },
+            helpText: { type: "string", maxLength: 300 }
+          }
+        },
+        {
+          type: "object",
+          additionalProperties: false,
+          required: ["id", "label", "type", "required"],
+          properties: {
+            id: { $ref: "#/$defs/opaqueId" },
+            label: { type: "string", minLength: 1, maxLength: 120 },
+            type: {
+              type: "string",
+              enum: ["text", "email", "integer", "number", "boolean", "date"]
+            },
+            required: { type: "boolean" },
+            helpText: { type: "string", maxLength: 300 }
+          }
         }
       ]
     },
