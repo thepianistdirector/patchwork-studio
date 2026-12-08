@@ -6,7 +6,7 @@ Patchwork Studio aims to end SaaS lock-in for community groups and small teams: 
 
 **Status:** Foundation stage (2026-12-08). The `pnpm` workspace and `@patchwork-studio/project-schema` (the canonical JSON Schema 2020-12 project contract and its validator, quest `PS-Q01`, PR #16) are merged. There is no runnable builder or exported app yet. The next quest is `PS-Q02` (issue #3). See [PROGRESS.md](PROGRESS.md) for current merged work and [ROADMAP.md](ROADMAP.md) for the full 12-month vision and quarterly arc.
 
-[Project on Tanduna](https://tanduna.com/projects/patchwork-studio) · [12-Month Roadmap](ROADMAP.md) · [Open Quests (`tanduna/quests.json`)](tanduna/quests.json) · [GitHub Issues](https://github.com/thepianistdirector/patchwork-studio/issues?q=is%3Aissue+is%3Aopen+label%3Aquest)
+[12-Month Roadmap](ROADMAP.md) · [Open Quests (`tanduna/quests.json`)](tanduna/quests.json) · [GitHub Issues](https://github.com/thepianistdirector/patchwork-studio/issues?q=is%3Aissue+is%3Aopen+label%3Aquest)
 
 ![AI-generated concept reference for Patchwork Studio](https://tanduna.com/project-references/patchwork-studio-concept.png)
 
@@ -39,11 +39,11 @@ pnpm test
 
 ## How to Contribute
 
-You can contribute either through **[Tanduna](https://tanduna.com/projects/patchwork-studio)** or directly via a **GitHub pull request**:
+Contribute through a **GitHub pull request**. The project page on [Tanduna](https://tanduna.com) is not published yet; until it is, GitHub issues are where quests are claimed.
 
 1. Browse open quests in [`tanduna/quests.json`](tanduna/quests.json) or GitHub issues labeled [`quest`](https://github.com/thepianistdirector/patchwork-studio/issues?q=is%3Aissue+is%3Aopen+label%3Aquest) (start with [`good first issue`](https://github.com/thepianistdirector/patchwork-studio/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) for beginner-friendly entry points).
 2. Read [CONTRIBUTING.md](CONTRIBUTING.md), [AGENTS.md](AGENTS.md), and [`skills/patchwork-studio-contribution/SKILL.md`](skills/patchwork-studio-contribution/SKILL.md).
-3. Comment on the issue or pick up the quest on Tanduna, implement a focused test-first branch, and run the quest's `test_command`.
+3. Comment on the quest's GitHub issue to claim it, implement a focused test-first branch, and run the quest's `test_command`.
 4. Open a pull request linking the issue/quest, stating exact commands run and observed results, and disclosing any coding-agent assistance.
 
 Code, tests, accessibility improvements, documentation, and templates with compatible licenses are all welcome.

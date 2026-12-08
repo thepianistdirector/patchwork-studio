@@ -25,7 +25,7 @@ By **December 2027**, our target is that **any non-technical community organizer
 ## Target Users and First Contributors
 
 - **First users:** Community organizers and small teams starting with volunteer shift coordination, expanding across mutual aid, clinics, lending libraries, and neighborhood groups (`owner: 2026-12-08-patchwork-studio-patchwork-studio-audience-98bc18`).
-- **First contributors:** TypeScript, React, SQLite, and Postgres developers on [Tanduna](https://tanduna.com/projects/patchwork-studio) and GitHub building bounded, test-first packages and community templates.
+- **First contributors:** TypeScript, React, SQLite, and Postgres developers on Tanduna and GitHub building bounded, test-first packages and community templates.
 
 ## Scope Boundary (Guardrails We Will Not Violate)
 

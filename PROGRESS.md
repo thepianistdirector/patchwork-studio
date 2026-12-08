@@ -29,4 +29,4 @@ Honest snapshot of what is merged, in progress, and ready for contributors.
 
 - See [`tanduna/quests.json`](tanduna/quests.json) (12 bounded quests) and GitHub issues labeled `quest` / `good first issue`.
 - `PS-Q02` (Issue #3, `good first issue`) is unblocked. Draft PR #17 holds a first implementation with three open review findings listed on the PR; a contributor can finish it or start fresh.
-- Every later quest depends on `PS-Q02` or `PS-Q03` (see `depends_on` in the catalog).
+- Every later quest depends on `PS-Q02` or `PS-Q03`, directly or transitively (see `depends_on` in the catalog).

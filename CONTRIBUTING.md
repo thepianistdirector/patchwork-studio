@@ -1,6 +1,6 @@
 # Contributing to Patchwork Studio
 
-Welcome! Patchwork Studio is an open-source (`AGPL-3.0-only`) local-first visual builder for small, exportable applications. Contributions are welcome via **[Tanduna](https://tanduna.com/projects/patchwork-studio)** quests or directly through **GitHub pull requests**.
+Welcome! Patchwork Studio is an open-source (`AGPL-3.0-only`) local-first visual builder for small, exportable applications. Contributions are welcome through **GitHub pull requests**. The project page on [Tanduna](https://tanduna.com) is not published yet; until it is, quests are claimed on GitHub issues.
 
 ## Finding Work
 
@@ -12,7 +12,7 @@ Welcome! Patchwork Studio is an open-source (`AGPL-3.0-only`) local-first visual
 ## Pull Request Flow
 
 1. Fork the repository (or branch if you have push access) from the latest `main`.
-2. Comment on the linked GitHub issue or claim the quest on Tanduna to avoid duplicated work.
+2. Comment on the linked GitHub issue to claim the quest and avoid duplicated work.
 3. Write a failing test or check first whenever practical, then implement the smallest coherent change that meets the acceptance criteria.
 4. Run the quest's `test_command` plus `node scripts/validate-quests.mjs` if you modified `tanduna/quests.json`.
 5. Open a pull request that:
