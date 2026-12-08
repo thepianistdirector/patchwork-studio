@@ -169,7 +169,8 @@
         "The duplicate-ID diagnostic points to the second occurrence, and its message names the first one's path."
       ],
       "scope_paths": [
-        "packages/project-schema/**"
+        "packages/project-schema/**",
+        "pnpm-lock.yaml"
       ],
       "test_command": "pnpm --filter @patchwork-studio/project-schema... test",
       "expected_deliverable": "Merged pull request that meets every acceptance criterion with CI validate green.",
@@ -201,7 +202,8 @@
         "The volunteer example still passes with zero diagnostics."
       ],
       "scope_paths": [
-        "packages/project-schema/**"
+        "packages/project-schema/**",
+        "pnpm-lock.yaml"
       ],
       "test_command": "pnpm --filter @patchwork-studio/project-schema... test",
       "expected_deliverable": "Merged pull request that meets every acceptance criterion with CI validate green.",
@@ -233,7 +235,8 @@
         "The package README section documents the command with one example."
       ],
       "scope_paths": [
-        "packages/project-schema/**"
+        "packages/project-schema/**",
+        "pnpm-lock.yaml"
       ],
       "test_command": "pnpm --filter @patchwork-studio/project-schema... test",
       "expected_deliverable": "Merged pull request that meets every acceptance criterion with CI validate green.",
@@ -266,7 +269,8 @@
       "scope_paths": [
         "docs/project-format.md",
         "CONTRIBUTING.md",
-        "packages/project-schema/test/**"
+        "packages/project-schema/test/**",
+        "pnpm-lock.yaml"
       ],
       "test_command": "pnpm --filter @patchwork-studio/project-schema... test",
       "expected_deliverable": "Merged pull request that meets every acceptance criterion with CI validate green.",
@@ -300,7 +304,8 @@
         "A version-99 file returns UNSUPPORTED_SCHEMA_VERSION."
       ],
       "scope_paths": [
-        "packages/project-schema/**"
+        "packages/project-schema/**",
+        "pnpm-lock.yaml"
       ],
       "test_command": "pnpm --filter @patchwork-studio/project-schema... test",
       "expected_deliverable": "Merged pull request that meets every acceptance criterion with CI validate green.",
@@ -363,7 +368,8 @@
         "Status and other fields not on the form cannot be set through a submission (test included)."
       ],
       "scope_paths": [
-        "packages/core/**"
+        "packages/core/**",
+        "pnpm-lock.yaml"
       ],
       "test_command": "pnpm --filter @patchwork-studio/core... test",
       "expected_deliverable": "Merged pull request that meets every acceptance criterion with CI validate green.",
@@ -395,7 +401,8 @@
         "A patch that only fixes a name passes and returns the cleaned value."
       ],
       "scope_paths": [
-        "packages/core/**"
+        "packages/core/**",
+        "pnpm-lock.yaml"
       ],
       "test_command": "pnpm --filter @patchwork-studio/core... test",
       "expected_deliverable": "Merged pull request that meets every acceptance criterion with CI validate green.",
@@ -425,7 +432,8 @@
         "Functions are pure (same input gives the same output; no I/O)."
       ],
       "scope_paths": [
-        "packages/core/**"
+        "packages/core/**",
+        "pnpm-lock.yaml"
       ],
       "test_command": "pnpm --filter @patchwork-studio/core... test",
       "expected_deliverable": "Merged pull request that meets every acceptance criterion with CI validate green.",
@@ -456,7 +464,8 @@
         "No function reads the clock itself; time is passed in."
       ],
       "scope_paths": [
-        "packages/core/**"
+        "packages/core/**",
+        "pnpm-lock.yaml"
       ],
       "test_command": "pnpm --filter @patchwork-studio/core... test",
       "expected_deliverable": "Merged pull request that meets every acceptance criterion with CI validate green.",
@@ -487,7 +496,8 @@
         "An empty record list returns an empty result, not an error."
       ],
       "scope_paths": [
-        "packages/core/**"
+        "packages/core/**",
+        "pnpm-lock.yaml"
       ],
       "test_command": "pnpm --filter @patchwork-studio/core... test",
       "expected_deliverable": "Merged pull request that meets every acceptance criterion with CI validate green.",
@@ -518,7 +528,8 @@
         "Grouping never changes the input."
       ],
       "scope_paths": [
-        "packages/core/**"
+        "packages/core/**",
+        "pnpm-lock.yaml"
       ],
       "test_command": "pnpm --filter @patchwork-studio/core... test",
       "expected_deliverable": "Merged pull request that meets every acceptance criterion with CI validate green.",
@@ -617,7 +628,8 @@
         "A test shows a value with quotes and `; DROP TABLE` is stored literally."
       ],
       "scope_paths": [
-        "packages/storage/**"
+        "packages/storage/**",
+        "pnpm-lock.yaml"
       ],
       "test_command": "pnpm --filter @patchwork-studio/storage... test",
       "expected_deliverable": "Merged pull request that meets every acceptance criterion with CI validate green.",
@@ -648,7 +660,8 @@
         "A test forces an error after the status update and shows the transaction left no trace."
       ],
       "scope_paths": [
-        "packages/storage/**"
+        "packages/storage/**",
+        "pnpm-lock.yaml"
       ],
       "test_command": "pnpm --filter @patchwork-studio/storage... test",
       "expected_deliverable": "Merged pull request that meets every acceptance criterion with CI validate green.",
@@ -678,7 +691,8 @@
         "The contract suite gains these cases and the in-memory adapter passes them too."
       ],
       "scope_paths": [
-        "packages/storage/**"
+        "packages/storage/**",
+        "pnpm-lock.yaml"
       ],
       "test_command": "pnpm --filter @patchwork-studio/storage... test",
       "expected_deliverable": "Merged pull request that meets every acceptance criterion with CI validate green.",
@@ -709,7 +723,8 @@
         "No run leaves temporary files behind."
       ],
       "scope_paths": [
-        "packages/storage/**"
+        "packages/storage/**",
+        "pnpm-lock.yaml"
       ],
       "test_command": "pnpm --filter @patchwork-studio/storage... test",
       "expected_deliverable": "Merged pull request that meets every acceptance criterion with CI validate green.",
@@ -771,7 +786,8 @@
         "A failed migration leaves no partial tables (test included)."
       ],
       "scope_paths": [
-        "packages/storage-postgres/**"
+        "packages/storage-postgres/**",
+        "pnpm-lock.yaml"
       ],
       "test_command": "pnpm --filter @patchwork-studio/storage-postgres... test",
       "expected_deliverable": "Merged pull request that meets every acceptance criterion with CI validate green.",
@@ -802,7 +818,8 @@
         "After `close()` no connections remain open (checked through `pg_stat_activity`)."
       ],
       "scope_paths": [
-        "packages/storage-postgres/**"
+        "packages/storage-postgres/**",
+        "pnpm-lock.yaml"
       ],
       "test_command": "pnpm --filter @patchwork-studio/storage-postgres... test",
       "expected_deliverable": "Merged pull request that meets every acceptance criterion with CI validate green.",
@@ -833,7 +850,8 @@
         "Removing `FOR UPDATE` makes the concurrency test fail (show this in the pull request)."
       ],
       "scope_paths": [
-        "packages/storage-postgres/**"
+        "packages/storage-postgres/**",
+        "pnpm-lock.yaml"
       ],
       "test_command": "pnpm --filter @patchwork-studio/storage-postgres... test",
       "expected_deliverable": "Merged pull request that meets every acceptance criterion with CI validate green.",
@@ -864,7 +882,8 @@
         "The test runs in CI with the Postgres service."
       ],
       "scope_paths": [
-        "packages/storage-postgres/**"
+        "packages/storage-postgres/**",
+        "pnpm-lock.yaml"
       ],
       "test_command": "pnpm --filter @patchwork-studio/storage-postgres... test",
       "expected_deliverable": "Merged pull request that meets every acceptance criterion with CI validate green.",
@@ -929,7 +948,8 @@
         "A test shows the request goes to the pinned address even if the resolver answers differently on the second call."
       ],
       "scope_paths": [
-        "packages/webhooks/**"
+        "packages/webhooks/**",
+        "pnpm-lock.yaml"
       ],
       "test_command": "pnpm --filter @patchwork-studio/webhooks... test",
       "expected_deliverable": "Merged pull request that meets every acceptance criterion with CI validate green.",
@@ -960,7 +980,8 @@
         "No delivery error is thrown to the caller."
       ],
       "scope_paths": [
-        "packages/webhooks/**"
+        "packages/webhooks/**",
+        "pnpm-lock.yaml"
       ],
       "test_command": "pnpm --filter @patchwork-studio/webhooks... test",
       "expected_deliverable": "Merged pull request that meets every acceptance criterion with CI validate green.",
@@ -990,7 +1011,8 @@
         "A failing delivery does not stop the others."
       ],
       "scope_paths": [
-        "packages/webhooks/**"
+        "packages/webhooks/**",
+        "pnpm-lock.yaml"
       ],
       "test_command": "pnpm --filter @patchwork-studio/webhooks... test",
       "expected_deliverable": "Merged pull request that meets every acceptance criterion with CI validate green.",
@@ -1022,7 +1044,8 @@
       "scope_paths": [
         "docs/webhooks.md",
         "docs/examples/**",
-        "packages/webhooks/test/**"
+        "packages/webhooks/test/**",
+        "pnpm-lock.yaml"
       ],
       "test_command": "pnpm --filter @patchwork-studio/webhooks... test",
       "expected_deliverable": "Merged pull request that meets every acceptance criterion with CI validate green.",
@@ -1088,7 +1111,8 @@
         "The page passes an automated check that every input has a label (parse the HTML in the test)."
       ],
       "scope_paths": [
-        "packages/runtime-server/**"
+        "packages/runtime-server/**",
+        "pnpm-lock.yaml"
       ],
       "test_command": "pnpm --filter @patchwork-studio/runtime-server... test",
       "expected_deliverable": "Merged pull request that meets every acceptance criterion with CI validate green.",
@@ -1121,7 +1145,8 @@
         "Cookie flags are asserted in a test."
       ],
       "scope_paths": [
-        "packages/runtime-server/**"
+        "packages/runtime-server/**",
+        "pnpm-lock.yaml"
       ],
       "test_command": "pnpm --filter @patchwork-studio/runtime-server... test",
       "expected_deliverable": "Merged pull request that meets every acceptance criterion with CI validate green.",
@@ -1151,7 +1176,8 @@
         "Rejections never change storage (test included)."
       ],
       "scope_paths": [
-        "packages/runtime-server/**"
+        "packages/runtime-server/**",
+        "pnpm-lock.yaml"
       ],
       "test_command": "pnpm --filter @patchwork-studio/runtime-server... test",
       "expected_deliverable": "Merged pull request that meets every acceptance criterion with CI validate green.",
@@ -1182,7 +1208,8 @@
         "Tables use `<caption>`, `<th scope>` and work with the keyboard alone."
       ],
       "scope_paths": [
-        "packages/runtime-server/**"
+        "packages/runtime-server/**",
+        "pnpm-lock.yaml"
       ],
       "test_command": "pnpm --filter @patchwork-studio/runtime-server... test",
       "expected_deliverable": "Merged pull request that meets every acceptance criterion with CI validate green.",
@@ -1214,7 +1241,8 @@
         "The history for a confirmed signup shows the coordinator's username."
       ],
       "scope_paths": [
-        "packages/runtime-server/**"
+        "packages/runtime-server/**",
+        "pnpm-lock.yaml"
       ],
       "test_command": "pnpm --filter @patchwork-studio/runtime-server... test",
       "expected_deliverable": "Merged pull request that meets every acceptance criterion with CI validate green.",
@@ -1245,13 +1273,15 @@
         "The temporary file is gone after `close()`."
       ],
       "scope_paths": [
-        "packages/runtime-server/**"
+        "packages/runtime-server/**",
+        "pnpm-lock.yaml"
       ],
       "test_command": "pnpm --filter @patchwork-studio/runtime-server... test",
       "expected_deliverable": "Merged pull request that meets every acceptance criterion with CI validate green.",
       "difficulty": "beginner",
       "depends_on": [
-        "PS-Q48"
+        "PS-Q48",
+        "PS-Q31"
       ],
       "labels": [
         "quest"
@@ -1310,7 +1340,8 @@
         "Deleting a used field is blocked and lists its uses."
       ],
       "scope_paths": [
-        "apps/studio/**"
+        "apps/studio/**",
+        "pnpm-lock.yaml"
       ],
       "test_command": "pnpm --filter @patchwork-studio/studio... test",
       "expected_deliverable": "Merged pull request that meets every acceptance criterion with CI validate green.",
@@ -1340,7 +1371,8 @@
         "A form with no fields shows a problem from `checkProject`."
       ],
       "scope_paths": [
-        "apps/studio/**"
+        "apps/studio/**",
+        "pnpm-lock.yaml"
       ],
       "test_command": "pnpm --filter @patchwork-studio/studio... test",
       "expected_deliverable": "Merged pull request that meets every acceptance criterion with CI validate green.",
@@ -1370,7 +1402,8 @@
         "Choosing a field from another table is impossible in the controls."
       ],
       "scope_paths": [
-        "apps/studio/**"
+        "apps/studio/**",
+        "pnpm-lock.yaml"
       ],
       "test_command": "pnpm --filter @patchwork-studio/studio... test",
       "expected_deliverable": "Merged pull request that meets every acceptance criterion with CI validate green.",
@@ -1401,7 +1434,8 @@
         "Only fields of the right type are offered (enum for status, number for capacity)."
       ],
       "scope_paths": [
-        "apps/studio/**"
+        "apps/studio/**",
+        "pnpm-lock.yaml"
       ],
       "test_command": "pnpm --filter @patchwork-studio/studio... test",
       "expected_deliverable": "Merged pull request that meets every acceptance criterion with CI validate green.",
@@ -1432,7 +1466,8 @@
         "The start screen works with the keyboard alone."
       ],
       "scope_paths": [
-        "apps/studio/**"
+        "apps/studio/**",
+        "pnpm-lock.yaml"
       ],
       "test_command": "pnpm --filter @patchwork-studio/studio... test",
       "expected_deliverable": "Merged pull request that meets every acceptance criterion with CI validate green.",
@@ -1496,7 +1531,8 @@
         "The exported folder runs without access to the workspace's `node_modules` (test runs it from a copied folder)."
       ],
       "scope_paths": [
-        "packages/exporter/**"
+        "packages/exporter/**",
+        "pnpm-lock.yaml"
       ],
       "test_command": "pnpm --filter @patchwork-studio/exporter... test",
       "expected_deliverable": "Merged pull request that meets every acceptance criterion with CI validate green.",
@@ -1526,7 +1562,8 @@
         "The guide contains no placeholder text left unfilled (test included)."
       ],
       "scope_paths": [
-        "packages/exporter/**"
+        "packages/exporter/**",
+        "pnpm-lock.yaml"
       ],
       "test_command": "pnpm --filter @patchwork-studio/exporter... test",
       "expected_deliverable": "Merged pull request that meets every acceptance criterion with CI validate green.",
@@ -1558,7 +1595,8 @@
         "The test runs in CI in under 2 minutes."
       ],
       "scope_paths": [
-        "packages/exporter/**"
+        "packages/exporter/**",
+        "pnpm-lock.yaml"
       ],
       "test_command": "pnpm --filter @patchwork-studio/exporter... test",
       "expected_deliverable": "Merged pull request that meets every acceptance criterion with CI validate green.",
@@ -1588,7 +1626,8 @@
         "No schema is left behind after the test."
       ],
       "scope_paths": [
-        "packages/exporter/**"
+        "packages/exporter/**",
+        "pnpm-lock.yaml"
       ],
       "test_command": "pnpm --filter @patchwork-studio/exporter... test",
       "expected_deliverable": "Merged pull request that meets every acceptance criterion with CI validate green.",
@@ -1650,7 +1689,8 @@
         "The helper refuses export paths outside the home directory (test included)."
       ],
       "scope_paths": [
-        "apps/studio/**"
+        "apps/studio/**",
+        "pnpm-lock.yaml"
       ],
       "test_command": "pnpm --filter @patchwork-studio/studio... test",
       "expected_deliverable": "Merged pull request that meets every acceptance criterion with CI validate green.",
@@ -1691,6 +1731,7 @@
       "difficulty": "advanced",
       "depends_on": [
         "PS-Q62",
+        "PS-Q52",
         "PS-Q53",
         "PS-Q54"
       ],
