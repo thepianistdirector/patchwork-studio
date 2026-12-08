@@ -2,10 +2,11 @@ import { describe, expect, it } from "vitest";
 import {
   PROJECT_SCHEMA_VERSION,
   projectJsonSchema,
-  validateProjectSchema
+  validateProjectSchema,
+  type PatchworkProject
 } from "../src/index.js";
 
-function makeValidVolunteerProject() {
+function makeValidVolunteerProject(): PatchworkProject {
   return {
     schemaVersion: 1,
     projectId: "proj_volunteer_01",
@@ -121,7 +122,7 @@ describe("@patchwork-studio/project-schema", () => {
         connectionStringEnvVar: "DATABASE_URL",
         schema: "public"
       }
-    } as typeof project.storage;
+    };
 
     const result = validateProjectSchema(project);
     expect(result.ok).toBe(true);
@@ -171,11 +172,13 @@ describe("@patchwork-studio/project-schema", () => {
   });
 
   it("rejects sqlite storage config when postgres adapter is selected without postgres block", () => {
-    const mismatch = makeValidVolunteerProject();
-    mismatch.storage = {
-      adapter: "postgres",
-      sqlite: { filename: "wrong.sqlite" }
-    } as typeof mismatch.storage;
+    const mismatch: Record<string, unknown> = {
+      ...makeValidVolunteerProject(),
+      storage: {
+        adapter: "postgres",
+        sqlite: { filename: "wrong.sqlite" }
+      }
+    };
     expect(validateProjectSchema(mismatch).ok).toBe(false);
   });
 });
