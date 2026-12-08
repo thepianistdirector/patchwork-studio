@@ -6,51 +6,39 @@
   "waves": [
     {
       "id": "W1",
-      "name": "Project files you can trust",
-      "dates": "Dec 14-20, 2026",
-      "done_when": "A project file for the volunteer signup app is checked for broken links, unsafe settings and old versions, and every problem comes back as a plain message that names the exact spot."
+      "name": "Wave 1 · Dec 8–21: Project files and rules you can trust",
+      "dates": "Dec 8–21, 2026",
+      "done_when": "Project files are checked for broken links, unsafe settings and old versions with plain messages, and field values, seats and sign-up states follow one shared set of rules."
     },
     {
       "id": "W2",
-      "name": "One rulebook for every app",
-      "dates": "Dec 21, 2026 - Jan 3, 2027",
-      "done_when": "One shared library decides whether a signup is valid, who may change which field, how many seats are left and what a coordinator list shows, the same way in preview and in an exported app."
+      "name": "Wave 2 · Dec 22–Jan 4: Data safe on your own computer",
+      "dates": "Dec 22, 2026 – Jan 4, 2027",
+      "done_when": "Sign-ups are validated, coordinator lists are computed, and records live in one SQLite file where confirming can never overbook a shift."
     },
     {
       "id": "W3",
-      "name": "Save data on your own computer",
-      "dates": "Jan 4-17, 2027",
-      "done_when": "An app's records live in one SQLite file on the organizer's machine, and two coordinators pressing confirm at the same moment can never put more people on a shift than it has seats."
+      "name": "Wave 3 · Jan 5–18: Your own Postgres and trusted messages",
+      "dates": "Jan 5–18, 2027",
+      "done_when": "Repeated clicks are harmless, the no-overbooking promise holds under load, the same app runs on Postgres with identical results, and outgoing messages are signed."
     },
     {
       "id": "W4",
-      "name": "Bring your own Postgres",
-      "dates": "Jan 18-24, 2027",
-      "done_when": "A group that already runs Postgres can point the same app at it and get exactly the same results and the same overbooking protection as with SQLite."
+      "name": "Wave 4 · Jan 19–Feb 1: Messages out, sign-up page in",
+      "dates": "Jan 19 – Feb 1, 2027",
+      "done_when": "Messages reach the group's other tools safely without ever losing a sign-up, volunteers can sign up on a public page, and coordinators can log in securely."
     },
     {
       "id": "W5",
-      "name": "Tell your other tools",
-      "dates": "Jan 25-31, 2027",
-      "done_when": "When someone signs up or is confirmed, the app sends a signed message to the group's chat or automation tool, never to a private network address, and a failed delivery never loses the signup."
+      "name": "Wave 5 · Feb 2–15: Coordinators at work, builder begins",
+      "dates": "Feb 2–15, 2027",
+      "done_when": "Coordinators see their lists and confirm people, organizers can try the app in preview mode, and the browser builder edits tables, forms, lists, actions and webhooks."
     },
     {
       "id": "W6",
-      "name": "Run the app in a browser",
-      "dates": "Feb 1-14, 2027",
-      "done_when": "Volunteers can sign up on a public page and coordinators can log in, see their lists and confirm people, all served by one small program on the organizer's machine."
-    },
-    {
-      "id": "W7",
-      "name": "Build it without code",
-      "dates": "Feb 15-28, 2027",
-      "done_when": "An organizer can create tables, a signup form, coordinator lists, the confirm button and webhooks in the browser builder, starting from the volunteer template, without touching a file."
-    },
-    {
-      "id": "W8",
-      "name": "Take your app home",
-      "dates": "Mar 1-14, 2027",
-      "done_when": "One click turns the project into a standalone app that runs with plain Node on SQLite or Postgres without Patchwork Studio, and automated tests prove it behaves exactly like the preview."
+      "name": "Wave 6 · Feb 16–Mar 1: Take your app home",
+      "dates": "Feb 16 – Mar 1, 2027",
+      "done_when": "One click exports a standalone app that runs with plain Node on SQLite or Postgres, tests prove it matches the preview, and the whole journey is tested in a real browser."
     }
   ],
   "quests": [
@@ -91,7 +79,7 @@
       "size": "S",
       "milestone": "v0.1",
       "title": "Add the volunteer signup example project",
-      "objective": "Every later piece of Patchwork Studio is tested against one realistic app: volunteer shift signups. This quest writes that app as a project file, so contributors and tests share one example instead of inventing their own.",
+      "objective": "Organizers and contributors get one realistic volunteer sign-up app to start from and test against. Every later piece of Patchwork Studio is tested against one realistic app: volunteer shift signups. This quest writes that app as a project file, so contributors and tests share one example instead of inventing their own.",
       "work": [
         "Add `packages/project-schema/fixtures/volunteer-shifts.json`: tables Shifts (title text, date, start time as text like 09:00, location text, capacity integer) and Signups (name text, email, phone as text, availability note text, status enum with options pending/confirmed/cancelled), a required many-to-one relation Signup -> Shift, an anonymous signup form, coordinator views 'Pending by shift' and 'Confirmed by shift', a confirm-signup action and two disabled webhooks (signup.created, signup.confirmed) pointing at `https://example.org/...`.",
         "Use clearly fictional sample names only; no real people or organizations.",
@@ -125,7 +113,7 @@
       "size": "M",
       "milestone": "v0.1",
       "title": "Check that every reference in a project points to something real",
-      "objective": "A project file is a web of IDs: forms point at tables, views at fields, the confirm action at a status field. A single typo today would only show up as a crash later. This quest catches every broken link when the file is loaded and says exactly where it is.",
+      "objective": "Organizers learn about a broken link in their app the moment they open it, with the exact spot named, instead of meeting a crash later. A project file is a web of IDs: forms point at tables, views at fields, the confirm action at a status field. A single typo today would only show up as a crash later. This quest catches every broken link when the file is loaded and says exactly where it is.",
       "work": [
         "Add `checkProject(input)` to `@patchwork-studio/project-schema`: run `validateProjectSchema` first, then semantic checks, and return `{ ok, diagnostics }` with the existing `SchemaDiagnostic` shape (`code`, JSON-pointer `path`, plain `message`).",
         "Check references: relation from/to tables; form table, field IDs belong to that table, relation IDs start at that table; view table, visible/filter/sort fields belong to that table, groupBy relation starts at that table; confirm action target table, shift relation, status field (must be an enum containing pending and confirmed) and capacity field (must be an integer field on the relation's target table).",
@@ -158,7 +146,7 @@
       "size": "S",
       "milestone": "v0.1",
       "title": "Reject duplicate IDs and ambiguous names in a project",
-      "objective": "IDs are how Patchwork Studio keeps data safe when a table or field is renamed, so two objects sharing an ID would corrupt data later. Duplicate labels in one table confuse organizers. This quest makes both impossible to save.",
+      "objective": "Organizers can rename tables and fields freely without ever mixing up two things or losing data. IDs are how Patchwork Studio keeps data safe when a table or field is renamed, so two objects sharing an ID would corrupt data later. Duplicate labels in one table confuse organizers. This quest makes both impossible to save.",
       "work": [
         "Extend `checkProject` with: any opaque ID used twice anywhere in the project (DUPLICATE_ID, path of the second use); two fields with the same label (case-insensitive, trimmed) in one table; two tables with the same label; an enum field with duplicate or empty options.",
         "Keep each rule as a small named function with its own tests."
@@ -190,7 +178,7 @@
       "size": "S",
       "milestone": "v0.1",
       "title": "Refuse unsafe webhook addresses and secrets inside project files",
-      "objective": "Project files get shared and committed to repositories, so they must never carry passwords, and webhook addresses must not point at the organizer's own private network. This quest blocks both before an app can be exported.",
+      "objective": "Organizers can share their project file safely, because it can never carry a password or send data into their private network. Project files get shared and committed to repositories, so they must never carry passwords, and webhook addresses must not point at the organizer's own private network. This quest blocks both before an app can be exported.",
       "work": [
         "In `checkProject`, reject webhook URLs that are not `https:` (allow `http:` only when the host is exactly `localhost` and the webhook is disabled), that embed credentials (`user:pass@`), or whose host is an IP literal in a private, loopback, link-local or unspecified range (IPv4 and IPv6).",
         "Require `secretEnvVar`, when present, to be an environment variable name (`^[A-Z][A-Z0-9_]{2,63}$`) and never a secret value.",
@@ -222,7 +210,7 @@
       "size": "S",
       "milestone": "v0.1",
       "title": "Check a project file from the command line",
-      "objective": "Contributors and organizers need a one-line way to ask 'is my project file OK?' without opening the builder. This quest adds a small command that prints every problem with its location and fails the shell when something is wrong.",
+      "objective": "Anyone can check a project file with one command and see every problem listed in plain words. Contributors and organizers need a one-line way to ask 'is my project file OK?' without opening the builder. This quest adds a small command that prints every problem with its location and fails the shell when something is wrong.",
       "work": [
         "Add a `bin` entry `patchwork-check` to `@patchwork-studio/project-schema` (an ESM script in `src/cli.ts` built to `dist/cli.js`).",
         "`patchwork-check <file>` reads the file, runs `checkProject`, prints `OK <name> (revision N)` or one line per diagnostic as `<path>  <code>  <message>`, and exits 0 or 1; `--json` prints the result as JSON.",
@@ -256,7 +244,7 @@
       "size": "S",
       "milestone": "v0.1",
       "title": "Write the project file guide for contributors",
-      "objective": "The project file is the heart of Patchwork Studio, and today the only way to learn it is to read the schema source. A short guide lets new contributors and template authors write correct files on their first try.",
+      "objective": "New contributors and template authors can write a correct project file on their first try. The project file is the heart of Patchwork Studio, and today the only way to learn it is to read the schema source. A short guide lets new contributors and template authors write correct files on their first try.",
       "work": [
         "Write `docs/project-format.md`: what a project file is, each top-level section (tables, relations, forms, views, actions, webhooks, storage) with a short excerpt from the volunteer example, what opaque IDs are and why labels can change safely, and how to check a file.",
         "Link it from `README.md` is out of scope; link it from `CONTRIBUTING.md` instead."
@@ -291,7 +279,7 @@
       "size": "S",
       "milestone": "v0.1",
       "title": "Upgrade old project files to the current version automatically",
-      "objective": "Organizers will keep project files for years, while the format keeps improving. This quest builds the small mechanism that upgrades an old file step by step to the current version, so nobody is ever stuck with a file the builder refuses.",
+      "objective": "Organizers can keep using a project file for years, because older files are upgraded automatically. Organizers will keep project files for years, while the format keeps improving. This quest builds the small mechanism that upgrades an old file step by step to the current version, so nobody is ever stuck with a file the builder refuses.",
       "work": [
         "Add `upgradeProject(input)` with a registry of steps keyed by `schemaVersion` (`1 -> 2`, ...); today the registry is empty and version 1 is current.",
         "Return `{ project, appliedSteps }`; reject unknown future versions with UNSUPPORTED_SCHEMA_VERSION and never mutate the input.",
@@ -320,11 +308,11 @@
     {
       "id": "PS-Q20",
       "status": "open",
-      "wave": "W2",
+      "wave": "W1",
       "size": "M",
       "milestone": "v0.1",
       "title": "Read and write field values the same way everywhere",
-      "objective": "A phone number typed on the signup page, stored in SQLite and shown to a coordinator must mean the same thing in every place. This quest creates the shared core library and the codecs that turn raw input into clean, typed values.",
+      "objective": "Volunteers' names, emails and numbers are read and shown the same way on the sign-up page, in the database and in coordinator lists. A phone number typed on the signup page, stored in SQLite and shown to a coordinator must mean the same thing in every place. This quest creates the shared core library and the codecs that turn raw input into clean, typed values.",
       "work": [
         "Create `packages/core` (`@patchwork-studio/core`).",
         "For each field type in the v1 schema (`text`, `email`, `integer`, `number`, `boolean`, `date`, `enum`), write a codec with `parse(raw: unknown) -> { ok, value } | { ok: false, code, message }` and `format(value) -> string`; trim text, normalize emails to lower case, keep dates as ISO `YYYY-MM-DD`, accept only whole numbers for `integer`, reject non-finite numbers, read checkbox values for `boolean`, and accept only listed options for `enum`.",
@@ -350,13 +338,77 @@
       ]
     },
     {
+      "id": "PS-Q23",
+      "status": "open",
+      "wave": "W1",
+      "size": "S",
+      "milestone": "v0.1",
+      "title": "Count seats left on a shift",
+      "objective": "Coordinators always see how many seats a shift has left, and the confirm button uses exactly that number. Coordinators need to see at a glance how many places a shift still has, and the confirm button must use the same number. This quest writes the seat rules as small pure functions that both share.",
+      "work": [
+        "Add `seatsLeft(capacity, confirmedCount)` and `canConfirm(signup, shift, confirmedCount)` to core: one confirmed signup uses one seat; pending and cancelled ones use none; capacity 0 means closed; other number fields never affect seats.",
+        "Return a reason code (`FULL`, `NOT_PENDING`, `CLOSED`) when confirmation is not allowed."
+      ],
+      "acceptance_criteria": [
+        "Tests cover empty, partly full, exactly full, over-full (left at 0, not negative) and closed shifts.",
+        "A test shows that a number field other than the capacity field is ignored.",
+        "Functions are pure (same input gives the same output; no I/O)."
+      ],
+      "scope_paths": [
+        "packages/core/**",
+        "pnpm-lock.yaml"
+      ],
+      "test_command": "pnpm --filter @patchwork-studio/core... test",
+      "expected_deliverable": "Merged pull request that meets every acceptance criterion with CI validate green.",
+      "difficulty": "beginner",
+      "depends_on": [
+        "PS-Q20"
+      ],
+      "labels": [
+        "quest",
+        "good first issue"
+      ]
+    },
+    {
+      "id": "PS-Q24",
+      "status": "open",
+      "wave": "W1",
+      "size": "S",
+      "milestone": "v0.1",
+      "title": "Define the life of a signup: pending, confirmed, cancelled",
+      "objective": "Every sign-up moves through the same clear steps (pending, confirmed, cancelled), so no screen can put it in an impossible state. A signup moves through a few states, and every app must allow exactly the same moves. This quest writes that small state machine so no screen or database can invent an illegal move.",
+      "work": [
+        "Add `transition(status, event)` to core with events `confirm` and `cancel`: pending -> confirmed, pending -> cancelled, confirmed -> cancelled; everything else returns `{ ok: false, code: 'INVALID_TRANSITION' }`.",
+        "Add `historyEntry(event, actor, at)` that builds the action-history record (event, from, to, actor id, ISO time)."
+      ],
+      "acceptance_criteria": [
+        "A table-driven test covers every state and event pair.",
+        "History entries have a fixed shape checked by a test.",
+        "No function reads the clock itself; time is passed in."
+      ],
+      "scope_paths": [
+        "packages/core/**",
+        "pnpm-lock.yaml"
+      ],
+      "test_command": "pnpm --filter @patchwork-studio/core... test",
+      "expected_deliverable": "Merged pull request that meets every acceptance criterion with CI validate green.",
+      "difficulty": "beginner",
+      "depends_on": [
+        "PS-Q20"
+      ],
+      "labels": [
+        "quest",
+        "good first issue"
+      ]
+    },
+    {
       "id": "PS-Q21",
       "status": "open",
       "wave": "W2",
       "size": "M",
       "milestone": "v0.1",
       "title": "Validate a signup form submission with clear messages",
-      "objective": "When a volunteer submits the signup form, every mistake should be shown next to the right field in plain words, and nothing invalid should ever reach the database. This quest writes that check once for preview and export alike.",
+      "objective": "Volunteers see each mistake on the sign-up form next to the right field, and nothing invalid is ever saved. When a volunteer submits the signup form, every mistake should be shown next to the right field in plain words, and nothing invalid should ever reach the database. This quest writes that check once for preview and export alike.",
       "work": [
         "Add `validateSubmission(project, formId, input, lookup)` to core: only fields listed on the form are accepted, required fields must be present, each value goes through its codec, and relation fields must name an existing record (checked through a `lookup.exists(tableId, id)` function passed in, so core stays storage-free).",
         "Return `{ ok: true, values }` or `{ ok: false, errors: [{ fieldId, code, message }] }` with one error per field.",
@@ -389,7 +441,7 @@
       "size": "S",
       "milestone": "v0.1",
       "title": "Decide which fields a coordinator may edit",
-      "objective": "Coordinators fix typos in names and phone numbers, but must never change a signup's status, shift or history by editing, because that would bypass the seat limit. This quest writes the rule that tells allowed edits from dangerous ones.",
+      "objective": "Coordinators can fix a typo in a volunteer's details, but nobody can change a status or shift by editing and slip past the seat limit. Coordinators fix typos in names and phone numbers, but must never change a signup's status, shift or history by editing, because that would bypass the seat limit. This quest writes the rule that tells allowed edits from dangerous ones.",
       "work": [
         "Add `checkEdit(project, tableId, currentRecord, patch)` to core: allow contact and informational fields; reject changes to the confirm action's status field, its shift relation, any capacity field, `id`, `version` and `actionHistory`.",
         "A patch mixing allowed and forbidden fields is rejected as a whole, listing every forbidden field.",
@@ -415,77 +467,13 @@
       ]
     },
     {
-      "id": "PS-Q23",
-      "status": "open",
-      "wave": "W2",
-      "size": "S",
-      "milestone": "v0.1",
-      "title": "Count seats left on a shift",
-      "objective": "Coordinators need to see at a glance how many places a shift still has, and the confirm button must use the same number. This quest writes the seat rules as small pure functions that both share.",
-      "work": [
-        "Add `seatsLeft(capacity, confirmedCount)` and `canConfirm(signup, shift, confirmedCount)` to core: one confirmed signup uses one seat; pending and cancelled ones use none; capacity 0 means closed; other number fields never affect seats.",
-        "Return a reason code (`FULL`, `NOT_PENDING`, `CLOSED`) when confirmation is not allowed."
-      ],
-      "acceptance_criteria": [
-        "Tests cover empty, partly full, exactly full, over-full (left at 0, not negative) and closed shifts.",
-        "A test shows that a number field other than the capacity field is ignored.",
-        "Functions are pure (same input gives the same output; no I/O)."
-      ],
-      "scope_paths": [
-        "packages/core/**",
-        "pnpm-lock.yaml"
-      ],
-      "test_command": "pnpm --filter @patchwork-studio/core... test",
-      "expected_deliverable": "Merged pull request that meets every acceptance criterion with CI validate green.",
-      "difficulty": "beginner",
-      "depends_on": [
-        "PS-Q20"
-      ],
-      "labels": [
-        "quest",
-        "good first issue"
-      ]
-    },
-    {
-      "id": "PS-Q24",
-      "status": "open",
-      "wave": "W2",
-      "size": "S",
-      "milestone": "v0.1",
-      "title": "Define the life of a signup: pending, confirmed, cancelled",
-      "objective": "A signup moves through a few states, and every app must allow exactly the same moves. This quest writes that small state machine so no screen or database can invent an illegal move.",
-      "work": [
-        "Add `transition(status, event)` to core with events `confirm` and `cancel`: pending -> confirmed, pending -> cancelled, confirmed -> cancelled; everything else returns `{ ok: false, code: 'INVALID_TRANSITION' }`.",
-        "Add `historyEntry(event, actor, at)` that builds the action-history record (event, from, to, actor id, ISO time)."
-      ],
-      "acceptance_criteria": [
-        "A table-driven test covers every state and event pair.",
-        "History entries have a fixed shape checked by a test.",
-        "No function reads the clock itself; time is passed in."
-      ],
-      "scope_paths": [
-        "packages/core/**",
-        "pnpm-lock.yaml"
-      ],
-      "test_command": "pnpm --filter @patchwork-studio/core... test",
-      "expected_deliverable": "Merged pull request that meets every acceptance criterion with CI validate green.",
-      "difficulty": "beginner",
-      "depends_on": [
-        "PS-Q20"
-      ],
-      "labels": [
-        "quest",
-        "good first issue"
-      ]
-    },
-    {
       "id": "PS-Q25",
       "status": "open",
       "wave": "W2",
       "size": "M",
       "milestone": "v0.1",
       "title": "Filter and sort coordinator lists",
-      "objective": "Coordinators work from saved lists such as 'pending signups, oldest first'. This quest computes those lists from records in memory, the same way in preview and export, without ever changing the records.",
+      "objective": "Coordinators get saved lists such as 'pending sign-ups, oldest first' that never change the underlying records. Coordinators work from saved lists such as 'pending signups, oldest first'. This quest computes those lists from records in memory, the same way in preview and export, without ever changing the records.",
       "work": [
         "Add `evaluateView(project, viewId, records, related)` to core that applies the view's filters (`eq`, `neq`) and sort (stable; empty values last) and returns rows with only the visible fields in view order.",
         "Freeze or deep-copy so the input records are never mutated."
@@ -517,7 +505,7 @@
       "size": "S",
       "milestone": "v0.1",
       "title": "Group coordinator lists by shift",
-      "objective": "Coordinators think in shifts: 'who is coming Saturday morning?'. This quest groups a list by its related shift and shows each group's seats left, so the list reads like a roster.",
+      "objective": "Coordinators see their lists as rosters grouped by shift, with seats left for each one. Coordinators think in shifts: 'who is coming Saturday morning?'. This quest groups a list by its related shift and shows each group's seats left, so the list reads like a roster.",
       "work": [
         "Extend `evaluateView` so a view with `groupByRelationId` returns groups `{ key, label, seatsLeft, rows }` ordered by the related record's first visible field, with a final 'No shift' group for rows without one.",
         "Use `seatsLeft` from PS-Q23."
@@ -545,11 +533,11 @@
     {
       "id": "PS-Q27",
       "status": "open",
-      "wave": "W3",
+      "wave": "W2",
       "size": "M",
       "milestone": "v0.1",
       "title": "Define the storage contract and its shared test suite",
-      "objective": "Patchwork Studio must work the same on SQLite and on Postgres. This quest writes the one contract every storage backend implements, plus a test suite any backend can run to prove it behaves correctly.",
+      "objective": "Organizers get the same behavior whether their app stores data in SQLite or in Postgres. Patchwork Studio must work the same on SQLite and on Postgres. This quest writes the one contract every storage backend implements, plus a test suite any backend can run to prove it behaves correctly.",
       "work": [
         "Create `packages/storage` (`@patchwork-studio/storage`) exporting a `StorageAdapter` interface: `migrate(project)`, `create(tableId, values, opts)`, `get`, `list(tableId)`, `update(tableId, id, patch, expectedVersion)`, `confirmSignup(actionId, signupId, opts)`, `cancelSignup`, `history(recordId)`, `close()`.",
         "Records carry `id`, `version`, `createdAt`, `updatedAt` and field values keyed by field ID; errors are typed with stable codes (NOT_FOUND, VERSION_CONFLICT, FULL, INVALID_TRANSITION, DUPLICATE_REQUEST).",
@@ -580,11 +568,11 @@
     {
       "id": "PS-Q28",
       "status": "open",
-      "wave": "W3",
+      "wave": "W2",
       "size": "M",
       "milestone": "v0.1",
       "title": "Create SQLite tables from a project file",
-      "objective": "An organizer's data should sit in a plain SQLite file they can copy and back up. This quest turns a project's tables into real SQLite tables, using stable IDs so renaming a field in the builder never loses data.",
+      "objective": "An organizer's data lives in one plain SQLite file they can copy and back up. An organizer's data should sit in a plain SQLite file they can copy and back up. This quest turns a project's tables into real SQLite tables, using stable IDs so renaming a field in the builder never loses data.",
       "work": [
         "Add `SqliteStorageAdapter` in `packages/storage/src/sqlite/` with `migrate(project)`: one table per project table named from its opaque ID, one column per field, plus `id`, `version`, `created_at`, `updated_at`, and an `action_history` table.",
         "Record applied project revisions in a `patchwork_meta` table; running `migrate` twice is a no-op.",
@@ -612,11 +600,11 @@
     {
       "id": "PS-Q29",
       "status": "open",
-      "wave": "W3",
+      "wave": "W2",
       "size": "M",
       "milestone": "v0.1",
       "title": "Save, read and update records in SQLite",
-      "objective": "This is the everyday work of the app: a signup comes in, a coordinator fixes a phone number. This quest makes those operations safe with prepared statements and version checks, so two edits never silently overwrite each other.",
+      "objective": "Coordinators can save and fix records without two edits silently overwriting each other. This is the everyday work of the app: a signup comes in, a coordinator fixes a phone number. This quest makes those operations safe with prepared statements and version checks, so two edits never silently overwrite each other.",
       "work": [
         "Implement `create`, `get`, `list`, `update` in the SQLite adapter with prepared statements only.",
         "`update` requires `expectedVersion` and fails with VERSION_CONFLICT when it does not match; it runs `checkEdit` from core first.",
@@ -644,11 +632,11 @@
     {
       "id": "PS-Q30",
       "status": "open",
-      "wave": "W3",
+      "wave": "W2",
       "size": "M",
       "milestone": "v0.1",
       "title": "Confirm a signup without ever overbooking a shift (SQLite)",
-      "objective": "This is the promise at the center of v0.1: a shift with 5 seats never gets 6 confirmed volunteers, even when coordinators click at the same time. This quest implements confirmation as one all-or-nothing database transaction.",
+      "objective": "A shift with 5 seats never gets 6 confirmed volunteers, even when coordinators click at the same moment. This is the promise at the center of v0.1: a shift with 5 seats never gets 6 confirmed volunteers, even when coordinators click at the same time. This quest implements confirmation as one all-or-nothing database transaction.",
       "work": [
         "Implement `confirmSignup` and `cancelSignup`: inside one `BEGIN IMMEDIATE` transaction, reload the signup and its shift, check `transition` and `canConfirm` with the current confirmed count, update the status and version, and append an `action_history` row.",
         "Roll back fully on any error and return the typed code (FULL, INVALID_TRANSITION, NOT_FOUND).",
@@ -680,7 +668,7 @@
       "size": "S",
       "milestone": "v0.1",
       "title": "Make repeated clicks safe with request keys",
-      "objective": "Phones lose signal and people press buttons twice. This quest makes a repeated signup or confirmation with the same request key return the first result instead of creating a duplicate.",
+      "objective": "Volunteers on a shaky phone connection can press a button twice without creating a duplicate sign-up or using two seats. Phones lose signal and people press buttons twice. This quest makes a repeated signup or confirmation with the same request key return the first result instead of creating a duplicate.",
       "work": [
         "Accept an optional `requestKey` in `create` and `confirmSignup` options; store keys with the result in a `request_keys` table inside the same transaction.",
         "A repeated key with the same input returns the stored result; with different input it fails with DUPLICATE_REQUEST."
@@ -711,7 +699,7 @@
       "size": "S",
       "milestone": "v0.1",
       "title": "Prove under load that shifts are never overbooked",
-      "objective": "A rule that holds for one click must also hold for fifty at once. This quest adds a stress test with several processes confirming at the same time, so the guarantee is checked on every pull request.",
+      "objective": "Organizers can trust the no-overbooking promise because it is checked under heavy load on every change. A rule that holds for one click must also hold for fifty at once. This quest adds a stress test with several processes confirming at the same time, so the guarantee is checked on every pull request.",
       "work": [
         "Add a test that starts 8 worker threads (`node:worker_threads`), each with its own connection to one database file, all confirming different pending signups for a 5-seat shift.",
         "Assert exactly 5 confirmed, the rest FULL, and history rows equal to confirmations.",
@@ -739,11 +727,11 @@
     {
       "id": "PS-Q33",
       "status": "open",
-      "wave": "W4",
+      "wave": "W3",
       "size": "S",
       "milestone": "v0.1",
       "title": "Run a real Postgres in CI for storage tests",
-      "objective": "Postgres support is only real if it is tested against a real Postgres on every pull request. This quest adds the database to CI and the small harness the Postgres quests share.",
+      "objective": "Groups that run Postgres can rely on support that is tested against a real Postgres on every change. Postgres support is only real if it is tested against a real Postgres on every pull request. This quest adds the database to CI and the small harness the Postgres quests share.",
       "work": [
         "Add a `postgres:16` service container to the `validate` job in `.github/workflows/ci.yml` and set `PATCHWORK_TEST_POSTGRES_URL`.",
         "Create `packages/storage-postgres` (`@patchwork-studio/storage-postgres`) with a test helper that creates a fresh schema per test file and drops it afterwards, plus one smoke test (`select 1`)."
@@ -771,11 +759,11 @@
     {
       "id": "PS-Q34",
       "status": "open",
-      "wave": "W4",
+      "wave": "W3",
       "size": "M",
       "milestone": "v0.1",
       "title": "Create Postgres tables from a project file",
-      "objective": "A group that already runs Postgres should get the same tables, with the same stable naming, as SQLite users. This quest creates them with versioned migrations.",
+      "objective": "A group that already runs Postgres gets the same tables and the same safe naming as SQLite users. A group that already runs Postgres should get the same tables, with the same stable naming, as SQLite users. This quest creates them with versioned migrations.",
       "work": [
         "Add `PostgresStorageAdapter.migrate(project)` mirroring the SQLite layout (tables named from opaque IDs, `id`, `version`, timestamps, `action_history`, `patchwork_meta`, `request_keys`).",
         "Wrap each migration in a transaction; running it twice is a no-op; non-additive changes fail with UNSUPPORTED_MIGRATION."
@@ -803,11 +791,11 @@
     {
       "id": "PS-Q35",
       "status": "open",
-      "wave": "W4",
+      "wave": "W3",
       "size": "M",
       "milestone": "v0.1",
       "title": "Save, read and update records in Postgres",
-      "objective": "Groups that already run Postgres need the everyday operations there too: saving a signup, reading lists, fixing a phone number. This quest brings them over with the same version checks as SQLite, so coordinators get identical behavior whichever database their app uses.",
+      "objective": "Coordinators on Postgres can save, read and fix records exactly as on SQLite. Groups that already run Postgres need the everyday operations there too: saving a signup, reading lists, fixing a phone number. This quest brings them over with the same version checks as SQLite, so coordinators get identical behavior whichever database their app uses.",
       "work": [
         "Implement `create`, `get`, `list`, `update` and request keys for `create` with parameterized queries and a connection pool (request keys for confirmation come with PS-Q36).",
         "`close()` ends the pool cleanly."
@@ -835,11 +823,11 @@
     {
       "id": "PS-Q36",
       "status": "open",
-      "wave": "W4",
+      "wave": "W3",
       "size": "M",
       "milestone": "v0.1",
       "title": "Confirm a signup without overbooking (Postgres)",
-      "objective": "The no-overbooking promise must hold on Postgres too. This quest locks the shift row while counting seats, so simultaneous confirmations queue up instead of racing.",
+      "objective": "Groups on Postgres get the same no-overbooking guarantee as SQLite users. The no-overbooking promise must hold on Postgres too. This quest locks the shift row while counting seats, so simultaneous confirmations queue up instead of racing.",
       "work": [
         "Implement `confirmSignup` and `cancelSignup` (including request keys for confirmation) in one transaction that locks the shift row with `SELECT ... FOR UPDATE`, counts confirmed signups, checks core rules, updates status and version and appends history.",
         "Add a concurrency test with 8 parallel clients on a 5-seat shift, repeated 10 times."
@@ -867,11 +855,11 @@
     {
       "id": "PS-Q37",
       "status": "open",
-      "wave": "W4",
+      "wave": "W3",
       "size": "S",
       "milestone": "v0.1",
       "title": "Prove SQLite and Postgres give identical answers",
-      "objective": "Organizers should be able to move from SQLite to Postgres without surprises. This quest runs the same scenario on both and compares every result and error code.",
+      "objective": "Organizers can move from SQLite to Postgres without surprises, because both give identical answers. Organizers should be able to move from SQLite to Postgres without surprises. This quest runs the same scenario on both and compares every result and error code.",
       "work": [
         "Add a parity test in `packages/storage-postgres/test/` that runs one scripted scenario (create 8 signups, confirm until full, cancel one, confirm again, a stale update, a doubled request) on both adapters.",
         "Compare results after removing generated IDs and timestamps."
@@ -899,11 +887,11 @@
     {
       "id": "PS-Q38",
       "status": "open",
-      "wave": "W5",
+      "wave": "W3",
       "size": "S",
       "milestone": "v0.1",
       "title": "Sign webhook messages so receivers can trust them",
-      "objective": "A webhook tells a group's chat or automation tool that someone signed up. The receiver must be able to check the message really came from their app. This quest writes the signing and the matching check.",
+      "objective": "The group's chat or automation tool can trust that a sign-up message really came from their app. A webhook tells a group's chat or automation tool that someone signed up. The receiver must be able to check the message really came from their app. This quest writes the signing and the matching check.",
       "work": [
         "Create `packages/webhooks` (`@patchwork-studio/webhooks`).",
         "Add `buildPayload(event, record, project)` (JSON with event, project id, record id, changed fields, ISO time, delivery id) and `sign(body, secret, timestamp)` using HMAC-SHA256 over `timestamp + '.' + body`.",
@@ -932,11 +920,11 @@
     {
       "id": "PS-Q39",
       "status": "open",
-      "wave": "W5",
+      "wave": "W4",
       "size": "M",
       "milestone": "v0.1",
       "title": "Never send webhooks into a private network",
-      "objective": "A webhook address that secretly resolves to the organizer's router or another machine at home could be abused. This quest checks the real address just before every delivery and refuses private destinations.",
+      "objective": "Organizers' private networks stay safe, because the app never sends messages to a private address, even through tricky host names. A webhook address that secretly resolves to the organizer's router or another machine at home could be abused. This quest checks the real address just before every delivery and refuses private destinations.",
       "work": [
         "Add `resolveSafeTarget(url, { allowPrivateForTests })`: resolve the host with `dns.lookup(all: true)`, reject if any address is private, loopback, link-local, unique-local, multicast or unspecified (IPv4, IPv6 and IPv4-mapped IPv6), and return the pinned address to connect to.",
         "Connect to the pinned address while sending the original Host and SNI, so a second DNS answer cannot change the target.",
@@ -964,11 +952,11 @@
     {
       "id": "PS-Q40",
       "status": "open",
-      "wave": "W5",
+      "wave": "W4",
       "size": "M",
       "milestone": "v0.1",
       "title": "Deliver webhooks with a time limit and a delivery log",
-      "objective": "A slow or broken receiver must never freeze the app or lose a signup. This quest sends each message with a strict time limit and records every attempt so a coordinator can see what happened.",
+      "objective": "A slow or broken receiving tool never freezes the app or loses a sign-up, and coordinators can see what was delivered. A slow or broken receiver must never freeze the app or lose a signup. This quest sends each message with a strict time limit and records every attempt so a coordinator can see what happened.",
       "work": [
         "Add `deliver(webhook, payload, deps)` that POSTs with signature headers, a 5-second total timeout and no redirects, and returns `{ status: 'delivered' | 'failed', httpStatus, error, durationMs }`.",
         "Add a `DeliveryLog` interface with an in-memory implementation that records each attempt; a later quest stores it in the database.",
@@ -996,11 +984,11 @@
     {
       "id": "PS-Q41",
       "status": "open",
-      "wave": "W5",
+      "wave": "W4",
       "size": "S",
       "milestone": "v0.1",
       "title": "Send webhooks only after the signup is safely saved",
-      "objective": "If a message went out before the database saved the signup, a receiver could act on something that then failed. This quest provides the queue that the app fills during a change and sends only after it is saved.",
+      "objective": "Other tools only hear about a sign-up after it is safely saved, never about one that failed. If a message went out before the database saved the signup, a receiver could act on something that then failed. This quest provides the queue that the app fills during a change and sends only after it is saved.",
       "work": [
         "Add `createOutbox()` with `enqueue(event, record)`, `flush(deliverFn)` and `discard()`; the runtime calls `flush` after commit and `discard` after rollback.",
         "Pick webhooks by event and `enabled`; flushing runs deliveries without awaiting them in the caller's critical path and never throws."
@@ -1027,11 +1015,11 @@
     {
       "id": "PS-Q42",
       "status": "open",
-      "wave": "W5",
+      "wave": "W4",
       "size": "S",
       "milestone": "v0.1",
       "title": "Show receivers how to check a webhook signature",
-      "objective": "Organizers connect webhooks to tools they control, often with a small script. A short, tested example of checking the signature makes it easy to do it right.",
+      "objective": "Organizers connecting a webhook get a tested example that checks the signature correctly. Organizers connect webhooks to tools they control, often with a small script. A short, tested example of checking the signature makes it easy to do it right.",
       "work": [
         "Write `docs/webhooks.md`: what events exist, the payload fields, the headers, and how to verify the signature, with one Node example script in `docs/examples/verify-webhook.mjs` that uses only `node:crypto`.",
         "Add a test in `packages/webhooks/test/` that runs the example against a message signed by `sign()`."
@@ -1062,11 +1050,11 @@
     {
       "id": "PS-Q43",
       "status": "open",
-      "wave": "W6",
+      "wave": "W4",
       "size": "S",
       "milestone": "v0.1",
       "title": "Start the small app server on your own machine",
-      "objective": "Every Patchwork app, in preview or exported, is served by one small program. This quest starts it safely: only on this computer by default, with a health check and no extra framework.",
+      "objective": "Organizers run their app with one small program that, by default, is reachable only from their own computer. Every Patchwork app, in preview or exported, is served by one small program. This quest starts it safely: only on this computer by default, with a health check and no extra framework.",
       "work": [
         "Create `packages/runtime-server` (`@patchwork-studio/runtime-server`) with `createServer({ project, storage, mode })` on `node:http`, a tiny router, `GET /healthz`, and a 404 page.",
         "Bind to `127.0.0.1` unless `host` is set explicitly; refuse to start if `checkProject` reports problems.",
@@ -1095,11 +1083,11 @@
     {
       "id": "PS-Q44",
       "status": "open",
-      "wave": "W6",
+      "wave": "W4",
       "size": "M",
       "milestone": "v0.1",
       "title": "Let volunteers sign up on a public page",
-      "objective": "This is the first screen a volunteer sees. It must work on any phone, read clearly, and show mistakes next to the right field. This quest serves the signup form and saves valid signups.",
+      "objective": "Volunteers can sign up for a shift on any phone, with clear messages and full shifts shown as full. This is the first screen a volunteer sees. It must work on any phone, read clearly, and show mistakes next to the right field. This quest serves the signup form and saves valid signups.",
       "work": [
         "Serve each anonymous form at `/f/<formId>` as HTML generated from the project (fields in form order, shift choice listing shifts with seats left).",
         "On POST, run `validateSubmission`, save through `storage.create` with a request key from a hidden field, and show a thank-you page; on errors re-render with messages and kept values.",
@@ -1130,11 +1118,11 @@
     {
       "id": "PS-Q45",
       "status": "open",
-      "wave": "W6",
+      "wave": "W4",
       "size": "M",
       "milestone": "v0.1",
       "title": "Let coordinators log in with a local password",
-      "objective": "Coordinator pages show volunteers' contact details, so they must be private. This quest adds a simple local login with no outside account: a password hash in the app's settings and a secure session.",
+      "objective": "Coordinators log in with a simple local password, and volunteers' contact details stay private. Coordinator pages show volunteers' contact details, so they must be private. This quest adds a simple local login with no outside account: a password hash in the app's settings and a secure session.",
       "work": [
         "Add `/login` and `/logout`; read coordinator accounts from the runtime config as `{ username, passwordHash }` using `scrypt` from `node:crypto`, with a small helper to create a hash.",
         "Sessions use a random 32-byte id in an `HttpOnly`, `SameSite=Strict` cookie (`Secure` unless bound to localhost), expire after 8 hours idle, and are stored server-side in memory.",
@@ -1162,11 +1150,11 @@
     {
       "id": "PS-Q46",
       "status": "open",
-      "wave": "W6",
+      "wave": "W4",
       "size": "S",
       "milestone": "v0.1",
       "title": "Block forged requests from other websites",
-      "objective": "Another website must never be able to make a logged-in coordinator's browser confirm or edit a signup. This quest checks where every change request comes from.",
+      "objective": "Coordinators are protected from other websites tricking their browser into confirming or editing sign-ups. Another website must never be able to make a logged-in coordinator's browser confirm or edit a signup. This quest checks where every change request comes from.",
       "work": [
         "For every non-GET request, require the `Origin` (or, if absent, `Referer`) to match the server's own origin, and require a per-session CSRF token in a hidden form field.",
         "Reject with 403 and a short plain page; log the rejection without personal data."
@@ -1194,11 +1182,11 @@
     {
       "id": "PS-Q47",
       "status": "open",
-      "wave": "W6",
+      "wave": "W5",
       "size": "M",
       "milestone": "v0.1",
       "title": "Show coordinators their lists",
-      "objective": "Coordinators need to see who signed up for which shift, at a glance. This quest renders each saved view as a readable, accessible table grouped by shift.",
+      "objective": "Coordinators see who signed up for which shift at a glance, in readable tables that work with a keyboard or screen reader. Coordinators need to see who signed up for which shift, at a glance. This quest renders each saved view as a readable, accessible table grouped by shift.",
       "work": [
         "Serve each view at `/v/<viewId>` (coordinators only) using `evaluateView`: one HTML table per group with a caption showing the shift and seats left.",
         "Add an index page `/` for coordinators listing all views.",
@@ -1227,11 +1215,11 @@
     {
       "id": "PS-Q48",
       "status": "open",
-      "wave": "W6",
+      "wave": "W5",
       "size": "M",
       "milestone": "v0.1",
       "title": "Confirm and cancel signups from the coordinator list",
-      "objective": "The confirm button is where the seat limit, the history log and the webhooks all meet. This quest wires the button to storage and sends the confirmation webhook only after it is saved.",
+      "objective": "Coordinators confirm or cancel a sign-up with one button, and the right message goes out only after it is saved. The confirm button is where the seat limit, the history log and the webhooks all meet. This quest wires the button to storage and sends the confirmation webhook only after it is saved.",
       "work": [
         "Add a Confirm and a Cancel button per pending or confirmed row (POST with CSRF token and a request key).",
         "Call `storage.confirmSignup` / `cancelSignup`. A successful confirmation flushes the outbox with `signup.confirmed`; a cancellation sends no webhook (v0.1 has no cancel event) and frees the seat; on FULL or INVALID_TRANSITION show a plain message and discard the outbox.",
@@ -1260,11 +1248,11 @@
     {
       "id": "PS-Q49",
       "status": "open",
-      "wave": "W6",
+      "wave": "W5",
       "size": "S",
       "milestone": "v0.1",
       "title": "Try your app safely in preview mode",
-      "objective": "Organizers must be able to try their app without touching real volunteers' data. This quest adds a preview mode that uses a throwaway database and says so on every page.",
+      "objective": "Organizers can try their app with test data without touching real volunteers' information. Organizers must be able to try their app without touching real volunteers' data. This quest adds a preview mode that uses a throwaway database and says so on every page.",
       "work": [
         "Add `mode: 'preview'`: storage is a fresh temporary SQLite file deleted on shutdown, webhooks are logged but not sent, and every page shows a 'Preview: test data only' banner.",
         "Add `mode: 'production'` that uses the configured storage and sends webhooks; refuse to start production mode without at least one coordinator account."
@@ -1292,11 +1280,11 @@
     {
       "id": "PS-Q50",
       "status": "open",
-      "wave": "W7",
+      "wave": "W5",
       "size": "M",
       "milestone": "v0.1",
       "title": "Open, edit and save a project in the browser builder",
-      "objective": "This is the start of the visual builder: open a project file, see its parts, and save it back, with every save checked. Everything else in the builder plugs into this shell.",
+      "objective": "Organizers can open, change and save their app in the browser, with every save checked. This is the start of the visual builder: open a project file, see its parts, and save it back, with every save checked. Everything else in the builder plugs into this shell.",
       "work": [
         "Create `apps/studio` (`@patchwork-studio/studio`) with React 18 and Vite; layout with a left navigation (Tables, Forms, Lists, Actions, Webhooks), a main editor area and a 'Project file' panel showing the JSON read-only.",
         "Open from a file picker or drag-and-drop; save by downloading the JSON; keep the working copy in memory with undo of the last 20 changes.",
@@ -1326,11 +1314,11 @@
     {
       "id": "PS-Q51",
       "status": "open",
-      "wave": "W7",
+      "wave": "W5",
       "size": "M",
       "milestone": "v0.1",
       "title": "Create tables and fields visually",
-      "objective": "Organizers think in lists of things: shifts, volunteers, items. This quest lets them add tables and fields with plain names, while the builder takes care of IDs behind the scenes.",
+      "objective": "Organizers create tables and fields by clicking and naming them in plain words. Organizers think in lists of things: shifts, volunteers, items. This quest lets them add tables and fields with plain names, while the builder takes care of IDs behind the scenes.",
       "work": [
         "Add a Tables editor: add, rename and reorder tables and fields; choose a field type from plain names that map one-to-one to the v1 schema types (Text = `text`, Email = `email`, Whole number = `integer`, Number = `number`, Date = `date`, Yes/No = `boolean`, Choice = `enum`); edit choice options; mark required.",
         "New objects get random opaque IDs (`crypto.randomUUID`-based); renaming never changes an ID.",
@@ -1358,11 +1346,11 @@
     {
       "id": "PS-Q52",
       "status": "open",
-      "wave": "W7",
+      "wave": "W5",
       "size": "M",
       "milestone": "v0.1",
       "title": "Build the signup form visually",
-      "objective": "The signup form is what volunteers actually see. This quest lets organizers pick the fields, their order and whether the form is public, with a live picture of how it will look.",
+      "objective": "Organizers design the sign-up form volunteers will see, with a live picture of how it looks. The signup form is what volunteers actually see. This quest lets organizers pick the fields, their order and whether the form is public, with a live picture of how it will look.",
       "work": [
         "Add a Forms editor: create a form for a table, choose and reorder fields and relations (shift choice), set public or coordinator-only, and edit help text.",
         "Show a live, non-interactive rendering of the form beside the editor, using the same labels and order the runtime will use."
@@ -1389,11 +1377,11 @@
     {
       "id": "PS-Q53",
       "status": "open",
-      "wave": "W7",
+      "wave": "W5",
       "size": "M",
       "milestone": "v0.1",
       "title": "Set up coordinator lists visually",
-      "objective": "Coordinators each want their own view of the data: pending first, grouped by shift. This quest lets organizers build those lists with filters, sort and grouping, and see the result on sample data.",
+      "objective": "Organizers set up coordinator lists with filters, sorting and grouping, and see the result on sample data. Coordinators each want their own view of the data: pending first, grouped by shift. This quest lets organizers build those lists with filters, sort and grouping, and see the result on sample data.",
       "work": [
         "Add a Lists editor: pick table, visible fields and order, filters (equals / not equals), sort and group by shift.",
         "Show a preview table computed with `evaluateView` from core on a few sample records generated from field types."
@@ -1421,11 +1409,11 @@
     {
       "id": "PS-Q54",
       "status": "open",
-      "wave": "W7",
+      "wave": "W5",
       "size": "M",
       "milestone": "v0.1",
       "title": "Set up the confirm button and webhooks visually",
-      "objective": "The confirm button and the outgoing messages are what make the app useful day to day. This quest lets organizers set them up by choosing from lists, with the builder catching unsafe addresses.",
+      "objective": "Organizers set up the confirm button and outgoing messages by choosing from lists, with unsafe addresses caught for them. The confirm button and the outgoing messages are what make the app useful day to day. This quest lets organizers set them up by choosing from lists, with the builder catching unsafe addresses.",
       "work": [
         "Add an Actions editor for the confirm-signup action (pick signup table, shift relation, status field, capacity field, confirmation text) and a Webhooks editor (event, address, enabled, secret variable name).",
         "Show `checkProject` problems inline, including unsafe webhook addresses."
@@ -1453,11 +1441,11 @@
     {
       "id": "PS-Q55",
       "status": "open",
-      "wave": "W7",
+      "wave": "W5",
       "size": "S",
       "milestone": "v0.1",
       "title": "Start from the volunteer template",
-      "objective": "Most organizers will not start from a blank page. This quest adds a start screen where they can pick the volunteer signup template and get a working app to adjust.",
+      "objective": "Organizers start from a working volunteer sign-up app instead of a blank page. Most organizers will not start from a blank page. This quest adds a start screen where they can pick the volunteer signup template and get a working app to adjust.",
       "work": [
         "Add a start screen with 'Blank project', 'Volunteer shift signups' and 'Open a file'.",
         "The template is the volunteer example with fresh IDs generated on each use and a new project name."
@@ -1486,11 +1474,11 @@
     {
       "id": "PS-Q56",
       "status": "open",
-      "wave": "W8",
+      "wave": "W6",
       "size": "M",
       "milestone": "v0.1",
       "title": "Export a project as a standalone app folder",
-      "objective": "Owning your app means having all of it: code, data setup and instructions, with no tie to Patchwork Studio. This quest writes the exported folder and a manifest that lists every file.",
+      "objective": "Organizers get their whole app as one folder they own, with every file listed and nothing tied to Patchwork Studio. Owning your app means having all of it: code, data setup and instructions, with no tie to Patchwork Studio. This quest writes the exported folder and a manifest that lists every file.",
       "work": [
         "Create `packages/exporter` (`@patchwork-studio/exporter`) with `exportApp(project, outDir)`: refuse when `checkProject` fails; write `project.json`, a bundled `server.mjs` (runtime-server, core, storage and webhooks bundled with esbuild into one file), `package.json` (only `pg` as an optional dependency), `LICENSE`, `NOTICE` and `manifest.json` (file list with SHA-256 and the Patchwork version).",
         "Exporting the same project twice gives byte-identical files."
@@ -1518,11 +1506,11 @@
     {
       "id": "PS-Q57",
       "status": "open",
-      "wave": "W8",
+      "wave": "W6",
       "size": "M",
       "milestone": "v0.1",
       "title": "Run the exported app with plain Node",
-      "objective": "The exported app must start on any machine with Node, configured by a few settings, and use SQLite or the group's Postgres. This quest makes `node server.mjs` work out of the box.",
+      "objective": "Organizers start their exported app with plain Node on SQLite or their group's Postgres. The exported app must start on any machine with Node, configured by a few settings, and use SQLite or the group's Postgres. This quest makes `node server.mjs` work out of the box.",
       "work": [
         "Exported `server.mjs` reads `PATCHWORK_STORAGE` (`sqlite` default or `postgres`), `PATCHWORK_SQLITE_PATH` (default `./data/app.sqlite`), `PATCHWORK_POSTGRES_URL`, `PATCHWORK_HOST`, `PATCHWORK_PORT`, `PATCHWORK_COORDINATORS_FILE` and webhook secret variables, migrates storage and starts in production mode.",
         "Add `node server.mjs create-coordinator <username>` that reads a password from stdin and writes the hash file."
@@ -1549,11 +1537,11 @@
     {
       "id": "PS-Q58",
       "status": "open",
-      "wave": "W8",
+      "wave": "W6",
       "size": "S",
       "milestone": "v0.1",
       "title": "Include a plain-language guide inside every exported app",
-      "objective": "Whoever runs the app next year may not be the person who built it. This quest puts a short guide in every export: how to start it, where the data is, how to back it up and how to add a coordinator.",
+      "objective": "Whoever runs the app next year finds a plain guide inside it: how to start it, where the data is and how to back it up. Whoever runs the app next year may not be the person who built it. This quest puts a short guide in every export: how to start it, where the data is, how to back it up and how to add a coordinator.",
       "work": [
         "Generate `OPERATIONS.md` in the export from a template filled with the project's name, tables, forms and webhook list.",
         "Cover: start and stop, settings, where the SQLite file lives, backup by copying the file while stopped, using Postgres, adding a coordinator, and updating later."
@@ -1582,11 +1570,11 @@
     {
       "id": "PS-Q59",
       "status": "open",
-      "wave": "W8",
+      "wave": "W6",
       "size": "M",
       "milestone": "v0.1",
       "title": "Prove preview and exported app behave the same (SQLite)",
-      "objective": "The v0.1 promise is that what you try in preview is exactly what you get after export. This quest runs the same volunteer scenario on both and compares the saved data and messages.",
+      "objective": "Organizers can trust that what they tried in preview is exactly what they get after export. The v0.1 promise is that what you try in preview is exactly what you get after export. This quest runs the same volunteer scenario on both and compares the saved data and messages.",
       "work": [
         "Add a parity test that runs one scripted browser-free scenario through HTTP (sign up 8 volunteers, log in, confirm until full, cancel one, confirm again, try a forged request) against the preview server and against the exported app.",
         "Enable the scenario's webhooks. Compare normalized storage contents, HTTP status codes, and webhook payloads: preview's recorded (unsent) delivery intents against the deliveries the exported app sends to a local test receiver. Separately assert that preview made zero outgoing requests."
@@ -1613,11 +1601,11 @@
     {
       "id": "PS-Q60",
       "status": "open",
-      "wave": "W8",
+      "wave": "W6",
       "size": "S",
       "milestone": "v0.1",
       "title": "Prove the parity on Postgres too",
-      "objective": "Groups using Postgres need the same guarantee. This quest runs the parity scenario with the exported app on Postgres and compares it with the SQLite preview.",
+      "objective": "Groups using Postgres get the same proof that the exported app matches the preview. Groups using Postgres need the same guarantee. This quest runs the parity scenario with the exported app on Postgres and compares it with the SQLite preview.",
       "work": [
         "Reuse the PS-Q59 scenario with the exported app on Postgres (fresh schema) and compare with the preview run.",
         "Skip with a clear message only when `PATCHWORK_TEST_POSTGRES_URL` is unset outside CI."
@@ -1644,11 +1632,11 @@
     {
       "id": "PS-Q61",
       "status": "open",
-      "wave": "W8",
+      "wave": "W6",
       "size": "M",
       "milestone": "v0.1",
       "title": "Preview the app from the builder with one click",
-      "objective": "Organizers should see their app working while they build it. This quest adds a Preview button that starts the app in preview mode on this machine and opens it.",
+      "objective": "Organizers see their app working while they build it, with one click. Organizers should see their app working while they build it. This quest adds a Preview button that starts the app in preview mode on this machine and opens it.",
       "work": [
         "Add a small local helper started with `pnpm --filter @patchwork-studio/studio preview-server` that receives the current project from the builder over localhost and runs `runtime-server` in preview mode on another port.",
         "Add a Preview button that sends the project, shows the address, and restarts the preview on each send; show the helper's errors in the builder."
@@ -1676,11 +1664,11 @@
     {
       "id": "PS-Q62",
       "status": "open",
-      "wave": "W8",
+      "wave": "W6",
       "size": "S",
       "milestone": "v0.1",
       "title": "Export the app from the builder",
-      "objective": "The last step of the journey: one button turns the project into the standalone app folder. This quest wires the builder to the exporter.",
+      "objective": "Organizers turn their project into a standalone app folder with one button. The last step of the journey: one button turns the project into the standalone app folder. This quest wires the builder to the exporter.",
       "work": [
         "Add an Export button that asks the local helper to run `exportApp` into a folder the organizer names under their home directory and shows the resulting path and the next steps from `OPERATIONS.md`.",
         "Disable the button while `checkProject` reports problems, explaining why."
@@ -1708,11 +1696,11 @@
     {
       "id": "PS-Q63",
       "status": "open",
-      "wave": "W8",
+      "wave": "W6",
       "size": "M",
       "milestone": "v0.1",
       "title": "Test the whole journey in a real browser, with accessibility checks",
-      "objective": "Unit tests cannot show that an organizer can really get from template to running app. This quest adds browser tests for the whole path and automatic accessibility checks on every main screen.",
+      "objective": "Organizers can rely on the whole journey from template to running app working in a real browser and with assistive technology. Unit tests cannot show that an organizer can really get from template to running app. This quest adds browser tests for the whole path and automatic accessibility checks on every main screen.",
       "work": [
         "Add Playwright (chromium) to `apps/studio` with an `e2e` script, and a CI step that installs the browser (`pnpm --filter @patchwork-studio/studio exec playwright install --with-deps chromium`) and runs it.",
         "Specs: template -> edit tables -> form -> list -> confirm action -> preview -> volunteer signs up -> coordinator confirms -> export.",
@@ -1745,11 +1733,11 @@
     {
       "id": "PS-Q64",
       "status": "open",
-      "wave": "W8",
+      "wave": "W6",
       "size": "S",
       "milestone": "v0.1",
       "title": "Write the v0.1 release checklist and try-it guide",
-      "objective": "Before anyone calls v0.1 done, a short checklist must show each promise with the test that proves it. A try-it guide lets a newcomer go from clone to running volunteer app in a few minutes.",
+      "objective": "Newcomers can go from download to a running volunteer app in minutes, and everyone can see which test proves each v0.1 promise. Before anyone calls v0.1 done, a short checklist must show each promise with the test that proves it. A try-it guide lets a newcomer go from clone to running volunteer app in a few minutes.",
       "work": [
         "Write `docs/try-it.md` (clone, install, open builder, pick template, preview, export, run) and `docs/release-v0.1-checklist.md` mapping each v0.1 promise to the test or spec that proves it.",
         "Do not tag, publish or announce anything; the maintainer decides the release."

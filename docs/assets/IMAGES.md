@@ -50,3 +50,7 @@ All images are illustrations made with an image model. They are not screenshots 
 
   > volunteers (landscape 3:2):
   >    A warm scene at a neighborhood food bank: shelves with plain unlabeled boxes and jars, paper-figure volunteers with aprons. One volunteer holds a phone showing a simple signup screen made of blank bars and a big round confirm patch; on a wall, a large quilt-like board of shift slots where some patches are filled in sage green and some are empty. No text anywhere.
+
+## Tanduna copies
+
+`docs/assets/tanduna/` holds JPEG copies of the same four images, each under 3 MiB, for the project page on Tanduna. `docs/assets/tanduna/images.json` lists each file with its alt text and marks the cover.
