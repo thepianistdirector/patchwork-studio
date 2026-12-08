@@ -15,7 +15,8 @@ The owner decisions above ratify SQLite + external Postgres storage adapters and
 
 - **Language & workspace:** TypeScript strict mode in a `pnpm` monorepo targeting Node.js 22+ / 24 LTS.
 - **Canonical format:** Human-inspectable JSON conforming to JSON Schema 2020-12 with stable opaque IDs and explicit schema migrations.
-- **Packages:** `packages/project-schema`, `packages/core`, `packages/storage` (SQLite default), `packages/storage-postgres` (external Postgres adapter), `packages/webhooks` (outbound webhooks), `packages/runtime-server`, `packages/exporter`, `packages/migrations` (Q2), `packages/backup-cli` (Q2), and `apps/studio` (React + Vite).
+- **v0.1 packages:** `packages/project-schema`, `packages/core`, `packages/storage` (SQLite default), `packages/storage-postgres` (external Postgres adapter), `packages/webhooks` (outbound webhooks), `packages/runtime-server`, `packages/exporter`, and `apps/studio` (React + Vite).
+- **Planned (Q2) packages:** `packages/migrations`, `packages/backup-cli`.
 - **Testing & CI:** Vitest for unit/integration/contract tests; Playwright for Studio UI, accessibility, and preview/export parity flows. Because this is a public open-source repository, GitHub Actions runs builds and tests on GitHub's free hosted `ubuntu-latest` runners rather than self-hosted boxes or local developer machines.
 
 ## Working Rules

@@ -21,7 +21,7 @@ Community food banks, mutual-aid crews, local clinics, sports leagues, and small
 - **Q3 (`v0.6` — Rich Views & Bilingual UX):** Calendar/Kanban views, declarative rollups, English + Spanish i18n, WCAG 2.2 AA accessibility gates, webhook retry/dead-letter inspection, and a build-time Extension SDK.
 - **Q4 (`v1.0` — 10+ Community Blueprints):** Ten remixable operational templates, 100k-record soak verification, reproducible export bundles, and documented self-hosting recipes.
 
-**Strict architectural guardrails:** No arbitrary code execution in project JSON, no untrusted third-party runtime plugins, no Patchwork cloud lock-in or multi-tenant SaaS, no marketplace, no mobile-native packaging, and no hosted deployment automation.
+**Strict architectural guardrails:** No arbitrary code execution in project JSON, no third-party runtime plugins, no cloud sync or Patchwork-hosted builder/runtime, no multi-tenant SaaS, no marketplace, no mobile-native packaging, and no hosted deployment automation.
 
 ## Running Checks Locally
 

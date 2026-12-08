@@ -17,7 +17,7 @@ Honest snapshot of what is merged, in progress, and ready for contributors.
 | Quarter / Milestone | Scope | Status |
 | --- | --- | --- |
 | Launch Readiness | Ratified direction, README, ROADMAP, AGENTS, CONTRIBUTING, `tanduna/quests.json`, CI validation, GitHub quest issues | Merged (PR #12, `1950880`) |
-| Q1 · M1 | Workspace bootstrap, canonical JSON Schema 2020-12, semantic validator, core codecs & edit allowlist (`PS-Q01`–`PS-Q03`) | Planned (`PS-Q01` next) |
+| Q1 · M1 | Workspace bootstrap, canonical JSON Schema 2020-12, semantic validator, core codecs & edit allowlist (`PS-Q01`–`PS-Q03`) | In progress (`PS-Q01` in PR #16) |
 | Q1 · M2 | Coordinator saved views, SQLite adapter, external Postgres adapter, outbound webhooks (`PS-Q04`–`PS-Q07`) | Planned |
 | Q1 · M3 | Shared HTTP runtime server, standalone exporter, preview-vs-export parity tests (`PS-Q08`–`PS-Q09`) | Planned |
 | Q1 · M4 | React + Vite Studio UI, volunteer template, Playwright specs, extension docs (`PS-Q10`) | Planned |
@@ -28,4 +28,4 @@ Honest snapshot of what is merged, in progress, and ready for contributors.
 ## Ready to Pick Up
 
 - See [`tanduna/quests.json`](tanduna/quests.json) (12 bounded quests) and GitHub issues labeled `quest` / `good first issue`.
-- Foundation quest `PS-Q01` (Issue #2) has zero prerequisites and unblocks the rest of M1.
+- `PS-Q01` (Issue #2) is currently in review in PR #16; once merged, `PS-Q02` (Issue #3, `good first issue`) is immediately unblocked and ready to pick up.
