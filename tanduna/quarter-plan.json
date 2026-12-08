@@ -1,0 +1,392 @@
+{
+  "schemaVersion": 1,
+  "project": "patchwork-studio",
+  "purpose": "Six two-week waves for Dec 8, 2026 to Mar 1, 2027. Apply with Tanduna re-plan when it ships; until then no published quest is copied.",
+  "publishedPlan": {
+    "id": "tpub_febef718ba57e255603b33d657c032ac",
+    "retireOnReplan": [
+      {
+        "id": "PS-Q02",
+        "tandunaTaskId": "tsk_8ad4d9a8f6e5f10e2585d0036b5711d3",
+        "supersededBy": [
+          "PS-Q13",
+          "PS-Q14",
+          "PS-Q15",
+          "PS-Q16"
+        ]
+      },
+      {
+        "id": "PS-Q03",
+        "tandunaTaskId": "tsk_254325e3b13b789d1a5bb73025c797a3",
+        "supersededBy": [
+          "PS-Q20",
+          "PS-Q21",
+          "PS-Q22",
+          "PS-Q23",
+          "PS-Q24"
+        ]
+      },
+      {
+        "id": "PS-Q04",
+        "tandunaTaskId": "tsk_bf0bf1866bad97aec6f8dbd9eaddb0b0",
+        "supersededBy": [
+          "PS-Q25",
+          "PS-Q26"
+        ]
+      },
+      {
+        "id": "PS-Q05",
+        "tandunaTaskId": "tsk_d6f3bea89dbe4ee52a5eff7a43dc7cb0",
+        "supersededBy": [
+          "PS-Q27",
+          "PS-Q28",
+          "PS-Q29",
+          "PS-Q30",
+          "PS-Q31",
+          "PS-Q32"
+        ]
+      },
+      {
+        "id": "PS-Q06",
+        "tandunaTaskId": "tsk_6ab82c3ac722069d668d2ce3caf7fb1a",
+        "supersededBy": [
+          "PS-Q33",
+          "PS-Q34",
+          "PS-Q35",
+          "PS-Q36",
+          "PS-Q37"
+        ]
+      },
+      {
+        "id": "PS-Q07",
+        "tandunaTaskId": "tsk_c23b517e00e87a6138bfc02ff975533c",
+        "supersededBy": [
+          "PS-Q38",
+          "PS-Q39",
+          "PS-Q40",
+          "PS-Q41",
+          "PS-Q42"
+        ]
+      },
+      {
+        "id": "PS-Q08",
+        "tandunaTaskId": "tsk_5cffddefc56d061fc4d0f4964e1331d0",
+        "supersededBy": [
+          "PS-Q43",
+          "PS-Q44",
+          "PS-Q45",
+          "PS-Q46",
+          "PS-Q47",
+          "PS-Q48",
+          "PS-Q49"
+        ]
+      },
+      {
+        "id": "PS-Q09",
+        "tandunaTaskId": "tsk_46f9a376349509897ee76c297bc9e434",
+        "supersededBy": [
+          "PS-Q56",
+          "PS-Q57",
+          "PS-Q58",
+          "PS-Q59",
+          "PS-Q60"
+        ]
+      },
+      {
+        "id": "PS-Q10",
+        "tandunaTaskId": "tsk_bcf653d47bce77dd9623b20e4b4d9cc9",
+        "supersededBy": [
+          "PS-Q50",
+          "PS-Q51",
+          "PS-Q52",
+          "PS-Q53",
+          "PS-Q54",
+          "PS-Q55",
+          "PS-Q61",
+          "PS-Q62",
+          "PS-Q63"
+        ]
+      }
+    ],
+    "keepForLater": [
+      {
+        "id": "PS-Q11",
+        "tandunaTaskId": "tsk_f5d9ecd1e60a55f5aac56b18316c7a32",
+        "note": "Stays planned for Q2 2027 (after this quarter)."
+      },
+      {
+        "id": "PS-Q12",
+        "tandunaTaskId": "tsk_282e9819a94cfdb855ded512dd651d58",
+        "note": "Stays planned for Q2 2027 (after this quarter)."
+      }
+    ]
+  },
+  "waves": [
+    {
+      "key": "W1",
+      "name": "Wave 1 · Dec 8–21: Project files and rules you can trust",
+      "start": "2026-12-08",
+      "end": "2026-12-21",
+      "goal": "Project files are checked for broken links, unsafe settings and old versions with plain messages, and field values, seats and sign-up states follow one shared set of rules.",
+      "quests": [
+        {
+          "id": "PS-Q13",
+          "tandunaDraftTaskId": "tsk_7bdb5105eaedfbb926b66bd756671baf"
+        },
+        {
+          "id": "PS-Q14",
+          "tandunaDraftTaskId": "tsk_cf56503dbbd9e3e017d267b76db30e1f"
+        },
+        {
+          "id": "PS-Q15",
+          "tandunaDraftTaskId": "tsk_5123c4ed82152e4d0425342160686611"
+        },
+        {
+          "id": "PS-Q16",
+          "tandunaDraftTaskId": "tsk_b6b40453ffaba43ce44215d3186adde8"
+        },
+        {
+          "id": "PS-Q17",
+          "tandunaDraftTaskId": "tsk_bd5515309cd0ee816c6137a25c92c80f"
+        },
+        {
+          "id": "PS-Q18",
+          "tandunaDraftTaskId": "tsk_8037ac4ae770515fd18f4898e1705436"
+        },
+        {
+          "id": "PS-Q19",
+          "tandunaDraftTaskId": "tsk_e6e284c428a91c88eb014c96af147a4d"
+        },
+        {
+          "id": "PS-Q20",
+          "tandunaDraftTaskId": "tsk_7408108613418f3ef95f4e1f823a414f"
+        },
+        {
+          "id": "PS-Q23",
+          "tandunaDraftTaskId": "tsk_71782d2ec4b2e091b1ed7aea2f1e4452"
+        },
+        {
+          "id": "PS-Q24",
+          "tandunaDraftTaskId": "tsk_75e3ca62a9448bafc92cfda2ba383238"
+        }
+      ]
+    },
+    {
+      "key": "W2",
+      "name": "Wave 2 · Dec 22–Jan 4: Data safe on your own computer",
+      "start": "2026-12-22",
+      "end": "2027-01-04",
+      "goal": "Sign-ups are validated, coordinator lists are computed, and records live in one SQLite file where confirming can never overbook a shift.",
+      "quests": [
+        {
+          "id": "PS-Q21",
+          "tandunaDraftTaskId": "tsk_904cd96cee33ea4a32646d222cfa462d"
+        },
+        {
+          "id": "PS-Q22",
+          "tandunaDraftTaskId": "tsk_fa01439aaa7430651c8befb68597b31d"
+        },
+        {
+          "id": "PS-Q25",
+          "tandunaDraftTaskId": "tsk_9e2f48a3aefca6e32b98fff9bb8eca1a"
+        },
+        {
+          "id": "PS-Q26",
+          "tandunaDraftTaskId": "tsk_5e8225571171e261453672a828655033"
+        },
+        {
+          "id": "PS-Q27",
+          "tandunaDraftTaskId": "tsk_2b253d667142ce6564fadf2e8dc87948"
+        },
+        {
+          "id": "PS-Q28",
+          "tandunaDraftTaskId": "tsk_8ec4839a481b0ab0289feb3bf89370f3"
+        },
+        {
+          "id": "PS-Q29",
+          "tandunaDraftTaskId": "tsk_ea5973ee6fb244775c96df63c81df46e"
+        },
+        {
+          "id": "PS-Q30",
+          "tandunaDraftTaskId": "tsk_5def9cb95884724c830159ca27eed79d"
+        }
+      ]
+    },
+    {
+      "key": "W3",
+      "name": "Wave 3 · Jan 5–18: Your own Postgres and trusted messages",
+      "start": "2027-01-05",
+      "end": "2027-01-18",
+      "goal": "Repeated clicks are harmless, the no-overbooking promise holds under load, the same app runs on Postgres with identical results, and outgoing messages are signed.",
+      "quests": [
+        {
+          "id": "PS-Q31",
+          "tandunaDraftTaskId": "tsk_b753b673f4e991764ab52cff24726d7b"
+        },
+        {
+          "id": "PS-Q32",
+          "tandunaDraftTaskId": "tsk_6770dab14d1264f8f14597ad4b2f2690"
+        },
+        {
+          "id": "PS-Q33",
+          "tandunaDraftTaskId": "tsk_add27a897ca48e31397f5cb0eeb070ab"
+        },
+        {
+          "id": "PS-Q34",
+          "tandunaDraftTaskId": "tsk_b8d244ff323223253c4e4ae4a7804c6e"
+        },
+        {
+          "id": "PS-Q35",
+          "tandunaDraftTaskId": "tsk_bd3dccc6bea66551e8a8117a76ef4191"
+        },
+        {
+          "id": "PS-Q36",
+          "tandunaDraftTaskId": "tsk_894ed59f0b326f373364e5ebf3c61545"
+        },
+        {
+          "id": "PS-Q37",
+          "tandunaDraftTaskId": "tsk_bb6e15fed85c09db6e367ea2d913190e"
+        },
+        {
+          "id": "PS-Q38",
+          "tandunaDraftTaskId": "tsk_89b5dd9edcb2c5f4b1e0a46635022eba"
+        }
+      ]
+    },
+    {
+      "key": "W4",
+      "name": "Wave 4 · Jan 19–Feb 1: Messages out, sign-up page in",
+      "start": "2027-01-19",
+      "end": "2027-02-01",
+      "goal": "Messages reach the group's other tools safely without ever losing a sign-up, volunteers can sign up on a public page, and coordinators can log in securely.",
+      "quests": [
+        {
+          "id": "PS-Q39",
+          "tandunaDraftTaskId": "tsk_90c5ae4de593420f0a0398d6a916c438"
+        },
+        {
+          "id": "PS-Q40",
+          "tandunaDraftTaskId": "tsk_c99cbba356ad8fd041cfaee04c29206a"
+        },
+        {
+          "id": "PS-Q41",
+          "tandunaDraftTaskId": "tsk_992751a6e066467ec3d3b12fe2f39de9"
+        },
+        {
+          "id": "PS-Q42",
+          "tandunaDraftTaskId": "tsk_991fd86fff7c63f94a6fb717ca22e70c"
+        },
+        {
+          "id": "PS-Q43",
+          "tandunaDraftTaskId": "tsk_0fd22b3e105f1300b4ed3632df59b0f7"
+        },
+        {
+          "id": "PS-Q44",
+          "tandunaDraftTaskId": "tsk_1a529bcbd1c2d848567a6bf762029c72"
+        },
+        {
+          "id": "PS-Q45",
+          "tandunaDraftTaskId": null
+        },
+        {
+          "id": "PS-Q46",
+          "tandunaDraftTaskId": null
+        }
+      ]
+    },
+    {
+      "key": "W5",
+      "name": "Wave 5 · Feb 2–15: Coordinators at work, builder begins",
+      "start": "2027-02-02",
+      "end": "2027-02-15",
+      "goal": "Coordinators see their lists and confirm people, organizers can try the app in preview mode, and the browser builder edits tables, forms, lists, actions and webhooks.",
+      "quests": [
+        {
+          "id": "PS-Q47",
+          "tandunaDraftTaskId": null
+        },
+        {
+          "id": "PS-Q48",
+          "tandunaDraftTaskId": "tsk_e8eb6183feb83820674109b43aa34b06"
+        },
+        {
+          "id": "PS-Q49",
+          "tandunaDraftTaskId": null
+        },
+        {
+          "id": "PS-Q50",
+          "tandunaDraftTaskId": null
+        },
+        {
+          "id": "PS-Q51",
+          "tandunaDraftTaskId": null
+        },
+        {
+          "id": "PS-Q52",
+          "tandunaDraftTaskId": null
+        },
+        {
+          "id": "PS-Q53",
+          "tandunaDraftTaskId": null
+        },
+        {
+          "id": "PS-Q54",
+          "tandunaDraftTaskId": null
+        },
+        {
+          "id": "PS-Q55",
+          "tandunaDraftTaskId": null
+        }
+      ]
+    },
+    {
+      "key": "W6",
+      "name": "Wave 6 · Feb 16–Mar 1: Take your app home",
+      "start": "2027-02-16",
+      "end": "2027-03-01",
+      "goal": "One click exports a standalone app that runs with plain Node on SQLite or Postgres, tests prove it matches the preview, and the whole journey is tested in a real browser.",
+      "quests": [
+        {
+          "id": "PS-Q56",
+          "tandunaDraftTaskId": null
+        },
+        {
+          "id": "PS-Q57",
+          "tandunaDraftTaskId": null
+        },
+        {
+          "id": "PS-Q58",
+          "tandunaDraftTaskId": null
+        },
+        {
+          "id": "PS-Q59",
+          "tandunaDraftTaskId": "tsk_263735f2e8af97a7007add856c3abb32"
+        },
+        {
+          "id": "PS-Q60",
+          "tandunaDraftTaskId": "tsk_705ce61570c9e1d1f8e8d4d42759cf83"
+        },
+        {
+          "id": "PS-Q61",
+          "tandunaDraftTaskId": null
+        },
+        {
+          "id": "PS-Q62",
+          "tandunaDraftTaskId": null
+        },
+        {
+          "id": "PS-Q63",
+          "tandunaDraftTaskId": null
+        },
+        {
+          "id": "PS-Q64",
+          "tandunaDraftTaskId": null
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Quest ids, text, acceptance criteria and dependencies live in tanduna/quests.json.",
+    "tandunaDraftTaskId is an unsubmitted, unclaimed Tanduna draft created for this plan, or null where no draft exists yet."
+  ]
+}
