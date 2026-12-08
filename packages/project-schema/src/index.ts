@@ -1,13 +1,24 @@
-export const PROJECT_SCHEMA_VERSION = 1 as const;
-export const projectJsonSchema: Record<string, unknown> = {};
-
-export function validateProjectSchema(_input: unknown): {
-  ok: boolean;
-  project?: unknown;
-  diagnostics?: Array<{ code: string; path: string; message: string }>;
-} {
-  return {
-    ok: false,
-    diagnostics: [{ code: "NOT_IMPLEMENTED", path: "/", message: "Schema validator not implemented" }]
-  };
-}
+export { PROJECT_SCHEMA_VERSION } from "./types.js";
+export type {
+  ActionDef,
+  ConfirmSignupActionDef,
+  FieldDef,
+  FieldType,
+  FormDef,
+  OpaqueId,
+  PatchworkProject,
+  PostgresStorageConfig,
+  RelationDef,
+  SchemaDiagnostic,
+  SchemaValidationResult,
+  SqliteStorageConfig,
+  StorageConfig,
+  TableDef,
+  ViewDef,
+  ViewFilterDef,
+  ViewSortDef,
+  WebhookDef,
+  WebhookEvent
+} from "./types.js";
+export { projectJsonSchema } from "./schema.js";
+export { validateProjectSchema } from "./validate.js";
