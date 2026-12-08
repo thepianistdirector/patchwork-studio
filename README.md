@@ -2,7 +2,7 @@
 
 > Build a useful small app visually, export it, and run it on your own machine.
 
-Patchwork Studio is an open-source, local-first visual builder (in early foundation) designed to let community groups and small teams assemble small practical applications from data tables, forms, saved views, explicit actions, and outbound webhooks, export them as self-hostable Node apps backed by SQLite or external Postgres, and run them independently without a hosted vendor owning their data or logic.
+Patchwork Studio aims to provide an open-source, local-first visual builder so community groups and small teams can assemble small practical applications from data tables, forms, saved views, explicit actions, and outbound webhooks, export them as self-hostable Node apps backed by SQLite or external Postgres, and run them independently without a hosted vendor owning their data or logic.
 
 **Status:** Planning and contributor-ready foundation (2026-12-08). No application packages are merged yet; right now contributors can validate the quest catalog locally (`node scripts/validate-quests.mjs`), and implementation begins with `PS-Q01`. See [PROGRESS.md](PROGRESS.md) for current merged work and [ROADMAP.md](ROADMAP.md) for v0.1 milestones.
 
@@ -14,7 +14,7 @@ Patchwork Studio is an open-source, local-first visual builder (in early foundat
 
 ## What v0.1 Proves
 
-The first release (`v0.1`) builds and exports a complete **volunteer and shift signup application** with strict **preview-vs-export parity**:
+The goal for v0.1 is to build and export a complete **volunteer and shift signup application** with strict **preview-vs-export parity**:
 
 - **Canonical portable JSON:** Tables, fields, relations, forms, saved views, explicit actions, and outbound webhooks stored as human-inspectable JSON Schema 2020-12 with stable opaque IDs.
 - **Atomic capacity confirmation:** Confirming a volunteer signup checks remaining shift capacity inside a single transaction (`BEGIN IMMEDIATE` in SQLite; row-locked transaction in external Postgres) and logs the action result without ever oversubscribing a shift.
