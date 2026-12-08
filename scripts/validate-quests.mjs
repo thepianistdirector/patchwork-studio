@@ -22,6 +22,9 @@ try {
 
 const errors = [];
 const allowedDifficulty = new Set(["beginner", "intermediate", "advanced"]);
+const allowedStatus = new Set(["open", "planned", "done", "superseded"]);
+const allowedSize = new Set(["S", "M", "L"]);
+const MAX_QUESTS = 120;
 
 if (typeof data !== "object" || data === null || Array.isArray(data)) {
   errors.push("Root document must be a JSON object.");
@@ -32,9 +35,62 @@ if (typeof data !== "object" || data === null || Array.isArray(data)) {
   if (typeof data.repository !== "string" || !data.repository.startsWith("https://github.com/")) {
     errors.push("Root 'repository' must be a GitHub HTTPS URL.");
   }
-  if (!Array.isArray(data.quests) || data.quests.length < 6 || data.quests.length > 12) {
-    errors.push("Root 'quests' must be an array of 6 to 12 quests.");
+  const waveIds = new Set();
+  if (data.waves !== undefined) {
+    if (!Array.isArray(data.waves)) {
+      errors.push("Root 'waves' must be an array when present.");
+    } else {
+      for (const [idx, wave] of data.waves.entries()) {
+        for (const field of ["id", "name", "dates", "done_when"]) {
+          if (typeof wave?.[field] !== "string" || wave[field].trim() === "") {
+            errors.push(`waves[${idx}].${field} must be a non-empty string.`);
+          }
+        }
+        if (typeof wave?.id === "string") {
+          if (waveIds.has(wave.id)) errors.push(`waves[${idx}].id '${wave.id}' is duplicated.`);
+          waveIds.add(wave.id);
+        }
+      }
+    }
+  }
+  if (!Array.isArray(data.quests) || data.quests.length < 6 || data.quests.length > MAX_QUESTS) {
+    errors.push(`Root 'quests' must be an array of 6 to ${MAX_QUESTS} quests.`);
   } else {
+    // Optional planning fields: status, wave, size, superseded_by.
+    for (const [idx, quest] of data.quests.entries()) {
+      if (typeof quest !== "object" || quest === null || Array.isArray(quest)) continue;
+      const prefix = `quests[${idx}]`;
+      if (quest.status !== undefined && !allowedStatus.has(quest.status)) {
+        errors.push(`${prefix}.status must be one of ${[...allowedStatus].join(", ")}.`);
+      }
+      if (quest.wave !== undefined && !waveIds.has(quest.wave)) {
+        errors.push(`${prefix}.wave '${quest.wave}' is not a declared wave.`);
+      }
+      if (quest.size !== undefined && !allowedSize.has(quest.size)) {
+        errors.push(`${prefix}.size must be S, M or L.`);
+      }
+      if (quest.status === "open") {
+        if (quest.wave === undefined || quest.size === undefined) {
+          errors.push(`${prefix} is open, so it needs a wave and a size.`);
+        } else if (quest.size === "L") {
+          errors.push(`${prefix} is open with size L; split it into S or M quests one run can finish.`);
+        }
+        if (
+          !Array.isArray(quest.work) ||
+          quest.work.length === 0 ||
+          quest.work.some((step) => typeof step !== "string" || step.trim() === "")
+        ) {
+          errors.push(`${prefix} is open, so work must be a non-empty array of steps.`);
+        }
+      }
+      if (quest.status === "superseded") {
+        if (!Array.isArray(quest.superseded_by) || quest.superseded_by.length === 0) {
+          errors.push(`${prefix} is superseded, so superseded_by must list its replacement quests.`);
+        }
+      } else if (quest.superseded_by !== undefined) {
+        errors.push(`${prefix}.superseded_by is only allowed on superseded quests.`);
+      }
+    }
     const ids = new Set();
     for (const [idx, quest] of data.quests.entries()) {
       const prefix = `quests[${idx}]`;
@@ -91,10 +147,19 @@ if (typeof data !== "object" || data === null || Array.isArray(data)) {
     );
     const byId = new Map(validQuests.map((q) => [q.id, q]));
     for (const quest of validQuests) {
+      if (Array.isArray(quest.superseded_by)) {
+        for (const rep of quest.superseded_by) {
+          if (!byId.has(rep)) errors.push(`Quest '${quest.id}' is superseded by unknown quest '${rep}'.`);
+        }
+      }
       if (!Array.isArray(quest.depends_on)) continue;
       for (const dep of quest.depends_on) {
         if (!byId.has(dep)) {
           errors.push(`Quest '${quest.id}' depends on unknown quest '${dep}'.`);
+        } else if (data.quests.indexOf(byId.get(dep)) > data.quests.indexOf(quest)) {
+          errors.push(`Quest '${quest.id}' depends on '${dep}', which comes later in the catalog; list prerequisites first.`);
+        } else if (quest.status !== "superseded" && byId.get(dep).status === "superseded") {
+          errors.push(`Quest '${quest.id}' depends on superseded quest '${dep}'; depend on its replacements.`);
         }
       }
     }

@@ -6,7 +6,7 @@ Welcome! Patchwork Studio is an open-source (`AGPL-3.0-only`) local-first visual
 
 1. Pick an open quest from [`tanduna/quests.json`](tanduna/quests.json) or the [GitHub issues labeled `quest`](https://github.com/thepianistdirector/patchwork-studio/issues?q=is%3Aissue+is%3Aopen+label%3Aquest).
 2. New to the codebase? Start with issues labeled [`good first issue`](https://github.com/thepianistdirector/patchwork-studio/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22).
-3. Check the quest's `depends_on` list and [PROGRESS.md](PROGRESS.md) so you build on merged prerequisites.
+3. Check the quest's `depends_on` list and [PROGRESS.md](PROGRESS.md) so you build on merged prerequisites. Quests are grouped into waves (see `waves` in the catalog and [ROADMAP.md](ROADMAP.md)); quests marked `superseded` were split into smaller ones and are no longer open.
 4. Read [AGENTS.md](AGENTS.md), [ROADMAP.md](ROADMAP.md), and [`skills/patchwork-studio-contribution/SKILL.md`](skills/patchwork-studio-contribution/SKILL.md) for core invariants (portable JSON, atomic capacity confirmation, preview/export parity, local security boundaries).
 
 ## Pull Request Flow

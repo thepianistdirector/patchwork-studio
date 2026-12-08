@@ -1,32 +1,29 @@
 # Progress
 
-Honest snapshot of what is merged, in progress, and ready for contributors.
+Honest snapshot of what is merged, in progress and ready for contributors.
 
 ## Current State (2026-12-08)
 
-- **Repository status:** Contributor-ready launch foundation merged in PR #12 (`1950880`). `PS-Q01` merged in PR #16 (`d43c07c`): `pnpm` TypeScript workspace plus `@patchwork-studio/project-schema` (JSON Schema 2020-12 contract, `Ajv2020` validator with structured diagnostics, built ESM package). CI `validate` on `ubuntu-latest` runs `pnpm typecheck` and `pnpm test` (8 tests). No runnable builder or exported app yet.
-- **License verification:** `LICENSE` is verbatim GNU AGPL-3.0-only; verified via `gh api repos/thepianistdirector/patchwork-studio/license --jq .license.spdx_id` returning `AGPL-3.0`.
-- **Owner direction & 12-month ambition ratified (2026-12-08):**
-  - 12-month vision: end SaaS lock-in for community groups and small teams so any organizer can assemble, export, self-host, and safely evolve a production-grade operational app in under 15 minutes.
-  - First users/contributors: community organizers & small teams (volunteer shifts first); TypeScript/React/SQLite/Postgres developers on Tanduna and GitHub.
-  - Q1 (`v0.1`) proof bar: full preview-vs-export parity on the volunteer signup app with atomic confirmation in SQLite/external Postgres, signed SSRF-guarded outbound webhooks, and local standalone export.
-  - Guardrails: arbitrary code execution, third-party runtime plugins, cloud sync/hosting, multi-tenant, marketplace, mobile-native packaging, and hosted deployment automation stay out of scope.
+- **Merged:** launch foundation (PR #12), the `pnpm` TypeScript workspace and `@patchwork-studio/project-schema` (project file format as JSON Schema 2020-12 plus a validator with structured diagnostics, `PS-Q01`, PR #16). CI `validate` on `ubuntu-latest` runs the quest catalog check, `pnpm typecheck` and `pnpm test`.
+- **Not built yet:** the visual builder, the running app, the exporter and any release.
+- **License:** `LICENSE` is the verbatim GNU AGPL-3.0-only text.
+- **Plan:** the next quarter (December 2026 to March 2027) is planned as 8 waves and 52 quests (`PS-Q13` to `PS-Q64`) leading to version 0.1. See [ROADMAP.md](ROADMAP.md) and [`tanduna/quests.json`](tanduna/quests.json).
 
-## 12-Month Milestones
+## Waves for v0.1
 
-| Quarter / Milestone | Scope | Status |
-| --- | --- | --- |
-| Launch Readiness | Ratified direction, README, ROADMAP, AGENTS, CONTRIBUTING, `tanduna/quests.json`, CI validation, GitHub quest issues | Merged (PR #12, `1950880`) |
-| Q1 · M1 | Workspace bootstrap, canonical JSON Schema 2020-12, semantic validator, core codecs & edit allowlist (`PS-Q01`–`PS-Q03`) | In progress (`PS-Q01` merged in PR #16; `PS-Q02`–`PS-Q03` open) |
-| Q1 · M2 | Coordinator saved views, SQLite adapter, external Postgres adapter, outbound webhooks (`PS-Q04`–`PS-Q07`) | Planned |
-| Q1 · M3 | Shared HTTP runtime server, standalone exporter, preview-vs-export parity tests (`PS-Q08`–`PS-Q09`) | Planned |
-| Q1 · M4 | React + Vite Studio UI, volunteer template, Playwright specs, extension docs (`PS-Q10`) | Planned |
-| Q2 · M5–M6 | Non-destructive live schema diff & migrations (`PS-Q11`), encrypted backup/restore & CSV/JSON CLI (`PS-Q12`), waitlists/approvals, multi-coordinator RBAC, 4 templates | Planned |
-| Q3 · M7–M8 | Calendar/Kanban views, declarative rollups, English + Spanish i18n, WCAG 2.2 AA gates, webhook retry/DLQ UI, build-time Extension SDK | Planned |
-| Q4 · M9–M10 | 10+ community blueprints, visual remix/diff, 100k-record soak & concurrency fuzzing, reproducible bundles, v1.0 release candidate | Planned |
+| Wave | Dates (target) | Done when | Quests | Status |
+| --- | --- | --- | --- | --- |
+| W1 Project files you can trust | Dec 14 to 20 | Project files are checked for broken links, unsafe settings and old versions | PS-Q13 to PS-Q19 | Open |
+| W2 One rulebook for every app | Dec 21 to Jan 3 | One library decides valid sign-ups, allowed edits, seats left and list contents | PS-Q20 to PS-Q26 | Open |
+| W3 Save data on your own computer | Jan 4 to 17 | Records live in SQLite and shifts can never be overbooked | PS-Q27 to PS-Q32 | Open |
+| W4 Bring your own Postgres | Jan 18 to 24 | Postgres gives the same results and protection as SQLite | PS-Q33 to PS-Q37 | Open |
+| W5 Tell your other tools | Jan 25 to 31 | Signed webhooks, never to private addresses, never losing a sign-up | PS-Q38 to PS-Q42 | Open |
+| W6 Run the app in a browser | Feb 1 to 14 | Public sign-up page, coordinator login, lists, confirm, preview mode | PS-Q43 to PS-Q49 | Open |
+| W7 Build it without code | Feb 15 to 28 | The browser builder edits tables, form, lists, actions and webhooks | PS-Q50 to PS-Q55 | Open |
+| W8 Take your app home | Mar 1 to 14 | One-click export runs with plain Node and matches the preview | PS-Q56 to PS-Q64 | Open |
 
 ## Ready to Pick Up
 
-- See [`tanduna/quests.json`](tanduna/quests.json) (12 bounded quests) and GitHub issues labeled `quest` / `good first issue`.
-- `PS-Q02` (Issue #3, `good first issue`) is unblocked. Draft PR #17 holds a first implementation with three open review findings listed on the PR; a contributor can finish it or start fresh.
-- Every later quest depends on `PS-Q02` or `PS-Q03`, directly or transitively (see `depends_on` in the catalog).
+- Wave 1 quests that depend only on merged work: `PS-Q13` (volunteer example project) and `PS-Q19` (automatic upgrades of old project files). `PS-Q14` follows `PS-Q13`.
+- Draft PR #17 holds a first implementation of the reference checks (now `PS-Q13` and `PS-Q14`) with three open review findings; a contributor can finish it or start fresh.
+- `PS-Q02` to `PS-Q10` were split into the smaller quests above and are marked `superseded`. `PS-Q11` and `PS-Q12` stay planned for Q2 2027.
