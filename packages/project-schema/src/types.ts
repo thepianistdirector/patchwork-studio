@@ -11,14 +11,26 @@ export type FieldType =
   | "date"
   | "enum";
 
-export interface FieldDef {
+export type ScalarFieldType = Exclude<FieldType, "enum">;
+
+export interface BaseFieldDef {
   id: OpaqueId;
   label: string;
-  type: FieldType;
   required: boolean;
-  options?: string[];
   helpText?: string;
 }
+
+export interface EnumFieldDef extends BaseFieldDef {
+  type: "enum";
+  options: string[];
+}
+
+export interface ScalarFieldDef extends BaseFieldDef {
+  type: ScalarFieldType;
+  options?: never;
+}
+
+export type FieldDef = EnumFieldDef | ScalarFieldDef;
 
 export interface TableDef {
   id: OpaqueId;

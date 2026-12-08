@@ -272,7 +272,8 @@ export const projectJsonSchema = {
           type: "string",
           minLength: 8,
           maxLength: 2048,
-          pattern: "^https?://.+"
+          pattern:
+            "^https?://([a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?(\\.[a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?)*|\\[[0-9a-fA-F:]+\\])(:[0-9]{1,5})?(/\\S*)?$"
         },
         enabled: { type: "boolean" },
         secretEnvVar: { $ref: "#/$defs/envVarName" }

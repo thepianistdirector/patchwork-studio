@@ -2,7 +2,12 @@ import Ajv2020Import, { type ErrorObject } from "ajv/dist/2020.js";
 import { projectJsonSchema } from "./schema.js";
 import type { PatchworkProject, SchemaDiagnostic, SchemaValidationResult } from "./types.js";
 
-const Ajv2020 = Ajv2020Import as unknown as typeof Ajv2020Import.default;
+type Ajv2020Constructor = typeof Ajv2020Import.default;
+const Ajv2020: Ajv2020Constructor = (
+  typeof Ajv2020Import === "function"
+    ? Ajv2020Import
+    : (Ajv2020Import as unknown as { default: Ajv2020Constructor }).default
+) as Ajv2020Constructor;
 
 const ajv = new Ajv2020({
   allErrors: true,

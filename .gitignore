@@ -3,5 +3,4 @@ dist/
 coverage/
 .vitest/
 *.tsbuildinfo
-.visual-progress/
 .DS_Store

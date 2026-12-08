@@ -1,3 +1,6 @@
+import { execFileSync } from "node:child_process";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
   PROJECT_SCHEMA_VERSION,
@@ -140,35 +143,77 @@ describe("@patchwork-studio/project-schema", () => {
   });
 
   it("rejects missing stable opaque IDs on tables, fields, relations, forms, views, actions, and webhooks", () => {
-    const cases: Array<(p: Record<string, any>) => void> = [
-      (p) => { delete p.tables[0].id; },
-      (p) => { delete p.tables[0].fields[0].id; },
-      (p) => { delete p.relations[0].id; },
-      (p) => { delete p.forms[0].id; },
-      (p) => { delete p.views[0].id; },
-      (p) => { delete p.actions[0].id; },
-      (p) => { delete p.webhooks[0].id; }
+    const cases: Array<{ expectedPath: string; mutate: (p: Record<string, any>) => void }> = [
+      { expectedPath: "/tables/0", mutate: (p) => { delete p.tables[0].id; } },
+      { expectedPath: "/tables/0/fields/0", mutate: (p) => { delete p.tables[0].fields[0].id; } },
+      { expectedPath: "/relations/0", mutate: (p) => { delete p.relations[0].id; } },
+      { expectedPath: "/forms/0", mutate: (p) => { delete p.forms[0].id; } },
+      { expectedPath: "/views/0", mutate: (p) => { delete p.views[0].id; } },
+      { expectedPath: "/actions/0", mutate: (p) => { delete p.actions[0].id; } },
+      { expectedPath: "/webhooks/0", mutate: (p) => { delete p.webhooks[0].id; } }
     ];
 
-    for (const mutate of cases) {
+    for (const { expectedPath, mutate } of cases) {
       const candidate = makeValidVolunteerProject();
       mutate(candidate);
       const result = validateProjectSchema(candidate);
       expect(result.ok).toBe(false);
       if (!result.ok) {
-        expect(result.diagnostics.length).toBeGreaterThan(0);
+        expect(
+          result.diagnostics.some(
+            (d) =>
+              d.path === expectedPath &&
+              d.code === "SCHEMA_REQUIRED" &&
+              d.message.includes("id")
+          )
+        ).toBe(true);
       }
     }
   });
 
-  it("rejects invalid opaque IDs containing spaces or unsupported webhook events", () => {
+  it("rejects invalid opaque IDs, unsupported webhook events, and malformed webhook URLs", () => {
     const badId = makeValidVolunteerProject();
     badId.tables[0]!.id = "has spaces";
     expect(validateProjectSchema(badId).ok).toBe(false);
 
-    const badWebhook = makeValidVolunteerProject();
-    badWebhook.webhooks[0]!.event = "arbitrary.code" as never;
-    expect(validateProjectSchema(badWebhook).ok).toBe(false);
+    const badWebhookEvent = makeValidVolunteerProject();
+    badWebhookEvent.webhooks[0]!.event = "arbitrary.code" as never;
+    expect(validateProjectSchema(badWebhookEvent).ok).toBe(false);
+
+    for (const badUrl of [
+      "https://?",
+      "https:///no-host",
+      "https://user:pass@hooks.example.org/hook",
+      "https://not a url"
+    ]) {
+      const candidate = makeValidVolunteerProject();
+      candidate.webhooks[0]!.url = badUrl;
+      const result = validateProjectSchema(candidate);
+      expect(result.ok).toBe(false);
+      if (!result.ok) {
+        expect(result.diagnostics.some((d) => d.path === "/webhooks/0/url")).toBe(true);
+      }
+    }
+  });
+
+  it("can be imported by package name in plain Node ESM after build", () => {
+    const pkgDir = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+    const stdout = execFileSync(
+      process.execPath,
+      [
+        "--input-type=module",
+        "-e",
+        [
+          "import { PROJECT_SCHEMA_VERSION, projectJsonSchema, validateProjectSchema } from '@patchwork-studio/project-schema';",
+          "if (PROJECT_SCHEMA_VERSION !== 1 || projectJsonSchema.type !== 'object') process.exit(2);",
+          "const bad = validateProjectSchema({});",
+          "if (bad.ok !== false || !Array.isArray(bad.diagnostics) || bad.diagnostics.length === 0) process.exit(3);",
+          "console.log('NODE_ESM_OK');"
+        ].join(" ")
+      ],
+      { cwd: pkgDir, encoding: "utf8" }
+    );
+    expect(stdout.trim()).toBe("NODE_ESM_OK");
   });
 
   it("rejects sqlite storage config when postgres adapter is selected without postgres block", () => {

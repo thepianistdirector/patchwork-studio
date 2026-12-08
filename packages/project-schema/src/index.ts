@@ -1,7 +1,9 @@
 export { PROJECT_SCHEMA_VERSION } from "./types.js";
 export type {
   ActionDef,
+  BaseFieldDef,
   ConfirmSignupActionDef,
+  EnumFieldDef,
   FieldDef,
   FieldType,
   FormDef,
@@ -9,6 +11,8 @@ export type {
   PatchworkProject,
   PostgresStorageConfig,
   RelationDef,
+  ScalarFieldDef,
+  ScalarFieldType,
   SchemaDiagnostic,
   SchemaValidationResult,
   SqliteStorageConfig,

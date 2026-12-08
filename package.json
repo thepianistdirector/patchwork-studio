@@ -8,10 +8,12 @@
   },
   "scripts": {
     "validate:quests": "node scripts/validate-quests.mjs",
+    "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test"
   },
   "devDependencies": {
+    "@types/node": "^22.15.0",
     "typescript": "^5.8.2",
     "vitest": "^3.1.1"
   }
