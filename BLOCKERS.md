@@ -2,12 +2,11 @@
 
 Decisions or actions that only the project owner (Lucas) can perform.
 
-## 2026-12-08 — Publish project and quests to tanduna.com
-Task/PR: Roadmap Launch Readiness (Issue #1)   Branch: `task/T1-contributor-ready`
-Blocked on: Publishing `patchwork-studio` and the 12 quests in `tanduna/quests.json` to `tanduna.com` waits on Tanduna MCP publication access (`tanduna.*` tools) or manual owner import.
-Options: Publish via Tanduna MCP once enabled / Import `tanduna/quests.json` manually on tanduna.com.   Recommendation: Publish via Tanduna MCP once available; repository quests and GitHub `quest` issues are ready immediately.
-Evidence: `tanduna/quests.json` validated via `node scripts/validate-quests.mjs`; matching GitHub `quest` issues (#2–#11, #13–#14) created.
-Update 2026-12-08 14:17Z: the `tanduna` MCP server is connected, but `tanduna.projects.search` returned Cloudflare Error 1102 (Worker exceeded resource limits, "do not retry, owner action required"). At 14:19Z `tanduna.projects.get patchwork-studio` returned NOT_FOUND: the project does not exist there yet, and creating it waits on the owner's go-ahead for Tanduna writes. The project page and quests are not on tanduna.com yet; `tanduna/quests.json` is the ready-to-load source.
+## 2026-12-08 — Connect the GitHub repository to the Tanduna tasks
+Task/PR: Tanduna sync   Branch: `task/T4-tanduna-sync`
+Blocked on: The Tanduna project page (https://tanduna.com/projects/patchwork-studio) now carries the roadmap story, links and the 11 open quests (`PS-Q02`–`PS-Q12`) as READY tasks with deliverable, verification and acceptance requirements. Tanduna still marks each task's requirements INCOMPLETE: no connected repository (connecting it needs GitHub authorization in the Tanduna browser flow) and no allowed/recommended models.
+Options: Owner authorizes the repository on Tanduna and picks the model policy for contributors / Leave tasks as they are (claimable, requirements incomplete).   Recommendation: Authorize the repository so tasks pin to a verified base commit; leave models open to any contributor.
+Evidence: `tanduna.tasks.set_requirements` responses on 2026-12-08 list `repository MISSING`, `models.allowed MISSING`, `models.recommended MISSING`.
 
 ## 2026-12-08 — Optional GitHub branch protection on `main`
 Task/PR: Governance setup   Branch: `main`
