@@ -1,0 +1,224 @@
+{
+  "project": "patchwork-studio",
+  "repository": "https://github.com/thepianistdirector/patchwork-studio",
+  "license": "AGPL-3.0-only",
+  "schema_version": 1,
+  "quests": [
+    {
+      "id": "PS-Q01",
+      "legacy_roadmap_id": "PS-01",
+      "milestone": "M1",
+      "title": "Bootstrap TypeScript pnpm workspace and canonical project JSON schema",
+      "objective": "Create the root pnpm TypeScript workspace and define the versioned JSON Schema 2020-12 and TypeScript types for Patchwork Studio project files (tables, fields with stable opaque IDs, relations, forms, views, actions, outbound webhooks, and sqlite/postgres storage profiles).",
+      "acceptance_criteria": [
+        "Root workspace configures pnpm (with packageManager pinned and pnpm-lock.yaml committed so `pnpm install --frozen-lockfile` succeeds cleanly), root `typecheck` and `test` scripts, TypeScript strict mode, and Vitest test runner.",
+        "packages/project-schema exports JSON Schema 2020-12 definitions and TypeScript types for tables, fields, relations, forms, views, actions, webhooks, and storage config.",
+        "Every table, field, relation, form, view, action, and webhook carries a stable opaque ID independent of display label or order.",
+        "Schema rejects unknown schemaVersion values and missing required identifiers with structured diagnostics."
+      ],
+      "scope_paths": [
+        "package.json",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "tsconfig.base.json",
+        "vitest.config.ts",
+        "packages/project-schema/**"
+      ],
+      "test_command": "pnpm --filter @patchwork-studio/project-schema test",
+      "expected_deliverable": "Merged PR with workspace configuration, JSON Schema 2020-12 definitions, TypeScript types, and passing Vitest schema tests.",
+      "difficulty": "beginner",
+      "depends_on": [],
+      "labels": ["quest", "good first issue"]
+    },
+    {
+      "id": "PS-Q02",
+      "legacy_roadmap_id": "PS-01",
+      "milestone": "M1",
+      "title": "Add semantic reference validator and volunteer-shifts sample fixture",
+      "objective": "Implement semantic validation over parsed Patchwork Studio projects so broken references, duplicate IDs, circular relations, and unsafe webhook configurations fail with actionable diagnostics before save, preview, or export.",
+      "acceptance_criteria": [
+        "Semantic validator detects duplicate opaque IDs, dangling table/field/relation references, circular relations, and invalid outbound webhook URLs or events.",
+        "Includes a canonical fictional volunteer-and-shift signup fixture (volunteer-shifts.project.json) that validates cleanly.",
+        "Negative fixtures cover circular relations, dangling references, unknown schema versions, and malformed webhooks, returning structured error codes and JSON paths.",
+        "Validation is pure and never mutates the input project object."
+      ],
+      "scope_paths": [
+        "packages/project-schema/**"
+      ],
+      "test_command": "pnpm --filter @patchwork-studio/project-schema test",
+      "expected_deliverable": "Merged PR with semantic validator, structured diagnostics, volunteer-shifts fixture, and negative Vitest cases.",
+      "difficulty": "beginner",
+      "depends_on": ["PS-Q01"],
+      "labels": ["quest", "good first issue"]
+    },
+    {
+      "id": "PS-Q03",
+      "legacy_roadmap_id": "PS-02",
+      "milestone": "M1",
+      "title": "Implement core field codecs, signup validation, and server-side edit allowlist",
+      "objective": "Build shared field codecs, form submission validation, and server-side record-edit policy in packages/core so preview and exported apps enforce identical rules.",
+      "acceptance_criteria": [
+        "Validates required fields, field types, and target shift existence with field-specific error messages.",
+        "Enforces v1 capacity semantics: one confirmed signup consumes one seat; generic number/count fields remain informational.",
+        "Server-side edit allowlist permits approved contact/availability/informational fields and rejects edits to status, shiftId, capacity, identity/version, and actionHistory, including mixed patches.",
+        "Vitest suite proves bypass rejection for pending and confirmed signups."
+      ],
+      "scope_paths": [
+        "packages/core/**"
+      ],
+      "test_command": "pnpm --filter @patchwork-studio/core test",
+      "expected_deliverable": "Merged PR with shared codecs, validator, edit-policy guard, and passing unit tests.",
+      "difficulty": "intermediate",
+      "depends_on": ["PS-Q02"],
+      "labels": ["quest"]
+    },
+    {
+      "id": "PS-Q04",
+      "legacy_roadmap_id": "PS-03",
+      "milestone": "M2",
+      "title": "Implement non-mutating coordinator saved-view query evaluator",
+      "objective": "Build the declarative query evaluator in packages/core that applies column selection, filtering, sorting, and grouping by shift for coordinator views without mutating underlying records.",
+      "acceptance_criteria": [
+        "Evaluates named view definitions for column visibility, filter predicates (e.g., pending vs confirmed status), sort order, and grouping by shift.",
+        "Handles empty datasets, no-result filters, and long labels cleanly.",
+        "Evaluating or switching saved views never mutates or deletes source records.",
+        "Unit tests cover filter/sort/group combinations and immutability assertions."
+      ],
+      "scope_paths": [
+        "packages/core/**"
+      ],
+      "test_command": "pnpm --filter @patchwork-studio/core test",
+      "expected_deliverable": "Merged PR with saved-view query evaluator and passing Vitest tests.",
+      "difficulty": "intermediate",
+      "depends_on": ["PS-Q03"],
+      "labels": ["quest"]
+    },
+    {
+      "id": "PS-Q05",
+      "legacy_roadmap_id": "PS-04",
+      "milestone": "M2",
+      "title": "Implement StorageAdapter contract and SQLite atomic confirmation adapter",
+      "objective": "Define the narrow StorageAdapter interface and build the SQLite adapter executing signup confirmation inside a single BEGIN IMMEDIATE transaction with capacity check, idempotency, and logical action history.",
+      "acceptance_criteria": [
+        "Exports a backend-agnostic StorageAdapter interface usable by both SQLite and Postgres adapters.",
+        "SqliteStorageAdapter uses prepared statements and a single BEGIN IMMEDIATE transaction to reload signup/shift, verify pending status and remaining capacity, update status, and append action history atomically.",
+        "Supports idempotency keys and rolls back cleanly on capacity exhaustion or invalid state transitions.",
+        "Concurrency tests prove parallel confirmation attempts never exceed shift capacity."
+      ],
+      "scope_paths": [
+        "packages/storage/**"
+      ],
+      "test_command": "pnpm --filter @patchwork-studio/storage test",
+      "expected_deliverable": "Merged PR with StorageAdapter contract, SQLite adapter, migrations, and concurrency tests.",
+      "difficulty": "intermediate",
+      "depends_on": ["PS-Q03"],
+      "labels": ["quest"]
+    },
+    {
+      "id": "PS-Q06",
+      "legacy_roadmap_id": "PS-04",
+      "milestone": "M2",
+      "title": "Implement external Postgres storage adapter matching StorageAdapter contract",
+      "objective": "Provide an external Postgres storage adapter (v0.1 requirement) implementing the exact same StorageAdapter interface and atomic capacity-checked confirmation semantics as SQLite.",
+      "acceptance_criteria": [
+        "PostgresStorageAdapter implements the full StorageAdapter interface with parameterized SQL queries.",
+        "Confirmation executes inside a transaction locking the target shift row (SELECT ... FOR UPDATE) before counting confirmed signups and updating status plus action history.",
+        "Includes versioned SQL schema migrations for Postgres and clean connection pool teardown.",
+        "Contract tests verify SQL behavior, rollback semantics, and parity with SQLite error codes."
+      ],
+      "scope_paths": [
+        "packages/storage-postgres/**"
+      ],
+      "test_command": "pnpm --filter @patchwork-studio/storage-postgres test",
+      "expected_deliverable": "Merged PR with PostgresStorageAdapter, SQL migrations, and passing contract tests.",
+      "difficulty": "intermediate",
+      "depends_on": ["PS-Q05"],
+      "labels": ["quest"]
+    },
+    {
+      "id": "PS-Q07",
+      "legacy_roadmap_id": "PS-04",
+      "milestone": "M2",
+      "title": "Implement declarative outbound webhook dispatcher with HMAC signing and SSRF guard",
+      "objective": "Add outbound webhook delivery (v0.1 requirement) triggered by declared workflow events (signup.created, signup.confirmed) without blocking or corrupting primary storage transactions.",
+      "acceptance_criteria": [
+        "Dispatches JSON payloads for configured project events after transaction commit with HMAC-SHA256 signature and timestamp headers.",
+        "Blocks private, loopback, and link-local IP targets by default (SSRF guard), with explicit test-harness opt-in only.",
+        "Enforces bounded request timeouts and records delivery outcomes in a structured delivery log without rolling back committed signups on remote failure.",
+        "Tests cover signature verification, SSRF rejection, timeout handling, and delivery logging."
+      ],
+      "scope_paths": [
+        "packages/webhooks/**"
+      ],
+      "test_command": "pnpm --filter @patchwork-studio/webhooks test",
+      "expected_deliverable": "Merged PR with outbound webhook dispatcher, SSRF guard, and Vitest suite.",
+      "difficulty": "intermediate",
+      "depends_on": ["PS-Q03"],
+      "labels": ["quest"]
+    },
+    {
+      "id": "PS-Q08",
+      "legacy_roadmap_id": "PS-05",
+      "milestone": "M3",
+      "title": "Build shared HTTP runtime server with local coordinator auth and preview mode",
+      "objective": "Create the small Node HTTP runtime shared by Studio preview and exported standalone apps, enforcing anonymous signup boundaries, local coordinator sessions, and CSRF/Origin protection.",
+      "acceptance_criteria": [
+        "Serves anonymous public signup routes and restricts coordinator reads/mutations to authenticated local coordinator sessions.",
+        "Enforces Origin/Host checks on mutations, secure session cookies, session expiration, and localhost default binding.",
+        "Supports explicit PREVIEW mode banner against an isolated disposable database and production/export mode against configured SQLite or Postgres storage.",
+        "Integration tests verify auth boundaries, CSRF rejection, atomic confirmation endpoint, and webhook dispatch."
+      ],
+      "scope_paths": [
+        "packages/runtime-server/**"
+      ],
+      "test_command": "pnpm --filter @patchwork-studio/runtime-server test",
+      "expected_deliverable": "Merged PR with shared runtime HTTP server and integration test suite.",
+      "difficulty": "advanced",
+      "depends_on": ["PS-Q04", "PS-Q06", "PS-Q07"],
+      "labels": ["quest"]
+    },
+    {
+      "id": "PS-Q09",
+      "legacy_roadmap_id": "PS-05",
+      "milestone": "M3",
+      "title": "Build standalone app exporter and preview-vs-export parity test suite",
+      "objective": "Export a validated project into a self-contained local Node application bundle (readable source, compiled runtime, migrations, project JSON, notices, and local operations guide) and prove preview-vs-export behavioral parity.",
+      "acceptance_criteria": [
+        "Validates the project before export and fails with structured diagnostics on unsupported or broken elements without emitting a bundle labeled complete.",
+        "Emits a traceable standalone bundle runnable locally with Node without Patchwork Studio or any hosted account.",
+        "Supports choosing SQLite (default one-file) or external Postgres configuration in the exported app's documented environment setup.",
+        "Parity tests execute identical volunteer signup, coordinator view, atomic confirmation, and outbound webhook scenarios against preview and exported bundles and assert identical persisted state."
+      ],
+      "scope_paths": [
+        "packages/exporter/**"
+      ],
+      "test_command": "pnpm --filter @patchwork-studio/exporter test",
+      "expected_deliverable": "Merged PR with exporter package, generated ops guide template, and preview-vs-export parity tests.",
+      "difficulty": "advanced",
+      "depends_on": ["PS-Q06", "PS-Q08"],
+      "labels": ["quest"]
+    },
+    {
+      "id": "PS-Q10",
+      "legacy_roadmap_id": "PS-06",
+      "milestone": "M4",
+      "title": "Build Studio visual editor UI, volunteer template, and extension guide",
+      "objective": "Deliver the React + Vite browser studio (data-model editor, form builder, saved views, explicit actions, webhook editor, live PREVIEW, and Export) together with the fictional volunteer template and contributor extension contract.",
+      "acceptance_criteria": [
+        "Users can load the volunteer template or build tables, forms, coordinator views, confirmation actions, and outbound webhooks visually while keeping the saved JSON inspectable.",
+        "Keyboard and screen-reader accessible labels, errors, and controls across signup form and coordinator views.",
+        "Includes Playwright e2e specs covering data-model, relations, form-builder, saved-views, and action-editor flows.",
+        "Extension documentation specifies schema, validation, runtime/export parity, compatibility, and license provenance for repo-reviewed extensions."
+      ],
+      "scope_paths": [
+        "apps/studio/**",
+        "docs/extensions.md"
+      ],
+      "test_command": "pnpm --filter @patchwork-studio/studio test && pnpm --filter @patchwork-studio/studio e2e",
+      "expected_deliverable": "Merged PR with React + Vite Studio UI, volunteer template, Playwright specs, and extension contract docs.",
+      "difficulty": "advanced",
+      "depends_on": ["PS-Q08", "PS-Q09"],
+      "labels": ["quest", "accessibility"]
+    }
+  ]
+}

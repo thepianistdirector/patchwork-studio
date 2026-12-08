@@ -1,23 +1,19 @@
 # Agent work guide
 
-This repository welcomes coding-agent assistance within human-reviewed GitHub work. It does not yet contain an implemented product, so an agent must not invent a stack, source path, command, remote action, or completion claim.
+This repository welcomes coding-agent assistance within reviewed GitHub pull requests. Check `PROGRESS.md` for current repository state before starting, and do not invent undocumented stacks, paths, commands, or completion claims.
 
 ## Minimum task brief
 
-A maintainer-approved Tanduna task revision, linked from its GitHub issue or PR, must provide:
+A runnable task is a quest from [`tanduna/quests.json`](tanduna/quests.json) paired with its linked GitHub issue (or a maintainer-approved Tanduna task revision), specifying:
 
-- **Repository and base:** the connected repository, exact current base commit or resolved branch, and accepted prerequisite work.
-- **Models:** preferred model and effort, explicitly allowed fallback, and the actual execution evidence required.
-- **Skills:** publicly downloadable, commit-pinned skill files selected by the maintainer.
 - **Objective:** the observable result to produce.
-- **Scope:** files or modules the task may change once they exist.
-- **Dependencies:** earlier roadmap tasks or decisions that must already be complete.
+- **Scope:** `scope_paths` the task may change.
+- **Dependencies:** prerequisite quest IDs (`depends_on`) that must already be merged.
 - **Acceptance criteria:** concrete behavior and evidence required.
-- **Validation:** exact commands or manual checks appropriate to the chosen stack.
-- **Boundaries:** prohibited paths, external actions, data, and credentials.
-- **Expected result:** patch, documentation, test evidence, or another reviewable artifact.
+- **Validation:** `test_command` and any additional checks required for the task.
+- **Expected deliverable:** patch, tests, documentation, or other reviewable artifact.
 
-If a required field is unknown, the agent should surface the gap and continue only with work that does not depend on it.
+If a required field is unclear or a prerequisite is unmerged, surface the gap on the GitHub issue before implementing dependent work.
 
 ## Agent workflow
 
@@ -26,7 +22,7 @@ If a required field is unknown, the agent should surface the gap and continue on
 3. Make the smallest coherent change that satisfies the approved scope.
 4. Run the agreed validation. Fix relevant failures before reporting.
 5. Return a concise summary of changed files, checks run, results, limitations, and follow-up work.
-6. Leave commit, push, pull-request creation, merge, release, publication, credentials, and other external changes to the authorized human unless the task explicitly grants that exact action.
+6. Return work through a focused branch and GitHub pull request as described in [CONTRIBUTING.md](CONTRIBUTING.md); leave merge, release, publication, deployment, credentials, and repository settings to maintainers unless explicitly authorized.
 
 ## Evidence language
 

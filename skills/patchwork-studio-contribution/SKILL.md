@@ -9,7 +9,7 @@ Build the smallest coherent contribution that preserves an inspectable project f
 
 ## Establish the task boundary
 
-Before editing, inspect repository instructions, branch, HEAD, status, and active work. Require a current task revision with a real repository identity and base commit, chosen model and any approved fallback, goal, acceptance criteria, allowed and prohibited paths, commands, network policy, secret scope, maximum permissions, and expected artifact. A null repository/base or missing execution field means the task is not runnable. Never infer permission to install dependencies, use credentials, commit, push, open a pull request, publish, deploy, or change provider state. Never substitute a model or broaden scope silently.
+Before editing, inspect repository instructions (`AGENTS.md`, `PROGRESS.md`), branch, HEAD, status, and active work. A runnable task is either a quest entry in `tanduna/quests.json` paired with its linked GitHub issue (providing `objective`, `acceptance_criteria`, `scope_paths`, `depends_on`, `test_command`, and `expected_deliverable`) or a maintainer-approved Tanduna task revision. Check that prerequisites listed in `depends_on` are merged on `main` before starting dependent work. Never infer permission to use credentials, publish, deploy, or change repository settings, and never broaden scope silently.
 
 ## Preserve one application contract
 
@@ -35,10 +35,10 @@ Project JSON is declarative data and cannot contain executable code. In-reposito
 
 When these editor tasks are in scope, their writable Playwright specs and filtered commands are:
 
-- Data model: `apps/studio/e2e/data-model.spec.ts`; `pnpm e2e --project=studio --grep data-model`
-- Relations: `apps/studio/e2e/relations.spec.ts`; `pnpm e2e --project=studio --grep relations`
-- Form builder: `apps/studio/e2e/form-builder.spec.ts`; `pnpm e2e --project=studio --grep form-builder`
-- Saved views: `apps/studio/e2e/saved-views.spec.ts`; `pnpm e2e --project=studio --grep saved-views`
-- Action editor: `apps/studio/e2e/action-editor.spec.ts`; `pnpm e2e --project=studio --grep action-editor`
+- Data model: `apps/studio/e2e/data-model.spec.ts`; `pnpm --filter @patchwork-studio/studio e2e -- --grep data-model`
+- Relations: `apps/studio/e2e/relations.spec.ts`; `pnpm --filter @patchwork-studio/studio e2e -- --grep relations`
+- Form builder: `apps/studio/e2e/form-builder.spec.ts`; `pnpm --filter @patchwork-studio/studio e2e -- --grep form-builder`
+- Saved views: `apps/studio/e2e/saved-views.spec.ts`; `pnpm --filter @patchwork-studio/studio e2e -- --grep saved-views`
+- Action editor: `apps/studio/e2e/action-editor.spec.ts`; `pnpm --filter @patchwork-studio/studio e2e -- --grep action-editor`
 
 Each filter must discover and execute at least one relevant assertion-bearing test; zero tests fails the task. Run focused checks first, then every required task command. Report actual changed paths, base, commands, pass/fail/not-run results, runtime evidence, and remaining gates. Local simulation is not hosted CI, and a local candidate is not a release.
