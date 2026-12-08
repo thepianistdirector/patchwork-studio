@@ -38,6 +38,10 @@ if (typeof data !== "object" || data === null || Array.isArray(data)) {
     const ids = new Set();
     for (const [idx, quest] of data.quests.entries()) {
       const prefix = `quests[${idx}]`;
+      if (typeof quest !== "object" || quest === null || Array.isArray(quest)) {
+        errors.push(`${prefix} must be a JSON object.`);
+        continue;
+      }
       const requiredStrings = [
         "id",
         "title",
@@ -82,8 +86,11 @@ if (typeof data !== "object" || data === null || Array.isArray(data)) {
     }
 
     // Verify dependency targets exist and form an acyclic graph.
-    const byId = new Map(data.quests.map((q) => [q.id, q]));
-    for (const quest of data.quests) {
+    const validQuests = data.quests.filter(
+      (q) => q && typeof q === "object" && !Array.isArray(q) && typeof q.id === "string" && q.id.trim() !== ""
+    );
+    const byId = new Map(validQuests.map((q) => [q.id, q]));
+    for (const quest of validQuests) {
       if (!Array.isArray(quest.depends_on)) continue;
       for (const dep of quest.depends_on) {
         if (!byId.has(dep)) {
