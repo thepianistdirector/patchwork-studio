@@ -1,119 +1,66 @@
-> Historical initial outline. The expanded 10-wave, 40-task plan is being reviewed on [Tanduna](https://tanduna.com/projects/patchwork-studio/roadmap). These original task identities are retained for history; they are not a claim of approved or completed work.
+# Patchwork Studio Roadmap
 
-# Patchwork Studio roadmap
+> Build a useful small app visually, export it, and run it on your own machine.
 
-This is a proposed plan for a project starting from zero. Every item below is unimplemented. The order expresses dependencies, not dates or delivery promises. No token or developer-time estimates are configured.
+**Status:** Planning and launch-readiness baseline ratified on 2026-12-08. Application packages are not implemented yet; no release or usage claim exists. Order below expresses dependencies, not delivery dates.
 
-## Before implementation
+## 12-Month North Star
 
-- Confirm the first implementation approach and repository structure in a GitHub issue.
-- Convert the selected task into a bounded issue with affected paths, validation commands, and review evidence.
-- Preserve the dependency order unless a maintainer records a reason to change it.
-- Keep task state honest: documentation alone does not complete an implementation task.
+Build a **local-first visual builder for exportable small applications** (data tables, forms, views, explicit actions, and outbound webhooks) paired with a small curated library of community templates and repository-reviewed extensions (`owner: 2026-12-08-patchwork-studio-patchwork-studio-north-star-8a4677`). Projects stay human-inspectable JSON and export into self-hostable Node apps that run without any hosted Patchwork service.
 
-## Wave 1: Shape the data and form
+## Target Users and First Contributors
 
-**Outcome:** A builder can define the volunteer workflow and collect valid signup records in preview.
+- **First users:** Community organizers and small teams who need practical tools without vendor lock-in, starting with a volunteer and shift signup application (`owner: 2026-12-08-patchwork-studio-patchwork-studio-audience-98bc18`).
+- **First contributors:** TypeScript, React, SQLite, and Postgres developers contributing via [Tanduna](https://tanduna.com/projects/patchwork-studio) quests or GitHub pull requests.
 
-### PS-01 — Define the portable app project and data model
+## What v0.1 Must Prove
 
-**Status:** Planned; implementation has not started.  
-**Dependencies:** No preceding task in this draft plan; repository setup and maintainer scoping still come first.  
-**Goal:** Create a versioned project model for tables, fields, relations, forms, views, actions, and sample records using a small documented component vocabulary.
+The first release (`v0.1`) must prove **full preview-vs-export parity** on the volunteer and shift signup workflow (`owner: 2026-12-08-patchwork-studio-patchwork-studio-first-release-20b981`):
 
-**Acceptance criteria**
+1. A builder defines tables, relations, a public signup form, coordinator saved views, an atomic capacity-checked confirmation action, and optional outbound webhooks in canonical JSON.
+2. Preview and exported apps execute the exact same validation, query, action, webhook, and storage contracts.
+3. Confirming a volunteer signup runs atomically in SQLite (or external Postgres) and never exceeds shift capacity under concurrent requests.
+4. The exported bundle runs locally on Node without Patchwork Studio or any hosted account, with documented local coordinator access and backup boundaries.
 
-- [ ] A builder can create the volunteer and shift tables with stable field identities.
-- [ ] Relations preserve target table and record identity through rename and reorder operations.
-- [ ] Unsupported or circular definitions produce an understandable editor error rather than a broken preview.
-- [ ] The saved project can be inspected and versioned independently of the builder UI.
+## Scope Boundary
 
-Before work starts, a maintainer must turn this plan into a scoped GitHub issue with the chosen implementation approach, affected paths, and validation commands. Estimates are not configured.
+- **Included from v0.1 (`owner: 2026-12-08-patchwork-studio-patchwork-studio-out-of-scope-c12d3c`):**
+  - Declarative project JSON (JSON Schema 2020-12) with stable opaque IDs and explicit format migrations.
+  - SQLite local single-file storage (default) **and** an external Postgres storage adapter implementing the same narrow `StorageAdapter` contract.
+  - Declarative outbound webhooks triggered on workflow events (HMAC-signed, SSRF-guarded, isolated from primary storage transactions).
+  - Local coordinator authentication (secure session cookies, Origin/CSRF checks, localhost default binding).
+- **Explicitly out of scope for v0.1 (`owner: 2026-12-08-patchwork-studio-patchwork-studio-out-of-scope-c12d3c`):**
+  - Arbitrary user code execution in project definitions.
+  - Unreviewed third-party runtime plugins or dynamic remote package loading.
+  - Cloud sync, hosted builder SaaS, multi-tenant hosting, or hosted deployment automation.
+  - Extension marketplace or mobile-native packaging.
 
-### PS-02 — Build forms with live validation
+## Milestones and Observable Outcomes
 
-**Status:** Planned; implementation has not started.  
-**Dependencies:** PS-01  
-**Goal:** Create a visual form builder and runtime for the milestone field types, required values, relations, and shift-capacity rule.
+Each milestone maps to bounded contributor quests in [`tanduna/quests.json`](tanduna/quests.json) and matching GitHub issues labeled `quest`. Historical task IDs (`PS-01`–`PS-06`) are preserved for continuity.
 
-**Acceptance criteria**
+### M1 — Portable Project Contract and Core Validation (`PS-01`, `PS-02`)
+**Outcome:** A validated canonical project schema, semantic reference checker, and shared signup validation / edit-policy core exist and pass automated tests.
+- `PS-Q01`: Bootstrap TypeScript pnpm workspace and canonical project JSON Schema 2020-12 (`packages/project-schema`).
+- `PS-Q02`: Add semantic reference/cycle validator and canonical volunteer-shifts fixture (`packages/project-schema`).
+- `PS-Q03`: Implement shared field codecs, signup validation, and server-side edit allowlist (`packages/core`).
 
-- [ ] A builder can add, label, reorder, require, and preview every milestone field type.
-- [ ] Submitted records use the same field and validation definitions shown in the builder.
-- [ ] Capacity and required-field failures explain the specific value or shift that blocks submission.
-- [ ] Labels, help, errors, and controls are keyboard and screen-reader usable.
+### M2 — Coordinator Views, Dual Storage, and Outbound Webhooks (`PS-03`, `PS-04`)
+**Outcome:** Coordinator saved views never mutate records; atomic capacity-checked confirmation works identically on SQLite and external Postgres; outbound webhooks fire safely after commit.
+- `PS-Q04`: Implement non-mutating coordinator saved-view query evaluator (`packages/core`).
+- `PS-Q05`: Implement `StorageAdapter` interface and SQLite `BEGIN IMMEDIATE` atomic confirmation adapter (`packages/storage`).
+- `PS-Q06`: Implement external Postgres storage adapter with row-locked atomic confirmation (`packages/storage-postgres`).
+- `PS-Q07`: Implement declarative outbound webhook dispatcher with HMAC signing and SSRF guard (`packages/webhooks`).
 
-Before work starts, a maintainer must turn this plan into a scoped GitHub issue with the chosen implementation approach, affected paths, and validation commands. Estimates are not configured.
+### M3 — Shared Runtime, Standalone Export, and Parity Proof (`PS-05`)
+**Outcome:** One HTTP runtime powers both localhost `PREVIEW` and exported standalone apps, and automated parity tests confirm identical behavior and persisted state across both.
+- `PS-Q08`: Build shared HTTP runtime server with anonymous signup routes, coordinator sessions, CSRF/Origin checks, and `PREVIEW` mode (`packages/runtime-server`).
+- `PS-Q09`: Build standalone app exporter and automated preview-vs-export parity test suite (`packages/exporter`).
 
-## Wave 2: Operate the workflow
+### M4 — Visual Studio UI, Volunteer Template, and Extension Contract (`PS-06`)
+**Outcome:** Organizers can assemble or load the volunteer template in the browser studio, preview it live, export a working app, and contributors can add bounded extensions under documented rules.
+- `PS-Q10`: Build React + Vite Studio visual editor, fictional volunteer template, Playwright e2e specs, and repo-reviewed extension contract (`apps/studio`, `docs/extensions.md`).
 
-**Outcome:** A coordinator can inspect, filter, and explicitly confirm eligible signups without hidden automation.
+## Completion Evidence
 
-### PS-03 — Create coordinator tables and saved views
-
-**Status:** Planned; implementation has not started.  
-**Dependencies:** PS-01, PS-02  
-**Goal:** Build a table view that selects columns, sorts, filters, groups by shift, and saves its configuration without changing underlying records.
-
-**Acceptance criteria**
-
-- [ ] The coordinator can distinguish pending and confirmed signups and see each volunteer's selected shift.
-- [ ] Sort, filter, group, and visible-column settings persist as a named view.
-- [ ] Changing a view never deletes or silently edits source records.
-- [ ] Empty, large-label, no-result, and narrow-layout states remain understandable.
-
-Before work starts, a maintainer must turn this plan into a scoped GitHub issue with the chosen implementation approach, affected paths, and validation commands. Estimates are not configured.
-
-### PS-04 — Add explicit workflow actions
-
-**Status:** Planned; implementation has not started.  
-**Dependencies:** PS-01, PS-02, PS-03  
-**Goal:** Define bounded, inspectable actions and implement the first action that confirms a pending signup only when its shift still has capacity.
-
-**Acceptance criteria**
-
-- [ ] The builder shows the action trigger, target record, conditions, field changes, and confirmation text.
-- [ ] Confirming a signup checks current shift capacity and changes only the declared status field.
-- [ ] A blocked or failed action leaves the record unchanged and explains why.
-- [ ] The action history records what ran and its result without pretending an external side effect occurred.
-
-Before work starts, a maintainer must turn this plan into a scoped GitHub issue with the chosen implementation approach, affected paths, and validation commands. Estimates are not configured.
-
-## Wave 3: Export a real app
-
-**Outcome:** The volunteer app runs outside the builder and becomes a trustworthy template for future contributors.
-
-### PS-05 — Export and run the volunteer app
-
-**Status:** Planned; implementation has not started.  
-**Dependencies:** PS-01, PS-02, PS-03, PS-04  
-**Goal:** Export the project definition, runtime, local data setup, and documented start command as an app that runs without the builder service.
-
-**Acceptance criteria**
-
-- [ ] The exported app reproduces the signup form, coordinator views, validation, and confirmation action.
-- [ ] A fresh local environment can start the app using only the exported bundle and documented prerequisites.
-- [ ] Export reports unsupported project elements before writing a bundle labeled complete.
-- [ ] Re-exporting after a project change produces a traceable new bundle without altering prior exports.
-
-Before work starts, a maintainer must turn this plan into a scoped GitHub issue with the chosen implementation approach, affected paths, and validation commands. Estimates are not configured.
-
-### PS-06 — Ship the volunteer template and contributor contract
-
-**Status:** Planned; implementation has not started.  
-**Dependencies:** PS-01, PS-02, PS-03, PS-04, PS-05  
-**Goal:** Turn the milestone project into an inspectable template and document how contributors can add bounded fields, views, actions, adapters, and templates.
-
-**Acceptance criteria**
-
-- [ ] Creating from the volunteer template yields the same editable project model as building it manually.
-- [ ] Template sample data is clearly fictional and can be removed without breaking the app definition.
-- [ ] Extension documentation defines configuration, runtime behavior, export support, compatibility, and failure handling.
-- [ ] A second small template can reuse the component vocabulary without changes to the core project format.
-
-Before work starts, a maintainer must turn this plan into a scoped GitHub issue with the chosen implementation approach, affected paths, and validation commands. Estimates are not configured.
-
-
-## Completion evidence
-
-A task can be marked complete only after its acceptance criteria are demonstrated in the repository, the relevant checks pass, and a human maintainer accepts the pull request. A generated patch, agent report, or local claim is not completion evidence by itself.
+A milestone or quest is marked complete only after its acceptance criteria are demonstrated in the repository, automated checks pass in CI, and the pull request is reviewed and merged. Documentation or local claims alone are never completion evidence.
