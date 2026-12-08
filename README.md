@@ -2,52 +2,60 @@
 
 > Build a useful small app visually, export it, and run it on your own machine.
 
-Patchwork Studio aims to end SaaS lock-in for community groups and small teams: an open-source, local-first visual builder designed so any organizer can assemble a real operational web app (tables, forms, saved views, atomic actions, and signed outbound webhooks) in minutes, export a standalone self-hostable Node app backed by SQLite or external Postgres, and run it forever on their own hardware with full data ownership.
+![Two organizers building an app on a laptop, drawn as a stitched paper quilt](docs/assets/cover.png)
 
-**Status:** Foundation stage (2026-12-08). The `pnpm` workspace and `@patchwork-studio/project-schema` (the canonical JSON Schema 2020-12 project contract and its validator, quest `PS-Q01`, PR #16) are merged. There is no runnable builder or exported app yet. The next quest is `PS-Q02` (issue #3). See [PROGRESS.md](PROGRESS.md) for current merged work and [ROADMAP.md](ROADMAP.md) for the full 12-month vision and quarterly arc.
+*Illustration made with an image model, not a screenshot. See [docs/assets/IMAGES.md](docs/assets/IMAGES.md).*
 
-[Project on Tanduna](https://tanduna.com/projects/patchwork-studio) · [12-Month Roadmap](ROADMAP.md) · [Open Quests (`tanduna/quests.json`)](tanduna/quests.json) · [GitHub Issues](https://github.com/thepianistdirector/patchwork-studio/issues?q=is%3Aissue+is%3Aopen+label%3Aquest)
+## What it changes
 
-![AI-generated concept reference for Patchwork Studio](https://tanduna.com/project-references/patchwork-studio-concept.png)
+Community groups and small teams (food banks, mutual-aid crews, clinics, sports leagues, tenant unions) run their daily work on spreadsheets and shared forms, or rent online app builders that charge per person, change without warning and keep the group's records on someone else's servers. When the money or the volunteer who set it up goes away, the group loses its tool.
 
-*AI-generated visual concept reference. Not a screenshot of working software.*
+Patchwork Studio lets an organizer build the small app their group needs, such as a volunteer sign-up sheet with a seat limit and a confirm button, by clicking instead of coding. Then they take it home: one folder that runs on an old laptop, a small single-board computer or the group's own server, with the data in a file they own. Nothing depends on this project or any online account.
 
-## Why It Matters & Where We Are Going (12-Month Arc)
+**Who it is for:** organizers of community groups and small teams, starting with volunteer shift sign-ups. Developers who know TypeScript, React, SQLite or Postgres are our first contributors.
 
-Community food banks, mutual-aid crews, local clinics, sports leagues, and small teams rely on brittle spreadsheets or expensive per-seat cloud builders that hold their data hostage. Our 12-month target (see [ROADMAP.md](ROADMAP.md)) is **a 15-minute sovereign app workflow**:
+## What works today, and what does not exist yet
 
-- **Q1 (`v0.1` — Proof of Sovereignty & Parity):** Build and export a complete volunteer & shift signup app with exact preview-vs-export parity, atomic capacity-checked confirmation in SQLite and external Postgres, and HMAC-signed, SSRF-guarded outbound webhooks.
-- **Q2 (`v0.3` — Live-Data Evolution):** Visual schema diff & non-destructive migrations for upgrading running apps without losing records, encrypted backup/restore + CSV/JSON CLI, waitlists/approvals, and multi-coordinator RBAC.
-- **Q3 (`v0.6` — Rich Views & Bilingual UX):** Calendar/Kanban views, declarative rollups, English + Spanish i18n, WCAG 2.2 AA accessibility gates, webhook retry/dead-letter inspection, and a build-time Extension SDK.
-- **Q4 (`v1.0` — 10+ Community Blueprints):** Ten remixable operational templates, 100k-record soak verification, reproducible export bundles, and documented self-hosting recipes.
+- **Works today:** the project file format (the plain text file that describes an app's tables, forms, lists, confirm button and messages) and a checker that rejects malformed files with exact error locations. That is all.
+- **Does not exist yet:** the visual builder, the running app, the export, and any release. Version 0.1, planned for March 2027, is the first complete app. See [PROGRESS.md](PROGRESS.md) for what is merged.
 
-**Strict architectural guardrails:** No arbitrary code execution in project JSON, no third-party runtime plugins, no cloud sync or Patchwork-hosted builder/runtime, no multi-tenant SaaS, no marketplace, no mobile-native packaging, and no hosted deployment automation.
+## Roadmap
 
-## Running Checks Locally
+![A builder screen drawn as quilt patches: a table, a form and a confirm button stitched together](docs/assets/builder.png)
 
-Prerequisites: Node.js 22+ (24 LTS target) and `pnpm`.
+- **Next 3 months (to March 2027):** version 0.1. An organizer builds a volunteer sign-up app in the browser, tries it with test data, exports it and runs it on SQLite or Postgres, and tests prove the export behaves exactly like the preview. Eight waves of one to two weeks: project files you can trust; one rulebook for every app; save data on your own computer; bring your own Postgres; tell your other tools; run the app in a browser; build it without code; take your app home.
+- **12 months (to December 2027):** safe upgrades of apps that already hold data, encrypted backups, waitlists and coordinator roles (Q2); calendars, Spanish and automatic accessibility checks (Q3); ten ready-made apps and version 1.0 tested with 100,000 records (Q4).
+- **3 years:** the usual way a community group gets its software without renting it: more than a hundred ready-made apps, offline use, four languages, and apps from 2027 that still upgrade without losing a record.
+- **5 years:** the project file becomes an open standard with independent implementations, and networks of groups share app designs and data with no central service.
+
+The full roadmap, month by month and wave by wave, is in [ROADMAP.md](ROADMAP.md).
+
+![The app being packed into a fabric parcel and unpacked on a small home computer next to its data](docs/assets/export.png)
+
+## How to help
+
+The work is split into small quests, each with a goal, concrete steps, checkable acceptance criteria and one command that proves it. Browse them on **[Tanduna](https://tanduna.com/projects/patchwork-studio)**, in [`tanduna/quests.json`](tanduna/quests.json), or as GitHub issues labeled [`quest`](https://github.com/thepianistdirector/patchwork-studio/issues?q=is%3Aissue+is%3Aopen+label%3Aquest) (start with [`good first issue`](https://github.com/thepianistdirector/patchwork-studio/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)).
+
+1. Pick an open quest whose dependencies are merged, and comment on its GitHub issue to claim it.
+2. Read [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md).
+3. Work test-first on a branch and run the quest's command.
+4. Open a pull request that links the issue, lists the commands you ran and what you saw, and says whether a coding agent helped.
+
+Code, tests, accessibility fixes, documentation, translations and ready-made app templates with compatible licenses are all welcome.
+
+![Volunteers at a food bank; one signs up for a shift on a phone next to a wall board of shift slots](docs/assets/volunteers.png)
+
+## Running the checks
+
+Prerequisites: Node.js 22 or newer and `pnpm`.
 
 ```bash
-# Validate the Tanduna quest catalog (available now)
-node scripts/validate-quests.mjs
-
-# Workspace checks
+node scripts/validate-quests.mjs   # check the quest catalog
 pnpm install --frozen-lockfile
 pnpm typecheck
 pnpm test
 ```
 
-## How to Contribute
-
-Browse the quests on **[Tanduna](https://tanduna.com/projects/patchwork-studio)** (each open quest is a task there with its requirements) or on GitHub, and contribute with a **GitHub pull request**:
-
-1. Browse open quests in [`tanduna/quests.json`](tanduna/quests.json) or GitHub issues labeled [`quest`](https://github.com/thepianistdirector/patchwork-studio/issues?q=is%3Aissue+is%3Aopen+label%3Aquest) (start with [`good first issue`](https://github.com/thepianistdirector/patchwork-studio/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) for beginner-friendly entry points).
-2. Read [CONTRIBUTING.md](CONTRIBUTING.md), [AGENTS.md](AGENTS.md), and [`skills/patchwork-studio-contribution/SKILL.md`](skills/patchwork-studio-contribution/SKILL.md).
-3. Comment on the quest's GitHub issue to claim it, implement a focused test-first branch, and run the quest's `test_command`.
-4. Open a pull request linking the issue/quest, stating exact commands run and observed results, and disclosing any coding-agent assistance.
-
-Code, tests, accessibility improvements, documentation, and templates with compatible licenses are all welcome.
-
 ## License
 
-Repository documentation and source code are licensed under **`AGPL-3.0-only`**. See [LICENSE](LICENSE) for the full GNU Affero General Public License v3 text.
+Code and documentation are licensed under **`AGPL-3.0-only`**. See [LICENSE](LICENSE).
