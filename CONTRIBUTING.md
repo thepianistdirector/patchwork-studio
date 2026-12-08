@@ -1,32 +1,43 @@
 # Contributing to Patchwork Studio
 
-Patchwork Studio is at the planning stage. Contributions are welcome, but the first useful work is to turn the expanded Tanduna plan into approved, bounded task revisions and linked GitHub issues. Do not infer a technology stack, command, file path, or completed feature from the plan.
+Welcome! Patchwork Studio is an open-source (`AGPL-3.0-only`) local-first visual builder for small, exportable applications. Contributions are welcome via **[Tanduna](https://tanduna.com/projects/patchwork-studio)** quests or directly through **GitHub pull requests**.
 
-## Contribution flow
+## Finding Work
 
-1. Read the [current Tanduna plan](https://tanduna.com/projects/patchwork-studio/roadmap), check task approval and dependencies, and read the [required contribution skill](skills/patchwork-studio-contribution/SKILL.md). [ROADMAP.md](ROADMAP.md) preserves the historical outline.
-2. Open or join a GitHub issue. State the problem, proposed scope, acceptance criteria, and any unresolved product decision.
-3. Wait for a maintainer to confirm the implementation approach and validation before writing a substantial change.
-4. Create a focused branch and keep unrelated work out of the pull request.
-5. Run the agreed checks and record the exact results.
-6. Open a pull request that links the issue, explains the behavior changed, lists validation evidence, and names known limitations.
-7. A human maintainer reviews, requests changes, or accepts the contribution. Nothing merges automatically.
+1. Pick an open quest from [`tanduna/quests.json`](tanduna/quests.json) or the [GitHub issues labeled `quest`](https://github.com/thepianistdirector/patchwork-studio/issues?q=is%3Aissue+is%3Aopen+label%3Aquest).
+2. New to the codebase? Start with issues labeled [`good first issue`](https://github.com/thepianistdirector/patchwork-studio/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22).
+3. Check the quest's `depends_on` list and [PROGRESS.md](PROGRESS.md) so you build on merged prerequisites.
+4. Read [AGENTS.md](AGENTS.md), [ROADMAP.md](ROADMAP.md), and [`skills/patchwork-studio-contribution/SKILL.md`](skills/patchwork-studio-contribution/SKILL.md) for core invariants (portable JSON, atomic capacity confirmation, preview/export parity, local security boundaries).
 
-## Working with coding agents
+## Pull Request Flow
 
-Coding agents may help with design, implementation, tests, documentation, and review. The human contributor remains responsible for the scope and the submitted result. Use [AGENT-WORK.md](AGENT-WORK.md) to give an agent a bounded task.
+1. Fork the repository (or branch if you have push access) from the latest `main`.
+2. Comment on the linked GitHub issue or claim the quest on Tanduna to avoid duplicated work.
+3. Write a failing test or check first whenever practical, then implement the smallest coherent change that meets the acceptance criteria.
+4. Run the quest's `test_command` plus `node scripts/validate-quests.mjs` if you modified `tanduna/quests.json`.
+5. Open a pull request that:
+   - Links the quest ID and GitHub issue (`Closes #<n>` or `Refs #<n>`).
+   - Summarizes the problem and solution concisely.
+   - Lists the exact commands run and observed pass/fail/not-run outcomes.
+   - Discloses any coding-agent assistance and what you personally verified.
+6. Address review feedback cleanly; maintainers merge once CI and review checks pass.
 
-In the pull request, distinguish what the agent generated from what you personally verified. Report commands that actually ran and outcomes actually observed. Never claim a test, build, review, release, or remote GitHub action that did not occur. Do not include credentials, local machine paths, private prompts, or unrelated repository data.
+## Working with Coding Agents
 
-## Quality expectations
+Coding agents are welcome for design, implementation, testing, and documentation—and contributors remain responsible for every line submitted. See [AGENT-WORK.md](AGENT-WORK.md) for the minimum task brief and evidence rules.
 
-- Satisfy the issue's acceptance criteria with the smallest coherent change.
-- Add focused validation for behavior that can fail.
-- Preserve portable project data and explicit failure states.
-- Update documentation when user-visible behavior or a stable contract changes.
-- Keep accessibility and keyboard use in scope for user-facing work.
-- Do not add a production dependency without a maintainer-approved reason and review of its maintenance, license, and runtime impact.
+- Never fabricate test runs, builds, benchmarks, or user evidence.
+- Never commit secrets, local machine paths, private prompts, or unrelated repository content.
+- Keep diffs focused on one quest or issue.
 
-## Licensing contributions
+## Quality Standards
 
-By submitting a contribution, you agree that it may be distributed under `AGPL-3.0-only`, the repository license. Do not submit third-party code or assets unless their provenance and license are documented and compatible with this repository.
+- **Portable data first:** Keep project definitions declarative JSON with stable opaque IDs and explicit failure diagnostics.
+- **Atomic invariants:** Capacity confirmation must stay transactional in both SQLite (`BEGIN IMMEDIATE`) and external Postgres (`SELECT ... FOR UPDATE`).
+- **Security by default:** Enforce server-side edit allowlists, local coordinator session boundaries, Origin/CSRF checks, and SSRF guards on outbound webhooks.
+- **Accessibility:** Keyboard navigation and screen-reader labels/errors are required on all user-facing forms and views.
+- **Dependencies:** Only add well-known, actively maintained dependencies with `AGPL-3.0-only`-compatible licenses, and justify them in the PR description.
+
+## Licensing Contributions
+
+By submitting a contribution, you agree that it may be distributed under **`AGPL-3.0-only`**, the repository license. Third-party code, templates, or sample data must document their origin and compatible license before inclusion.
