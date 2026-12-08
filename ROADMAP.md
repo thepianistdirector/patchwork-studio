@@ -2,7 +2,7 @@
 
 > Build a useful small app visually, export it, and run it on your own machine.
 
-**Status:** Planning and contributor-ready foundation (2026-12-08). No application packages are merged yet; no release, user count, or production claim exists. Quarters below represent our ambitious 12-month engineering arc and dependency order, not guaranteed delivery dates.
+**Status:** Planning and contributor-ready foundation (2026-12-08). Only the project contract package (`packages/project-schema`, `PS-Q01`) is merged; no runnable app, release, user count, or production claim exists. Quarters below represent our ambitious 12-month engineering arc and dependency order, not guaranteed delivery dates.
 
 ## Why Patchwork Studio Exists (User Outcome)
 

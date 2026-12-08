@@ -7,6 +7,7 @@ Task/PR: Roadmap Launch Readiness (Issue #1)   Branch: `task/T1-contributor-read
 Blocked on: Publishing `patchwork-studio` and the 12 quests in `tanduna/quests.json` to `tanduna.com` waits on Tanduna MCP publication access (`tanduna.*` tools) or manual owner import.
 Options: Publish via Tanduna MCP once enabled / Import `tanduna/quests.json` manually on tanduna.com.   Recommendation: Publish via Tanduna MCP once available; repository quests and GitHub `quest` issues are ready immediately.
 Evidence: `tanduna/quests.json` validated via `node scripts/validate-quests.mjs`; matching GitHub `quest` issues (#2–#11, #13–#14) created.
+Update 2026-12-08 14:17Z: the `tanduna` MCP server is connected, but `tanduna.projects.search` returned Cloudflare Error 1102 (Worker exceeded resource limits, "do not retry, owner action required"). The project page and quests are not on tanduna.com yet; `tanduna/quests.json` is the ready-to-load source.
 
 ## 2026-12-08 — Optional GitHub branch protection on `main`
 Task/PR: Governance setup   Branch: `main`
