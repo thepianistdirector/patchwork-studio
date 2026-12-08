@@ -39,11 +39,11 @@ pnpm test
 
 ## How to Contribute
 
-Contribute through **[Tanduna](https://tanduna.com/projects/patchwork-studio)** (each quest is a task there with its requirements) or directly with a **GitHub pull request**:
+Browse the quests on **[Tanduna](https://tanduna.com/projects/patchwork-studio)** (each open quest is a task there with its requirements) or on GitHub, and contribute with a **GitHub pull request**:
 
 1. Browse open quests in [`tanduna/quests.json`](tanduna/quests.json) or GitHub issues labeled [`quest`](https://github.com/thepianistdirector/patchwork-studio/issues?q=is%3Aissue+is%3Aopen+label%3Aquest) (start with [`good first issue`](https://github.com/thepianistdirector/patchwork-studio/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) for beginner-friendly entry points).
 2. Read [CONTRIBUTING.md](CONTRIBUTING.md), [AGENTS.md](AGENTS.md), and [`skills/patchwork-studio-contribution/SKILL.md`](skills/patchwork-studio-contribution/SKILL.md).
-3. Claim the task on Tanduna or comment on the quest's GitHub issue, implement a focused test-first branch, and run the quest's `test_command`.
+3. Comment on the quest's GitHub issue to claim it, implement a focused test-first branch, and run the quest's `test_command`.
 4. Open a pull request linking the issue/quest, stating exact commands run and observed results, and disclosing any coding-agent assistance.
 
 Code, tests, accessibility improvements, documentation, and templates with compatible licenses are all welcome.
