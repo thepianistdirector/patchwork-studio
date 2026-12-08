@@ -17,14 +17,14 @@ Patchwork Studio lets an organizer build the small app their group needs, such a
 ## What works today, and what does not exist yet
 
 - **Works today:** the project file format (the plain text file that describes an app's tables, forms, lists, confirm button and messages) and a checker that rejects malformed files with exact error locations. That is all.
-- **Does not exist yet:** the visual builder, the running app, the export, and any release. Version 0.1, planned for the end of February 2027, is the first complete app. See [PROGRESS.md](PROGRESS.md) for what is merged.
+- **Does not exist yet:** the visual builder, the running app, the export, and any release. Version 0.1, planned for March 1, 2027, is the first complete app. See [PROGRESS.md](PROGRESS.md) for what is merged.
 
 ## Roadmap
 
 ![A builder screen drawn as quilt patches: a table, a form and a confirm button stitched together](docs/assets/builder.png)
 
-- **Next 3 months (December 2026 to February 2027):** version 0.1. An organizer builds a volunteer sign-up app in the browser, tries it with test data, exports it and runs it on SQLite or Postgres, and tests prove the export behaves exactly like the preview. Six two-week waves: project files and rules you can trust; data safe on your own computer; your own Postgres and trusted messages; messages out, sign-up page in; coordinators at work and the builder begins; take your app home.
-- **12 months (to December 2027):** safe upgrades of apps that already hold data, encrypted backups, waitlists and coordinator roles (Q2); calendars, Spanish and automatic accessibility checks (Q3); ten ready-made apps and version 1.0 tested with 100,000 records (Q4).
+- **Next 3 months (December 8, 2026 to March 1, 2027):** version 0.1. An organizer builds a volunteer sign-up app in the browser, tries it with test data, exports it and runs it on SQLite or Postgres, and tests prove the export behaves exactly like the preview. Six two-week waves: project files and rules you can trust; data safe on your own computer; your own Postgres and trusted messages; messages out, sign-up page in; coordinators at work and the builder begins; take your app home.
+- **12 months (to November 2027):** safe upgrades of apps that already hold data, encrypted backups, waitlists and coordinator roles (Q2); calendars, Spanish and automatic accessibility checks (Q3); ten ready-made apps and version 1.0 tested with 100,000 records (Q4).
 - **3 years:** the usual way a community group gets its software without renting it: more than a hundred ready-made apps, offline use, four languages, and apps from 2027 that still upgrade without losing a record.
 - **5 years:** the project file becomes an open standard with independent implementations, and networks of groups share app designs and data with no central service.
 

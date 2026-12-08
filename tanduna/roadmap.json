@@ -25,7 +25,7 @@
     },
     {
       "label": "12 months",
-      "summary": "By the end of 2027 an organizer picks one of ten or more ready-made apps, adapts it in under 15 minutes and runs it on their own machine for years, upgrading it safely as needs change, with backups, roles, calendars, Spanish and accessibility built in. Version 1.0 is tested with 100,000 records and 100 people using it at once.",
+      "summary": "By November 2027 an organizer picks one of ten or more ready-made apps, adapts it in under 15 minutes and runs it on their own machine for years, upgrading it safely as needs change, with backups, roles, calendars, Spanish and accessibility built in. Version 1.0 is tested with 100,000 records and 100 people using it at once.",
       "goals": [
         "An organizer adapts a ready-made app in under 15 minutes and runs it on their own machine with no online account.",
         "Apps that already hold records upgrade safely, with a preview of every change and an encrypted backup first.",
@@ -37,7 +37,7 @@
   ],
   "quarters": [
     {
-      "label": "Q1 · Dec 2026–Feb 2027",
+      "label": "Q1 · Dec 8, 2026–Mar 1, 2027",
       "status": "now",
       "theme": "Build, try and take home one real app",
       "summary": "Version 0.1: an organizer builds a volunteer shift sign-up app in the browser builder, tries it with test data, exports it and runs it with plain Node on SQLite or their own Postgres. A shift never gets more confirmed volunteers than it has seats, every confirmation is logged, other tools are told through signed messages, and automated tests prove the exported app behaves exactly like the preview. Six two-week waves, 52 quests.",

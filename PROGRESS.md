@@ -7,7 +7,7 @@ Honest snapshot of what is merged, in progress and ready for contributors.
 - **Merged:** launch foundation (PR #12), the `pnpm` TypeScript workspace and `@patchwork-studio/project-schema` (project file format as JSON Schema 2020-12 plus a validator with structured diagnostics, `PS-Q01`, PR #16). CI `validate` on `ubuntu-latest` runs the quest catalog check, `pnpm typecheck` and `pnpm test`.
 - **Not built yet:** the visual builder, the running app, the exporter and any release.
 - **License:** `LICENSE` is the verbatim GNU AGPL-3.0-only text.
-- **Plan:** the next quarter (December 2026 to February 2027) is planned as 6 two-week waves and 52 quests (`PS-Q13` to `PS-Q64`) leading to version 0.1. See [ROADMAP.md](ROADMAP.md) and [`tanduna/quests.json`](tanduna/quests.json).
+- **Plan:** the next quarter (December 8, 2026 to March 1, 2027) is planned as 6 two-week waves and 52 quests (`PS-Q13` to `PS-Q64`) leading to version 0.1. See [ROADMAP.md](ROADMAP.md) and [`tanduna/quests.json`](tanduna/quests.json).
 
 ## Waves for v0.1
 

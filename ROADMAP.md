@@ -12,9 +12,9 @@ Patchwork Studio lets an organizer build the small app their group needs (sign-u
 
 **Who it is for:** community organizers and small teams first, starting with volunteer shift sign-ups; TypeScript, React, SQLite and Postgres developers as the first contributors (`owner: 2026-12-08-patchwork-studio-patchwork-studio-audience-98bc18`).
 
-## Next 3 months: the first complete app (December 2026 to February 2027)
+## Next 3 months: the first complete app (December 8, 2026 to March 1, 2027)
 
-The goal of the quarter is version 0.1: an organizer builds a volunteer shift sign-up app in the browser, tries it with test data, exports it and runs it on SQLite or Postgres, and automated tests prove the exported app behaves exactly like the preview (`owner: 2026-12-08-patchwork-studio-patchwork-studio-first-release-20b981`). The work is split into six two-week waves and 52 small quests, each sized for one focused contribution. Every quest is in [`tanduna/quests.json`](tanduna/quests.json) and on [Tanduna](https://tanduna.com/projects/patchwork-studio).
+The goal of the quarter is version 0.1: an organizer builds a volunteer shift sign-up app in the browser, tries it with test data, exports it and runs it on SQLite or Postgres, and automated tests prove the exported app behaves exactly like the preview (`owner: 2026-12-08-patchwork-studio-patchwork-studio-first-release-20b981`). The work is split into six two-week waves and 52 small quests, each sized for one focused contribution. Every quest is in [`tanduna/quests.json`](tanduna/quests.json), and [`tanduna/quarter-plan.json`](tanduna/quarter-plan.json) groups them by wave. [Tanduna](https://tanduna.com/projects/patchwork-studio) still shows the earlier published plan (`PS-Q02` to `PS-Q12`); the six waves replace it there once Tanduna can re-plan published quests.
 
 ### December: the rules and the data
 
@@ -24,7 +24,7 @@ We start with the parts every app relies on. The project file, the plain text fi
 
 The same app learns to use a group's existing Postgres database with identical results, and to send signed messages to the group's chat or automation tools when someone signs up or is confirmed, never to a private network address. By the end of January volunteers can sign up on a public page and coordinators can log in securely, all served by one small program on the organizer's own machine.
 
-### February: build it, take it home
+### February to March 1: build it, take it home
 
 Coordinators see their lists and confirm people, and organizers get the visual builder: tables, the sign-up form, coordinator lists, the confirm button and messages are set up by clicking, starting from the volunteer template. One click shows a live preview, and one click exports a standalone app with a plain-language operations guide. Browser tests walk the whole journey and check accessibility on every main screen, and a release checklist ties each v0.1 promise to the test that proves it; the maintainer decides when to call it released.
 
@@ -41,7 +41,7 @@ Coordinators see their lists and confirm people, and organizers get the visual b
 
 The same plan, as structured data, is in [`tanduna/roadmap.json`](tanduna/roadmap.json).
 
-### Q1, December to February: build, try and take home one real app
+### Q1, December 8 to March 1: build, try and take home one real app
 
 At the end of the quarter an organizer can do what nobody can do with Patchwork Studio today: build a volunteer sign-up app in the browser, try it safely, export it and run it on their own machine with no account anywhere. The app never overbooks a shift, keeps a history of every confirmation and notifies the group's other tools.
 
