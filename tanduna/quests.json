@@ -93,7 +93,7 @@
       "title": "Add the volunteer signup example project",
       "objective": "Every later piece of Patchwork Studio is tested against one realistic app: volunteer shift signups. This quest writes that app as a project file, so contributors and tests share one example instead of inventing their own.",
       "work": [
-        "Add `packages/project-schema/fixtures/volunteer-shifts.json`: tables Shifts (title, starts at, ends at, location, capacity) and Signups (name, email, phone, availability note, status with options pending/confirmed/cancelled), a required many-to-one relation Signup -> Shift, an anonymous signup form, coordinator views 'Pending by shift' and 'Confirmed by shift', a confirm-signup action and two disabled webhooks (signup.created, signup.confirmed) pointing at `https://example.org/...`.",
+        "Add `packages/project-schema/fixtures/volunteer-shifts.json`: tables Shifts (title text, date, start time as text like 09:00, location text, capacity integer) and Signups (name text, email, phone as text, availability note text, status enum with options pending/confirmed/cancelled), a required many-to-one relation Signup -> Shift, an anonymous signup form, coordinator views 'Pending by shift' and 'Confirmed by shift', a confirm-signup action and two disabled webhooks (signup.created, signup.confirmed) pointing at `https://example.org/...`.",
         "Use clearly fictional sample names only; no real people or organizations.",
         "Export the fixture path or a loader from the package so other packages can import it in tests.",
         "Add tests that the fixture passes `validateProjectSchema` and that every opaque ID in it is unique."
@@ -128,7 +128,7 @@
       "objective": "A project file is a web of IDs: forms point at tables, views at fields, the confirm action at a status field. A single typo today would only show up as a crash later. This quest catches every broken link when the file is loaded and says exactly where it is.",
       "work": [
         "Add `checkProject(input)` to `@patchwork-studio/project-schema`: run `validateProjectSchema` first, then semantic checks, and return `{ ok, diagnostics }` with the existing `SchemaDiagnostic` shape (`code`, JSON-pointer `path`, plain `message`).",
-        "Check references: relation from/to tables; form table, field IDs belong to that table, relation IDs start at that table; view table, visible/filter/sort fields belong to that table, groupBy relation starts at that table; confirm action target table, shift relation, status field (must be an enum containing pending and confirmed) and capacity field (must be a number field on the relation's target table).",
+        "Check references: relation from/to tables; form table, field IDs belong to that table, relation IDs start at that table; view table, visible/filter/sort fields belong to that table, groupBy relation starts at that table; confirm action target table, shift relation, status field (must be an enum containing pending and confirmed) and capacity field (must be an integer field on the relation's target table).",
         "Never throw on malformed input; return diagnostics instead.",
         "Write one failing fixture per rule (start from the volunteer example and break one reference)."
       ],
@@ -327,7 +327,7 @@
       "objective": "A phone number typed on the signup page, stored in SQLite and shown to a coordinator must mean the same thing in every place. This quest creates the shared core library and the codecs that turn raw input into clean, typed values.",
       "work": [
         "Create `packages/core` (`@patchwork-studio/core`).",
-        "For each `FieldType` in the schema, write a codec with `parse(raw: unknown) -> { ok, value } | { ok: false, code, message }` and `format(value) -> string`; trim text, normalize emails to lower case, keep dates as ISO `YYYY-MM-DD` and times as `HH:MM`, reject non-finite numbers, and accept only listed options for enum fields.",
+        "For each field type in the v1 schema (`text`, `email`, `integer`, `number`, `boolean`, `date`, `enum`), write a codec with `parse(raw: unknown) -> { ok, value } | { ok: false, code, message }` and `format(value) -> string`; trim text, normalize emails to lower case, keep dates as ISO `YYYY-MM-DD`, accept only whole numbers for `integer`, reject non-finite numbers, read checkbox values for `boolean`, and accept only listed options for `enum`.",
         "Error messages are plain sentences an organizer understands (for example 'Enter an email address like name@example.org')."
       ],
       "acceptance_criteria": [
@@ -809,11 +809,11 @@
       "title": "Save, read and update records in Postgres",
       "objective": "Groups that already run Postgres need the everyday operations there too: saving a signup, reading lists, fixing a phone number. This quest brings them over with the same version checks as SQLite, so coordinators get identical behavior whichever database their app uses.",
       "work": [
-        "Implement `create`, `get`, `list`, `update` and request keys with parameterized queries and a connection pool.",
+        "Implement `create`, `get`, `list`, `update` and request keys for `create` with parameterized queries and a connection pool (request keys for confirmation come with PS-Q36).",
         "`close()` ends the pool cleanly."
       ],
       "acceptance_criteria": [
-        "The create/get/list/update and request-key parts of `runStorageContract` pass against Postgres.",
+        "The create/get/list/update parts and the create request-key cases of `runStorageContract` pass against Postgres.",
         "A stale `expectedVersion` is rejected and the row is unchanged.",
         "After `close()` no connections remain open (checked through `pg_stat_activity`)."
       ],
@@ -841,11 +841,11 @@
       "title": "Confirm a signup without overbooking (Postgres)",
       "objective": "The no-overbooking promise must hold on Postgres too. This quest locks the shift row while counting seats, so simultaneous confirmations queue up instead of racing.",
       "work": [
-        "Implement `confirmSignup` and `cancelSignup` in one transaction that locks the shift row with `SELECT ... FOR UPDATE`, counts confirmed signups, checks core rules, updates status and version and appends history.",
+        "Implement `confirmSignup` and `cancelSignup` (including request keys for confirmation) in one transaction that locks the shift row with `SELECT ... FOR UPDATE`, counts confirmed signups, checks core rules, updates status and version and appends history.",
         "Add a concurrency test with 8 parallel clients on a 5-seat shift, repeated 10 times."
       ],
       "acceptance_criteria": [
-        "The confirm/cancel/history parts of the contract suite pass against Postgres.",
+        "The confirm/cancel/history parts and the confirmation request-key cases of the contract suite pass against Postgres.",
         "The concurrency test confirms exactly 5 in 10 of 10 runs.",
         "Removing `FOR UPDATE` makes the concurrency test fail (show this in the pull request)."
       ],
@@ -1120,7 +1120,8 @@
       "depends_on": [
         "PS-Q43",
         "PS-Q41",
-        "PS-Q21"
+        "PS-Q21",
+        "PS-Q31"
       ],
       "labels": [
         "quest"
@@ -1183,7 +1184,8 @@
       "expected_deliverable": "Merged pull request that meets every acceptance criterion with CI validate green.",
       "difficulty": "beginner",
       "depends_on": [
-        "PS-Q45"
+        "PS-Q45",
+        "PS-Q44"
       ],
       "labels": [
         "quest"
@@ -1232,12 +1234,12 @@
       "objective": "The confirm button is where the seat limit, the history log and the webhooks all meet. This quest wires the button to storage and sends the confirmation webhook only after it is saved.",
       "work": [
         "Add a Confirm and a Cancel button per pending or confirmed row (POST with CSRF token and a request key).",
-        "Call `storage.confirmSignup` / `cancelSignup`; on success flush the outbox with `signup.confirmed`; on FULL or INVALID_TRANSITION show a plain message and discard the outbox.",
+        "Call `storage.confirmSignup` / `cancelSignup`. A successful confirmation flushes the outbox with `signup.confirmed`; a cancellation sends no webhook (v0.1 has no cancel event) and frees the seat; on FULL or INVALID_TRANSITION show a plain message and discard the outbox.",
         "Record the coordinator's username in the history entry."
       ],
       "acceptance_criteria": [
         "Tests confirm until a shift is full and see the FULL message on the next one.",
-        "Exactly one webhook delivery per successful confirmation reaches a local test receiver; none on failure.",
+        "Exactly one `signup.confirmed` delivery per successful confirmation reaches a local test receiver; none on a failed confirmation and none on a cancellation, which frees the seat (tests included).",
         "The history for a confirmed signup shows the coordinator's username."
       ],
       "scope_paths": [
@@ -1330,7 +1332,7 @@
       "title": "Create tables and fields visually",
       "objective": "Organizers think in lists of things: shifts, volunteers, items. This quest lets them add tables and fields with plain names, while the builder takes care of IDs behind the scenes.",
       "work": [
-        "Add a Tables editor: add, rename and reorder tables and fields; choose a field type from plain names (Text, Email, Phone, Number, Date, Time, Choice, Yes/No); edit choice options; mark required.",
+        "Add a Tables editor: add, rename and reorder tables and fields; choose a field type from plain names that map one-to-one to the v1 schema types (Text = `text`, Email = `email`, Whole number = `integer`, Number = `number`, Date = `date`, Yes/No = `boolean`, Choice = `enum`); edit choice options; mark required.",
         "New objects get random opaque IDs (`crypto.randomUUID`-based); renaming never changes an ID.",
         "Deleting a field that is used elsewhere is blocked with a message listing where it is used."
       ],
@@ -1431,7 +1433,7 @@
       "acceptance_criteria": [
         "Component tests rebuild the volunteer confirm action and both webhooks and match the example JSON.",
         "Entering `http://192.168.1.10/hook` shows the unsafe-address problem.",
-        "Only fields of the right type are offered (enum for status, number for capacity)."
+        "Only fields of the right type are offered (choice for status, whole number for capacity)."
       ],
       "scope_paths": [
         "apps/studio/**",
@@ -1587,10 +1589,10 @@
       "objective": "The v0.1 promise is that what you try in preview is exactly what you get after export. This quest runs the same volunteer scenario on both and compares the saved data and messages.",
       "work": [
         "Add a parity test that runs one scripted browser-free scenario through HTTP (sign up 8 volunteers, log in, confirm until full, cancel one, confirm again, try a forged request) against the preview server and against the exported app.",
-        "Compare normalized storage contents, HTTP status codes and webhook deliveries received by a local test receiver."
+        "Enable the scenario's webhooks. Compare normalized storage contents, HTTP status codes, and webhook payloads: preview's recorded (unsent) delivery intents against the deliveries the exported app sends to a local test receiver. Separately assert that preview made zero outgoing requests."
       ],
       "acceptance_criteria": [
-        "Preview and export produce identical normalized results for the scenario.",
+        "Preview and export produce identical normalized storage, status codes and webhook payloads for the scenario, and preview sent no network request.",
         "A deliberate change to one side (done in the test via a modified project) is detected.",
         "The test runs in CI in under 2 minutes."
       ],

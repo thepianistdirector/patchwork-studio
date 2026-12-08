@@ -69,8 +69,19 @@ if (typeof data !== "object" || data === null || Array.isArray(data)) {
       if (quest.size !== undefined && !allowedSize.has(quest.size)) {
         errors.push(`${prefix}.size must be S, M or L.`);
       }
-      if (quest.status === "open" && (quest.wave === undefined || quest.size === undefined)) {
-        errors.push(`${prefix} is open, so it needs a wave and a size.`);
+      if (quest.status === "open") {
+        if (quest.wave === undefined || quest.size === undefined) {
+          errors.push(`${prefix} is open, so it needs a wave and a size.`);
+        } else if (quest.size === "L") {
+          errors.push(`${prefix} is open with size L; split it into S or M quests one run can finish.`);
+        }
+        if (
+          !Array.isArray(quest.work) ||
+          quest.work.length === 0 ||
+          quest.work.some((step) => typeof step !== "string" || step.trim() === "")
+        ) {
+          errors.push(`${prefix} is open, so work must be a non-empty array of steps.`);
+        }
       }
       if (quest.status === "superseded") {
         if (!Array.isArray(quest.superseded_by) || quest.superseded_by.length === 0) {
@@ -145,6 +156,8 @@ if (typeof data !== "object" || data === null || Array.isArray(data)) {
       for (const dep of quest.depends_on) {
         if (!byId.has(dep)) {
           errors.push(`Quest '${quest.id}' depends on unknown quest '${dep}'.`);
+        } else if (data.quests.indexOf(byId.get(dep)) > data.quests.indexOf(quest)) {
+          errors.push(`Quest '${quest.id}' depends on '${dep}', which comes later in the catalog; list prerequisites first.`);
         } else if (quest.status !== "superseded" && byId.get(dep).status === "superseded") {
           errors.push(`Quest '${quest.id}' depends on superseded quest '${dep}'; depend on its replacements.`);
         }
