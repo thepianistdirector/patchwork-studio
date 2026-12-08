@@ -7,6 +7,14 @@ import type {
   TableDef
 } from "./types.js";
 import { validateProjectSchema } from "./validate.js";
+import { webhookUrlProblem, type WebhookUrlProblem } from "./webhook-url.js";
+
+const WEBHOOK_URL_MESSAGES: Record<WebhookUrlProblem, (id: string) => string> = {
+  malformed: (id) => `Webhook '${id}' URL is malformed`,
+  protocol: (id) => `Webhook '${id}' URL must use http or https protocol`,
+  hostname: (id) => `Webhook '${id}' URL must include a non-empty hostname`,
+  credentials: (id) => `Webhook '${id}' URL must not embed credentials; use secretEnvVar instead`
+};
 
 function checkUniqueId(
   seen: Map<string, string>,
@@ -287,36 +295,12 @@ export function validateProjectSemantics(project: PatchworkProject): SchemaDiagn
 
   for (const [wIdx, webhook] of project.webhooks.entries()) {
     checkUniqueId(seenIds, webhook.id, `/webhooks/${wIdx}/id`, diagnostics);
-    let parsed: URL;
-    try {
-      parsed = new URL(webhook.url);
-    } catch {
+    const problem = webhookUrlProblem(webhook.url);
+    if (problem !== null) {
       diagnostics.push({
-        code: "INVALID_WEBHOOK_URL",
+        code: problem === "credentials" ? "WEBHOOK_EMBEDDED_CREDENTIALS" : "INVALID_WEBHOOK_URL",
         path: `/webhooks/${wIdx}/url`,
-        message: `Webhook '${webhook.id}' URL is malformed`
-      });
-      continue;
-    }
-    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
-      diagnostics.push({
-        code: "INVALID_WEBHOOK_URL",
-        path: `/webhooks/${wIdx}/url`,
-        message: `Webhook '${webhook.id}' URL must use http or https protocol`
-      });
-    }
-    if (!parsed.hostname) {
-      diagnostics.push({
-        code: "INVALID_WEBHOOK_URL",
-        path: `/webhooks/${wIdx}/url`,
-        message: `Webhook '${webhook.id}' URL must include a non-empty hostname`
-      });
-    }
-    if (parsed.username !== "" || parsed.password !== "") {
-      diagnostics.push({
-        code: "WEBHOOK_EMBEDDED_CREDENTIALS",
-        path: `/webhooks/${wIdx}/url`,
-        message: `Webhook '${webhook.id}' URL must not embed credentials; use secretEnvVar instead`
+        message: WEBHOOK_URL_MESSAGES[problem](webhook.id)
       });
     }
   }
