@@ -199,7 +199,9 @@ export const projectJsonSchema = {
       properties: {
         fieldId: { $ref: "#/$defs/opaqueId" },
         op: { type: "string", enum: ["eq", "neq"] },
-        value: { type: ["string", "number", "boolean"] }
+        value: {
+          oneOf: [{ type: "string" }, { type: "number" }, { type: "boolean" }]
+        }
       }
     },
     viewSortDef: {
