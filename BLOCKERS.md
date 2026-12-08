@@ -4,9 +4,9 @@ Decisions or actions that only the project owner (Lucas) can perform.
 
 ## 2026-12-08 — Publish project and quests to tanduna.com
 Task/PR: Roadmap Launch Readiness (Issue #1)   Branch: `task/T1-contributor-ready`
-Blocked on: Publishing `patchwork-studio` and the 10 quests in `tanduna/quests.json` to `tanduna.com` waits on Tanduna MCP publication access (`tanduna.*` tools) or manual owner import.
+Blocked on: Publishing `patchwork-studio` and the 12 quests in `tanduna/quests.json` to `tanduna.com` waits on Tanduna MCP publication access (`tanduna.*` tools) or manual owner import.
 Options: Publish via Tanduna MCP once enabled / Import `tanduna/quests.json` manually on tanduna.com.   Recommendation: Publish via Tanduna MCP once available; repository quests and GitHub `quest` issues are ready immediately.
-Evidence: `tanduna/quests.json` validated via `node scripts/validate-quests.mjs`; matching GitHub `quest` issues (#2–#11) created.
+Evidence: `tanduna/quests.json` validated via `node scripts/validate-quests.mjs`; matching GitHub `quest` issues (#2–#11, #13–#14) created.
 
 ## 2026-12-08 — Optional GitHub branch protection on `main`
 Task/PR: Governance setup   Branch: `main`

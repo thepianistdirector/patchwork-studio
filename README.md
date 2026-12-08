@@ -2,26 +2,26 @@
 
 > Build a useful small app visually, export it, and run it on your own machine.
 
-Patchwork Studio aims to provide an open-source, local-first visual builder so community groups and small teams can assemble small practical applications from data tables, forms, saved views, explicit actions, and outbound webhooks, export them as self-hostable Node apps backed by SQLite or external Postgres, and run them independently without a hosted vendor owning their data or logic.
+Patchwork Studio aims to end SaaS lock-in for community groups and small teams: an open-source, local-first visual builder designed so any organizer can assemble a real operational web app (tables, forms, saved views, atomic actions, and signed outbound webhooks) in minutes, export a standalone self-hostable Node app backed by SQLite or external Postgres, and run it forever on their own hardware with full data ownership.
 
-**Status:** Planning and contributor-ready foundation (2026-12-08). No application packages are merged yet; right now contributors can validate the quest catalog locally (`node scripts/validate-quests.mjs`), and implementation begins with `PS-Q01`. See [PROGRESS.md](PROGRESS.md) for current merged work and [ROADMAP.md](ROADMAP.md) for v0.1 milestones.
+**Status:** Planning and contributor-ready foundation (2026-12-08). No application packages are merged yet; right now contributors can validate the quest catalog locally (`node scripts/validate-quests.mjs`), and implementation begins with `PS-Q01`. See [PROGRESS.md](PROGRESS.md) for current merged work and [ROADMAP.md](ROADMAP.md) for the full 12-month vision and quarterly arc.
 
-[Project on Tanduna](https://tanduna.com/projects/patchwork-studio) · [Roadmap](ROADMAP.md) · [Open Quests (`tanduna/quests.json`)](tanduna/quests.json) · [GitHub Issues](https://github.com/thepianistdirector/patchwork-studio/issues?q=is%3Aissue+is%3Aopen+label%3Aquest)
+[Project on Tanduna](https://tanduna.com/projects/patchwork-studio) · [12-Month Roadmap](ROADMAP.md) · [Open Quests (`tanduna/quests.json`)](tanduna/quests.json) · [GitHub Issues](https://github.com/thepianistdirector/patchwork-studio/issues?q=is%3Aissue+is%3Aopen+label%3Aquest)
 
 ![AI-generated concept reference for Patchwork Studio](https://tanduna.com/project-references/patchwork-studio-concept.png)
 
 *AI-generated visual concept reference. Not a screenshot of working software.*
 
-## What v0.1 Proves
+## Why It Matters & Where We Are Going (12-Month Arc)
 
-The goal for v0.1 is to build and export a complete **volunteer and shift signup application** with strict **preview-vs-export parity**:
+Community food banks, mutual-aid crews, local clinics, sports leagues, and small teams rely on brittle spreadsheets or expensive per-seat cloud builders that hold their data hostage. Our 12-month target (see [ROADMAP.md](ROADMAP.md)) is **a 15-minute sovereign app workflow**:
 
-- **Canonical portable JSON:** Tables, fields, relations, forms, saved views, explicit actions, and outbound webhooks stored as human-inspectable JSON Schema 2020-12 with stable opaque IDs.
-- **Atomic capacity confirmation:** Confirming a volunteer signup checks remaining shift capacity inside a single transaction (`BEGIN IMMEDIATE` in SQLite; row-locked transaction in external Postgres) and logs the action result without ever oversubscribing a shift.
-- **Dual storage & outbound webhooks:** Local single-file SQLite by default, external Postgres adapter behind the same `StorageAdapter` contract, and HMAC-signed, SSRF-guarded outbound webhooks for workflow events.
-- **Standalone local export:** Exported apps run locally with Node and compiled assets, anonymous signup routes, and locally provisioned coordinator sessions—with zero dependency on Patchwork Studio or any cloud account.
+- **Q1 (`v0.1` — Proof of Sovereignty & Parity):** Build and export a complete volunteer & shift signup app with exact preview-vs-export parity, atomic capacity-checked confirmation in SQLite and external Postgres, and HMAC-signed, SSRF-guarded outbound webhooks.
+- **Q2 (`v0.3` — Live-Data Evolution):** Visual schema diff & non-destructive migrations for upgrading running apps without losing records, encrypted backup/restore + CSV/JSON CLI, waitlists/approvals, and multi-coordinator RBAC.
+- **Q3 (`v0.6` — Rich Views & Bilingual UX):** Calendar/Kanban views, declarative rollups, English + Spanish i18n, WCAG 2.2 AA accessibility gates, webhook retry/dead-letter inspection, and a build-time Extension SDK.
+- **Q4 (`v1.0` — 10+ Community Blueprints):** Ten remixable operational templates, 100k-record soak verification, reproducible export bundles, and documented self-hosting recipes.
 
-**Out of scope for v0.1:** arbitrary code execution, third-party runtime plugins, cloud sync/hosting, multi-tenant SaaS, marketplace, mobile-native packaging, and hosted deployment automation.
+**Strict architectural guardrails:** No arbitrary code execution in project JSON, no third-party runtime plugins, no cloud sync or Patchwork-hosted builder/runtime, no multi-tenant SaaS, no marketplace, no mobile-native packaging, and no hosted deployment automation.
 
 ## Running Checks Locally
 
@@ -41,10 +41,10 @@ pnpm test
 
 You can contribute either through **[Tanduna](https://tanduna.com/projects/patchwork-studio)** or directly via a **GitHub pull request**:
 
-1. Browse open quests in [`tanduna/quests.json`](tanduna/quests.json) or GitHub issues labeled [`quest`](https://github.com/thepianistdirector/patchwork-studio/issues?q=is%3Aissue+is%3Aopen+label%3Aquest) (look for [`good first issue`](https://github.com/thepianistdirector/patchwork-studio/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) to start fast).
-2. Read [CONTRIBUTING.md](CONTRIBUTING.md), [AGENTS.md](AGENTS.md), and the public contribution skill [`skills/patchwork-studio-contribution/SKILL.md`](skills/patchwork-studio-contribution/SKILL.md).
-3. Comment on the issue or pick up the quest on Tanduna, implement a focused branch with tests covering failure modes first, and run the quest's `test_command`.
-4. Open a pull request linking the issue/quest, stating exact commands run and observed results, and noting any agent assistance used.
+1. Browse open quests in [`tanduna/quests.json`](tanduna/quests.json) or GitHub issues labeled [`quest`](https://github.com/thepianistdirector/patchwork-studio/issues?q=is%3Aissue+is%3Aopen+label%3Aquest) (start with [`good first issue`](https://github.com/thepianistdirector/patchwork-studio/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) for beginner-friendly entry points).
+2. Read [CONTRIBUTING.md](CONTRIBUTING.md), [AGENTS.md](AGENTS.md), and [`skills/patchwork-studio-contribution/SKILL.md`](skills/patchwork-studio-contribution/SKILL.md).
+3. Comment on the issue or pick up the quest on Tanduna, implement a focused test-first branch, and run the quest's `test_command`.
+4. Open a pull request linking the issue/quest, stating exact commands run and observed results, and disclosing any coding-agent assistance.
 
 Code, tests, accessibility improvements, documentation, and templates with compatible licenses are all welcome.
 
