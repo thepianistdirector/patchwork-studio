@@ -25,4 +25,5 @@ export type {
   WebhookEvent
 } from "./types.js";
 export { projectJsonSchema } from "./schema.js";
+export { validateProject, validateProjectSemantics } from "./semantic.js";
 export { validateProjectSchema } from "./validate.js";
