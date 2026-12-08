@@ -4,9 +4,9 @@
 
 Patchwork Studio aims to end SaaS lock-in for community groups and small teams: an open-source, local-first visual builder designed so any organizer can assemble a real operational web app (tables, forms, saved views, atomic actions, and signed outbound webhooks) in minutes, export a standalone self-hostable Node app backed by SQLite or external Postgres, and run it forever on their own hardware with full data ownership.
 
-**Status:** Planning and contributor-ready foundation (2026-12-08). No application packages are merged yet; right now contributors can validate the quest catalog locally (`node scripts/validate-quests.mjs`), and implementation begins with `PS-Q01`. See [PROGRESS.md](PROGRESS.md) for current merged work and [ROADMAP.md](ROADMAP.md) for the full 12-month vision and quarterly arc.
+**Status:** Foundation stage (2026-12-08). The `pnpm` workspace and `@patchwork-studio/project-schema` (the canonical JSON Schema 2020-12 project contract and its validator, quest `PS-Q01`, PR #16) are merged. There is no runnable builder or exported app yet. The next quest is `PS-Q02` (issue #3). See [PROGRESS.md](PROGRESS.md) for current merged work and [ROADMAP.md](ROADMAP.md) for the full 12-month vision and quarterly arc.
 
-[Project on Tanduna](https://tanduna.com/projects/patchwork-studio) · [12-Month Roadmap](ROADMAP.md) · [Open Quests (`tanduna/quests.json`)](tanduna/quests.json) · [GitHub Issues](https://github.com/thepianistdirector/patchwork-studio/issues?q=is%3Aissue+is%3Aopen+label%3Aquest)
+[12-Month Roadmap](ROADMAP.md) · [Open Quests (`tanduna/quests.json`)](tanduna/quests.json) · [GitHub Issues](https://github.com/thepianistdirector/patchwork-studio/issues?q=is%3Aissue+is%3Aopen+label%3Aquest)
 
 ![AI-generated concept reference for Patchwork Studio](https://tanduna.com/project-references/patchwork-studio-concept.png)
 
@@ -31,7 +31,7 @@ Prerequisites: Node.js 22+ (24 LTS target) and `pnpm`.
 # Validate the Tanduna quest catalog (available now)
 node scripts/validate-quests.mjs
 
-# Workspace checks (available once PS-Q01 merges)
+# Workspace checks
 pnpm install --frozen-lockfile
 pnpm typecheck
 pnpm test
@@ -39,11 +39,11 @@ pnpm test
 
 ## How to Contribute
 
-You can contribute either through **[Tanduna](https://tanduna.com/projects/patchwork-studio)** or directly via a **GitHub pull request**:
+Contribute through a **GitHub pull request**. The project page on [Tanduna](https://tanduna.com) is not published yet; until it is, GitHub issues are where quests are claimed.
 
 1. Browse open quests in [`tanduna/quests.json`](tanduna/quests.json) or GitHub issues labeled [`quest`](https://github.com/thepianistdirector/patchwork-studio/issues?q=is%3Aissue+is%3Aopen+label%3Aquest) (start with [`good first issue`](https://github.com/thepianistdirector/patchwork-studio/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) for beginner-friendly entry points).
 2. Read [CONTRIBUTING.md](CONTRIBUTING.md), [AGENTS.md](AGENTS.md), and [`skills/patchwork-studio-contribution/SKILL.md`](skills/patchwork-studio-contribution/SKILL.md).
-3. Comment on the issue or pick up the quest on Tanduna, implement a focused test-first branch, and run the quest's `test_command`.
+3. Comment on the quest's GitHub issue to claim it, implement a focused test-first branch, and run the quest's `test_command`.
 4. Open a pull request linking the issue/quest, stating exact commands run and observed results, and disclosing any coding-agent assistance.
 
 Code, tests, accessibility improvements, documentation, and templates with compatible licenses are all welcome.

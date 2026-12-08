@@ -2,7 +2,7 @@
 
 > Build a useful small app visually, export it, and run it on your own machine.
 
-**Status:** Planning and contributor-ready foundation (2026-12-08). No application packages are merged yet; no release, user count, or production claim exists. Quarters below represent our ambitious 12-month engineering arc and dependency order, not guaranteed delivery dates.
+**Status:** Planning and contributor-ready foundation (2026-12-08). Only the project contract package (`packages/project-schema`, `PS-Q01`) is merged; no runnable app, release, user count, or production claim exists. Quarters below represent our ambitious 12-month engineering arc and dependency order, not guaranteed delivery dates.
 
 ## Why Patchwork Studio Exists (User Outcome)
 
@@ -25,7 +25,7 @@ By **December 2027**, our target is that **any non-technical community organizer
 ## Target Users and First Contributors
 
 - **First users:** Community organizers and small teams starting with volunteer shift coordination, expanding across mutual aid, clinics, lending libraries, and neighborhood groups (`owner: 2026-12-08-patchwork-studio-patchwork-studio-audience-98bc18`).
-- **First contributors:** TypeScript, React, SQLite, and Postgres developers on [Tanduna](https://tanduna.com/projects/patchwork-studio) and GitHub building bounded, test-first packages and community templates.
+- **First contributors:** TypeScript, React, SQLite, and Postgres developers on Tanduna and GitHub building bounded, test-first packages and community templates.
 
 ## Scope Boundary (Guardrails We Will Not Violate)
 
