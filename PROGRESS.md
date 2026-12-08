@@ -4,25 +4,28 @@ Honest snapshot of what is merged, in progress, and ready for contributors.
 
 ## Current State (2026-12-08)
 
-- **Repository status:** Contributor-ready launch pack in progress (no application packages merged yet; `packages/*` and `apps/studio` begin immediately after T1 merges).
+- **Repository status:** Contributor-ready launch foundation merged in PR #12 (`1950880`). No application packages are merged yet; `PS-Q01` (`packages/project-schema`) is the first code PR in flight.
 - **License verification:** `LICENSE` is verbatim GNU AGPL-3.0-only; verified via `gh api repos/thepianistdirector/patchwork-studio/license --jq .license.spdx_id` returning `AGPL-3.0`.
-- **Owner direction ratified (2026-12-08):**
-  - 12-month north star: local-first visual builder for exportable small apps with community templates and repo-reviewed extensions.
+- **Owner direction & 12-month ambition ratified (2026-12-08):**
+  - 12-month vision: end SaaS lock-in for community groups and small teams so any organizer can assemble, export, self-host, and safely evolve a production-grade operational app in under 15 minutes.
   - First users/contributors: community organizers & small teams (volunteer shifts first); TypeScript/React/SQLite/Postgres developers on Tanduna and GitHub.
-  - v0.1 release bar: full preview-vs-export parity on the volunteer signup app with atomic confirmation and local standalone export.
-  - Scope: outbound webhooks and external Postgres storage adapter included from v0.1; arbitrary code execution, third-party runtime plugins, cloud sync/hosting, multi-tenant, marketplace, mobile-native packaging, and hosted deployment automation stay out of scope.
+  - Q1 (`v0.1`) proof bar: full preview-vs-export parity on the volunteer signup app with atomic confirmation in SQLite/external Postgres, signed SSRF-guarded outbound webhooks, and local standalone export.
+  - Guardrails: arbitrary code execution, third-party runtime plugins, cloud sync/hosting, multi-tenant, marketplace, mobile-native packaging, and hosted deployment automation stay out of scope.
 
-## Milestones
+## 12-Month Milestones
 
-| Milestone | Scope | Status |
+| Quarter / Milestone | Scope | Status |
 | --- | --- | --- |
-| Launch Readiness | Ratified roadmap, AGENTS, README, CONTRIBUTING, `tanduna/quests.json`, CI validation, GitHub quest issues | In progress (T1) |
-| M1 | Workspace bootstrap, canonical JSON Schema 2020-12, semantic validator, core codecs & edit allowlist (`PS-Q01`–`PS-Q03`) | Planned |
-| M2 | Coordinator saved views, SQLite adapter, external Postgres adapter, outbound webhooks (`PS-Q04`–`PS-Q07`) | Planned |
-| M3 | Shared HTTP runtime server, standalone exporter, preview-vs-export parity tests (`PS-Q08`–`PS-Q09`) | Planned |
-| M4 | React + Vite Studio UI, volunteer template, Playwright specs, extension docs (`PS-Q10`) | Planned |
+| Launch Readiness | Ratified direction, README, ROADMAP, AGENTS, CONTRIBUTING, `tanduna/quests.json`, CI validation, GitHub quest issues | Merged (PR #12, `1950880`) |
+| Q1 · M1 | Workspace bootstrap, canonical JSON Schema 2020-12, semantic validator, core codecs & edit allowlist (`PS-Q01`–`PS-Q03`) | Planned (`PS-Q01` next) |
+| Q1 · M2 | Coordinator saved views, SQLite adapter, external Postgres adapter, outbound webhooks (`PS-Q04`–`PS-Q07`) | Planned |
+| Q1 · M3 | Shared HTTP runtime server, standalone exporter, preview-vs-export parity tests (`PS-Q08`–`PS-Q09`) | Planned |
+| Q1 · M4 | React + Vite Studio UI, volunteer template, Playwright specs, extension docs (`PS-Q10`) | Planned |
+| Q2 · M5–M6 | Non-destructive live schema diff & migrations (`PS-Q11`), encrypted backup/restore & CSV/JSON CLI (`PS-Q12`), waitlists/approvals, multi-coordinator RBAC, 4 templates | Planned |
+| Q3 · M7–M8 | Calendar/Kanban views, declarative rollups, English + Spanish i18n, WCAG 2.2 AA gates, webhook retry/DLQ UI, build-time Extension SDK | Planned |
+| Q4 · M9–M10 | 10+ community blueprints, visual remix/diff, 100k-record soak & concurrency fuzzing, reproducible bundles, v1.0 release candidate | Planned |
 
 ## Ready to Pick Up
 
-- See [`tanduna/quests.json`](tanduna/quests.json) and GitHub issues labeled `quest` / `good first issue`.
-- Foundation quest `PS-Q01` has zero prerequisites and unblocks the rest of M1.
+- See [`tanduna/quests.json`](tanduna/quests.json) (12 bounded quests) and GitHub issues labeled `quest` / `good first issue`.
+- Foundation quest `PS-Q01` (Issue #2) has zero prerequisites and unblocks the rest of M1.

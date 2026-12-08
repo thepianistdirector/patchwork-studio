@@ -219,6 +219,46 @@
       "difficulty": "advanced",
       "depends_on": ["PS-Q08", "PS-Q09"],
       "labels": ["quest", "accessibility"]
+    },
+    {
+      "id": "PS-Q11",
+      "milestone": "M5",
+      "title": "Build non-destructive project schema diff and live SQLite/Postgres migration planner",
+      "objective": "Enable Q2 live-data upgrades by computing deterministic schema diffs between two validated Patchwork Studio project revisions and emitting safe, reversible SQLite and Postgres migration steps without losing existing records.",
+      "acceptance_criteria": [
+        "Compares two validated PatchworkProject revisions by stable opaque IDs so table/field renames and reorders never trigger destructive drops.",
+        "Generates ordered additive SQL migrations (new tables, nullable/defaulted columns, indexes) for both SQLite and Postgres.",
+        "Refuses destructive operations (table/field removal, incompatible type narrowing) with structured diagnostics unless explicitly confirmed in a migration plan.",
+        "Vitest suite verifies additive upgrade, rename preservation, destructive refusal, and round-trip migration on populated temporary SQLite databases."
+      ],
+      "scope_paths": [
+        "packages/migrations/**"
+      ],
+      "test_command": "pnpm --filter @patchwork-studio/migrations test",
+      "expected_deliverable": "Merged PR with @patchwork-studio/migrations diff/planner package and Vitest migration safety tests.",
+      "difficulty": "intermediate",
+      "depends_on": ["PS-Q05", "PS-Q06"],
+      "labels": ["quest"]
+    },
+    {
+      "id": "PS-Q12",
+      "milestone": "M6",
+      "title": "Add encrypted backup/restore and CSV/JSON data export CLI for exported apps",
+      "objective": "Give community organizers sovereign operational safety in Q2 with a one-command backup/restore and CSV/JSON export CLI built against StorageAdapter so no team ever loses or gets locked out of its live data.",
+      "acceptance_criteria": [
+        "Exports all project tables and action history to deterministic JSON or per-table CSV files without mutating live storage.",
+        "Creates authenticated encrypted backup archives (AES-256-GCM with scrypt-derived key from operator passphrase env/stdin) and verifies integrity on restore.",
+        "Restore rejects corrupted or tampered archives cleanly before touching the target database.",
+        "Vitest tests verify full backup -> wipe -> restore fidelity, tamper rejection, and CSV/JSON export accuracy."
+      ],
+      "scope_paths": [
+        "packages/backup-cli/**"
+      ],
+      "test_command": "pnpm --filter @patchwork-studio/backup-cli test",
+      "expected_deliverable": "Merged PR with @patchwork-studio/backup-cli package, CLI entrypoints, and round-trip Vitest suite.",
+      "difficulty": "intermediate",
+      "depends_on": ["PS-Q05"],
+      "labels": ["quest"]
     }
   ]
 }
