@@ -9,7 +9,7 @@ Build the smallest coherent contribution that preserves an inspectable project f
 
 ## Establish the task boundary
 
-Before editing, inspect repository instructions, branch, HEAD, status, and active work. Require a current task revision with a real repository identity and base commit, chosen model and any approved fallback, goal, acceptance criteria, allowed and prohibited paths, commands, network policy, secret scope, maximum permissions, and expected artifact. A null repository/base or missing execution field means the task is not runnable. Never infer permission to install dependencies, use credentials, commit, push, open a pull request, publish, deploy, or change provider state. Never substitute a model or broaden scope silently.
+Before editing, inspect repository instructions (`AGENTS.md`, `PROGRESS.md`), branch, HEAD, status, and active work. A runnable task is either a quest entry in `tanduna/quests.json` paired with its linked GitHub issue (providing `objective`, `acceptance_criteria`, `scope_paths`, `depends_on`, `test_command`, and `expected_deliverable`) or a maintainer-approved Tanduna task revision. Check that prerequisites listed in `depends_on` are merged on `main` before starting dependent work. Never infer permission to use credentials, publish, deploy, or change repository settings, and never broaden scope silently.
 
 ## Preserve one application contract
 

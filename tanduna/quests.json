@@ -11,13 +11,14 @@
       "title": "Bootstrap TypeScript pnpm workspace and canonical project JSON schema",
       "objective": "Create the root pnpm TypeScript workspace and define the versioned JSON Schema 2020-12 and TypeScript types for Patchwork Studio project files (tables, fields with stable opaque IDs, relations, forms, views, actions, outbound webhooks, and sqlite/postgres storage profiles).",
       "acceptance_criteria": [
-        "Root workspace configures pnpm, TypeScript strict mode, and Vitest test runner.",
+        "Root workspace configures pnpm (with packageManager pinned and pnpm-lock.yaml committed so `pnpm install --frozen-lockfile` succeeds cleanly), root `typecheck` and `test` scripts, TypeScript strict mode, and Vitest test runner.",
         "packages/project-schema exports JSON Schema 2020-12 definitions and TypeScript types for tables, fields, relations, forms, views, actions, webhooks, and storage config.",
         "Every table, field, relation, form, view, action, and webhook carries a stable opaque ID independent of display label or order.",
         "Schema rejects unknown schemaVersion values and missing required identifiers with structured diagnostics."
       ],
       "scope_paths": [
         "package.json",
+        "pnpm-lock.yaml",
         "pnpm-workspace.yaml",
         "tsconfig.base.json",
         "vitest.config.ts",
@@ -173,7 +174,7 @@
       "test_command": "pnpm --filter @patchwork-studio/runtime-server test",
       "expected_deliverable": "Merged PR with shared runtime HTTP server and integration test suite.",
       "difficulty": "advanced",
-      "depends_on": ["PS-Q04", "PS-Q05", "PS-Q07"],
+      "depends_on": ["PS-Q04", "PS-Q06", "PS-Q07"],
       "labels": ["quest"]
     },
     {
@@ -213,11 +214,11 @@
         "apps/studio/**",
         "docs/extensions.md"
       ],
-      "test_command": "pnpm --filter @patchwork-studio/studio test",
+      "test_command": "pnpm --filter @patchwork-studio/studio test && pnpm e2e --project=studio",
       "expected_deliverable": "Merged PR with React + Vite Studio UI, volunteer template, Playwright specs, and extension contract docs.",
-      "difficulty": "beginner",
+      "difficulty": "advanced",
       "depends_on": ["PS-Q08", "PS-Q09"],
-      "labels": ["quest", "good first issue", "accessibility"]
+      "labels": ["quest", "accessibility"]
     }
   ]
 }

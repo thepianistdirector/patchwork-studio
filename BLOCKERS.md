@@ -2,14 +2,14 @@
 
 Decisions or actions that only the project owner (Lucas) can perform.
 
-## 2026-12-08 — Publish project and quests to tanduna.com via MCP once enabled
+## 2026-12-08 — Publish project and quests to tanduna.com
 Task/PR: Roadmap Launch Readiness (Issue #1)   Branch: `task/T1-contributor-ready`
-Blocked on: Tanduna MCP access (`tanduna.*` tools) is not yet announced as ready in this thread; publishing `patchwork-studio` and the 10 quests from `tanduna/quests.json` to `tanduna.com` waits on that signal.
-Options: Wait for Lucas's root thread to announce `tanduna.*` MCP availability, then publish automatically from `tanduna/quests.json` / Publish manually on tanduna.com.   Recommendation: Publish via `tanduna.*` MCP as soon as signaled; repo quests and GitHub issues are ready immediately in the meantime.
-Evidence: `tanduna/quests.json` validated via `node scripts/validate-quests.mjs`; matching GitHub `quest` issues created.
+Blocked on: Publishing `patchwork-studio` and the 10 quests in `tanduna/quests.json` to `tanduna.com` waits on Tanduna MCP publication access (`tanduna.*` tools) or manual owner import.
+Options: Publish via Tanduna MCP once enabled / Import `tanduna/quests.json` manually on tanduna.com.   Recommendation: Publish via Tanduna MCP once available; repository quests and GitHub `quest` issues are ready immediately.
+Evidence: `tanduna/quests.json` validated via `node scripts/validate-quests.mjs`; matching GitHub `quest` issues (#2–#11) created.
 
-## 2026-12-08 — Optional GitHub branch protection and `review-bound` required check
+## 2026-12-08 — Optional GitHub branch protection on `main`
 Task/PR: Governance setup   Branch: `main`
-Blocked on: Hard rule forbids agents from changing GitHub repository settings; enabling branch protection or required status checks (`CI / validate`, `review-bound`) requires owner action.
-Options: Leave unprotected and enforce cross-family approval + green CI by working rule / Enable GitHub branch protection on `main`.   Recommendation: Keep working-rule enforcement for launch today; enable branch protection whenever convenient.
-Evidence: `.github/review-models.json` and `.github/workflows/ci.yml` added in T1.
+Blocked on: Configuring GitHub repository branch protection requires owner action.
+Options: Enforce green `CI / validate` and cross-family PR review by convention / Enable GitHub branch protection requiring `CI / validate` (and add a `review-bound` workflow before requiring it).   Recommendation: Keep convention-based enforcement for launch; enable branch protection for `CI / validate` whenever convenient.
+Evidence: `.github/workflows/ci.yml` (`CI / validate`) and `.github/review-models.json` added in T1.

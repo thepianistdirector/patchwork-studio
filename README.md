@@ -2,9 +2,9 @@
 
 > Build a useful small app visually, export it, and run it on your own machine.
 
-Patchwork Studio is an open-source, local-first visual builder for small practical applications made from data tables, forms, saved views, explicit actions, and outbound webhooks—so community groups and small teams can build a real workflow visually, export a self-hostable Node app backed by SQLite or external Postgres, and run it independently without a hosted vendor owning their data or logic.
+Patchwork Studio is an open-source, local-first visual builder (in early foundation) designed to let community groups and small teams assemble small practical applications from data tables, forms, saved views, explicit actions, and outbound webhooks, export them as self-hostable Node apps backed by SQLite or external Postgres, and run them independently without a hosted vendor owning their data or logic.
 
-**Status:** Early foundation (launch-ready for contributors on 2026-12-08). The product direction, technical baseline, CI validation, and contributor quests are ratified; application packages (`packages/*`, `apps/studio`) are actively being built from zero. See [PROGRESS.md](PROGRESS.md) for current merged work and [ROADMAP.md](ROADMAP.md) for v0.1 milestones.
+**Status:** Planning and contributor-ready foundation (2026-12-08). No application packages are merged yet; right now contributors can validate the quest catalog locally (`node scripts/validate-quests.mjs`), and implementation begins with `PS-Q01`. See [PROGRESS.md](PROGRESS.md) for current merged work and [ROADMAP.md](ROADMAP.md) for v0.1 milestones.
 
 [Project on Tanduna](https://tanduna.com/projects/patchwork-studio) · [Roadmap](ROADMAP.md) · [Open Quests (`tanduna/quests.json`)](tanduna/quests.json) · [GitHub Issues](https://github.com/thepianistdirector/patchwork-studio/issues?q=is%3Aissue+is%3Aopen+label%3Aquest)
 
