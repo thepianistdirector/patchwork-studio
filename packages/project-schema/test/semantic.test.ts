@@ -2,7 +2,12 @@ import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { validateProject, type PatchworkProject } from "../src/index.js";
+import {
+  validateProject,
+  validateProjectSchema,
+  validateProjectSemantics,
+  type PatchworkProject
+} from "../src/index.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const fixturePath = resolve(__dirname, "../fixtures/volunteer-shifts.project.json");
@@ -102,21 +107,39 @@ describe("validateProject (schema + semantic validation)", () => {
     }
   });
 
-  it("rejects malformed webhook URLs and URLs containing embedded credentials", () => {
+  it("reports structured webhook URL diagnostics from the semantic pass", () => {
     const malformed = loadVolunteerFixture();
     malformed.webhooks[0]!.url = "https://not a valid url";
-    const r1 = validateProject(malformed);
-    expect(r1.ok).toBe(false);
-    if (!r1.ok) {
-      expect(r1.diagnostics.some((d) => d.code === "INVALID_WEBHOOK_URL" && d.path === "/webhooks/0/url")).toBe(true);
-    }
+    expect(validateProjectSemantics(malformed)).toContainEqual(
+      expect.objectContaining({ code: "INVALID_WEBHOOK_URL", path: "/webhooks/0/url" })
+    );
+    expect(validateProject(malformed).ok).toBe(false);
 
     const withCreds = loadVolunteerFixture();
     withCreds.webhooks[0]!.url = "https://user:secret@hooks.example.org/hook";
-    const r2 = validateProject(withCreds);
-    expect(r2.ok).toBe(false);
-    if (!r2.ok) {
-      expect(r2.diagnostics.some((d) => d.code === "WEBHOOK_EMBEDDED_CREDENTIALS")).toBe(true);
+    expect(validateProjectSemantics(withCreds)).toContainEqual(
+      expect.objectContaining({ code: "WEBHOOK_EMBEDDED_CREDENTIALS", path: "/webhooks/0/url" })
+    );
+    expect(validateProject(withCreds).ok).toBe(false);
+  });
+
+  it("schema format and semantic pass agree on every webhook URL", () => {
+    const cases = [
+      "https://hooks.example.org/signup",
+      "http://localhost:8080/hook",
+      "https://hooks.example.org?event=signup",
+      "http:/hooks.example.org/hook",
+      "https://hooks.example.org/a b",
+      "https://user@hooks.example.org/hook",
+      "ftp://hooks.example.org/hook",
+      "https://?x"
+    ];
+    for (const url of cases) {
+      const project = loadVolunteerFixture();
+      project.webhooks[0]!.url = url;
+      const schemaOk = validateProjectSchema(project).ok;
+      const semanticOk = !validateProjectSemantics(project).some((d) => d.path === "/webhooks/0/url");
+      expect({ url, semanticOk }).toEqual({ url, semanticOk: schemaOk });
     }
   });
 
