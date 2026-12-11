@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Patchwork Studio · Lending desk example</title>
+<style>
+/* STYLE */
+header { padding: 1.1rem 5%; background: #fffefa; border-bottom: 1px solid var(--line) }
+header strong { font: bold 1.4rem Georgia,serif }
+main { margin: 2rem auto; width: min(92%, 1210px) }
+.columns { display: grid; grid-template-columns: minmax(285px, 1fr) 2fr; gap: 1.75rem; align-items: start }
+.panel { border-radius: 1rem; background: #e5e8f1; padding: 1rem; min-width: 0 }
+.panel .row { margin: .1rem .2rem 1rem }
+iframe { width: 100%; display: block; border: 1px solid #b3b8c8; border-radius: .7rem; height: 680px }
+.number { color: var(--rust); font-size: .85rem; margin-right: .6rem }
+@media(max-width:860px) { .columns { grid-template-columns: 1fr } .panel { padding: .65rem } }
+</style>
+<header class="row between">
+  <div class="row"><span class="quilt"></span><strong>Patchwork Studio</strong><span class="hint">Lending desk example</span></div>
+  <button class="primary" id="download">Export HTML</button>
+</header>
+<main class="stack">
+  <h1>Build your lending desk</h1>
+  <p>Set up a checkout form, try a loan and take home an editable file. Use fictional data.</p>
+  <div class="columns">
+    <section class="card stack">
+      <h2><span class="number">01</span>Your collection</h2>
+      <label>Desk name<input id="name" maxlength="70" required></label>
+      <label>Items, one per line<textarea id="items" rows="4" required></textarea></label>
+      <h2><span class="number">02</span>Checkout form</h2>
+      <label>Borrower label<input id="borrower" maxlength="40" required></label>
+      <label class="row"><input type="checkbox" id="notes">Include notes</label>
+      <label class="row"><input type="checkbox" id="due">Require a due date</label>
+      <p role="alert"></p>
+      <h2><span class="number">03</span>Take it home</h2>
+      <p class="hint">Export HTML saves your design and source. Preview loans stay here. Serve the download on its own local port as shown in the guide.</p>
+      <p role="status"></p>
+    </section>
+    <section class="panel">
+      <div class="row between"><span class="eyebrow">Preview</span><small>Stored in this browser only</small></div>
+      <iframe title="Lending desk preview"></iframe>
+    </section>
+  </div>
+</main>
+<script>
+"use strict";
+const template = /* TEMPLATE */;
+const byId = id => document.getElementById(id);
+const button = byId("download");
+const frame = document.querySelector("iframe");
+const error = document.querySelector("[role=alert]");
+const statusLine = document.querySelector("[role=status]");
+const key = "patchwork:desk:design:1";
+const initial = {
+  name: "Saturday tool library",
+  items: ["Sewing machine", "Cordless drill", "Folding table"],
+  borrower: "Borrower", notes: false, due: true
+};
+
+function source(design, preview) {
+  // Keep design values inert even when they include HTML or replacement tokens.
+  const data = JSON.stringify({ ...design, preview }, null, 2).replaceAll("<", "\\u003c");
+  return template.replace("DESIGN_JSON", () => data);
+}
+
+function refresh() {
+  const design = {
+    name: byId("name").value.trim(),
+    borrower: byId("borrower").value.trim(),
+    items: byId("items").value.split("\n").map(x => x.trim()).filter(Boolean),
+    notes: byId("notes").checked, due: byId("due").checked
+  };
+  const names = new Set(design.items.map(item => item.toLowerCase()));
+  button.disabled = true;
+  error.textContent = "";
+  statusLine.textContent = "";
+  if (!design.name || !design.borrower || !names.size) {
+    error.textContent = "Enter a desk name, a borrower label and at least one item.";
+    return;
+  }
+  if (names.size !== design.items.length) {
+    error.textContent = "Give each item a different name or add a copy number.";
+    return;
+  }
+  try {
+    localStorage.setItem(key, JSON.stringify(design));
+  } catch {
+    error.textContent = "Cannot save the design. Allow local storage and try again.";
+    return;
+  }
+  frame.srcdoc = source(design, true);
+  button.disabled = false;
+  button.onclick = () => {
+    const file = new Blob([source(design, false)], { type: "text/html" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(file);
+    link.download = "library.html";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+    statusLine.textContent = "Download requested. Open library.html to record your first loan.";
+  };
+}
+
+try {
+  const design = JSON.parse(localStorage.getItem(key)) ?? initial;
+  byId("name").value = design.name;
+  byId("items").value = design.items.join("\n");
+  byId("borrower").value = design.borrower;
+  byId("notes").checked = design.notes;
+  byId("due").checked = design.due;
+  document.querySelector("main").addEventListener("input", refresh);
+  refresh();
+} catch {
+  button.disabled = true;
+  error.textContent = "Cannot open the saved design. Check browser storage before continuing.";
+}
+</script>
+</html>
