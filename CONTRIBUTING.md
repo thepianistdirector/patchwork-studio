@@ -1,18 +1,17 @@
 # Contributing to Patchwork Studio
 
-Welcome! Patchwork Studio is an open-source (`AGPL-3.0-only`) local-first visual builder for small, exportable applications. Quests are listed as tasks on **[Tanduna](https://tanduna.com/projects/patchwork-studio)** and as GitHub issues; contributions arrive as **GitHub pull requests**.
+Start with the [library exercise](docs/lending.md). Then try one failing case from the [quest guide](docs/quests.md). You can help by checking that the first error tells a volunteer exactly what to fix.
 
-## Finding Work
+## Finding work
 
-1. Pick an open quest from [`tanduna/quests.json`](tanduna/quests.json) or the [GitHub issues labeled `quest`](https://github.com/thepianistdirector/patchwork-studio/issues?q=is%3Aissue+is%3Aopen+label%3Aquest).
-2. New to the codebase? Start with issues labeled [`good first issue`](https://github.com/thepianistdirector/patchwork-studio/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22).
-3. Check the quest's `depends_on` list and [PROGRESS.md](PROGRESS.md) so you build on merged prerequisites. Quests are grouped into waves (see `waves` in the catalog and [ROADMAP.md](ROADMAP.md)); quests marked `superseded` were split into smaller ones and are no longer open.
-4. Read [AGENTS.md](AGENTS.md), [ROADMAP.md](ROADMAP.md), and [`skills/patchwork-studio-contribution/SKILL.md`](skills/patchwork-studio-contribution/SKILL.md) for core invariants (portable JSON, atomic capacity confirmation, preview/export parity, local security boundaries).
+1. Match the task ID on [Tanduna](https://tanduna.com/projects/patchwork-studio) to the [catalog](tanduna/quests.json) and linked issue. Read the current revision, claims, scope, exclusions, commands and line budget. Preserve the published limits. Check the [known dependency discrepancies](docs/quests.md#proposed-dependency-repairs).
+2. Check merged prerequisites on main and look for overlapping [pull requests](https://github.com/thepianistdirector/patchwork-studio/pulls). An open issue alone cannot establish readiness. Coordinate before touching someone else’s work.
+3. Read [AGENTS.md](AGENTS.md) and the [contribution skill](skills/patchwork-studio-contribution/SKILL.md). Use fictional data. Run the [quickstart](README.md#try-a-broken-checkout-form), then `node scripts/validate-quests.mjs`, `pnpm typecheck` and `pnpm test`.
 
 ## Pull Request Flow
 
 1. Fork the repository (or branch if you have push access) from the latest `main`.
-2. Comment on the linked GitHub issue to claim the quest and avoid duplicated work.
+2. Coordinate on the GitHub issue. For Tanduna submissions, claim the current quest with the linked account and include its exact Quest URL in the PR. An issue comment alone cannot establish a Tanduna claim.
 3. Write a failing test or check first whenever practical, then implement the smallest coherent change that meets the acceptance criteria.
 4. Run the quest's `test_command` plus `node scripts/validate-quests.mjs` if you modified `tanduna/quests.json`.
 5. Open a pull request that:
@@ -20,7 +19,7 @@ Welcome! Patchwork Studio is an open-source (`AGPL-3.0-only`) local-first visual
    - Summarizes the problem and solution concisely.
    - Lists the exact commands run and observed pass/fail/not-run outcomes.
    - Discloses any coding-agent assistance and what you personally verified.
-6. Address review feedback cleanly; maintainers merge once CI and review checks pass.
+6. Keep work in draft until the current head passes CI and receives independent Opus 5.5 and Gemini 4 Neon approvals. Maintainers check acceptance and approve before merge.
 
 ## Working with Coding Agents
 

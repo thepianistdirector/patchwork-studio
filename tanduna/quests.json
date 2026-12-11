@@ -6,39 +6,45 @@
   "waves": [
     {
       "id": "W1",
-      "name": "Wave 1 · Dec 8–21: Project files and rules you can trust",
+      "name": "Repair the signup sheet",
       "dates": "Dec 8–21, 2026",
-      "done_when": "Project files are checked for broken links, unsafe settings and old versions with plain messages, and field values, seats and sign-up states follow one shared set of rules."
+      "done_when": "Break a field link, follow its diagnostic, fix the file and reject a forged status before saving."
     },
     {
       "id": "W2",
-      "name": "Wave 2 · Dec 22–Jan 4: Data safe on your own computer",
+      "name": "Protect the last seat",
       "dates": "Dec 22, 2026 – Jan 4, 2027",
-      "done_when": "Sign-ups are validated, coordinator lists are computed, and records live in one SQLite file where confirming can never overbook a shift."
+      "done_when": "Race two confirmations in SQLite, refresh the grouped list and find one winner and one history entry."
     },
     {
       "id": "W3",
-      "name": "Wave 3 · Jan 5–18: Your own Postgres and trusted messages",
+      "name": "Move the desk to Postgres",
       "dates": "Jan 5–18, 2027",
-      "done_when": "Repeated clicks are harmless, the no-overbooking promise holds under load, the same app runs on Postgres with identical results, and outgoing messages are signed."
+      "done_when": "Replay the race on Postgres, compare committed rows and promote the oldest waiting volunteer after cancellation."
     },
     {
       "id": "W4",
-      "name": "Wave 4 · Jan 19–Feb 1: Messages out, sign-up page in",
+      "name": "Accept a signup from a browser",
       "dates": "Jan 19 – Feb 1, 2027",
-      "done_when": "Messages reach the group's other tools safely without ever losing a sign-up, volunteers can sign up on a public page, and coordinators can log in securely."
+      "done_when": "Correct a bad email, save once and inspect a signed delivery attempt after commit. A timeout must leave the row intact."
     },
     {
       "id": "W5",
-      "name": "Wave 5 · Feb 2–15: Coordinators at work, builder begins",
+      "name": "Hand the list to a coordinator",
       "dates": "Feb 2–15, 2027",
-      "done_when": "Coordinators see their lists and confirm people, organizers can try the app in preview mode, and the browser builder edits tables, forms, lists, actions and webhooks."
+      "done_when": "Reorder fields visually, sign in, confirm the last seat and reload. A viewer must still be unable to confirm."
     },
     {
       "id": "W6",
-      "name": "Wave 6 · Feb 16–Mar 1: Take your app home",
+      "name": "Leave Studio behind",
       "dates": "Feb 16 – Mar 1, 2027",
-      "done_when": "One click exports a standalone app that runs with plain Node on SQLite or Postgres, tests prove it matches the preview, and the whole journey is tested in a real browser."
+      "done_when": "Run a clean export without the builder, change a label and compare both databases with preview. Try lending the same item twice once the template is ready."
+    },
+    {
+      "id": "Q2",
+      "dates": "Mar 2–May 31, 2027",
+      "name": "Recover after a mistake",
+      "done_when": "Rehearse an upgrade, reject a damaged backup, then restore a clean archive into an empty database and compare every row and history entry."
     }
   ],
   "quests": [
@@ -76,39 +82,2487 @@
       "id": "PS-Q13",
       "status": "open",
       "wave": "W1",
-      "size": "S",
+      "size": "L",
       "milestone": "v0.1",
-      "title": "Add the volunteer signup example project",
-      "objective": "Organizers and contributors get one realistic volunteer sign-up app to start from and test against. Every later piece of Patchwork Studio is tested against one realistic app: volunteer shift signups. This quest writes that app as a project file, so contributors and tests share one example instead of inventing their own.",
+      "title": "Catch broken, duplicate and unsafe settings in a project file",
+      "issue": 21,
+      "tanduna_id": "tsk_ba95a0689d22941fcc48f5593d5c9e4f",
+      "line_budget": 1500,
+      "objective": "Organizers get a plain-language list of every broken reference, duplicate name and unsafe webhook or secret in their app before it ever runs, checked against a realistic volunteer sign-up example.",
+      "first_step": "Break the signup form’s first field ID and assert its exact pointer, then repair it.",
       "work": [
         "Add `packages/project-schema/fixtures/volunteer-shifts.json`: tables Shifts (title text, date, start time as text like 09:00, location text, capacity integer) and Signups (name text, email, phone as text, availability note text, status enum with options pending/confirmed/cancelled), a required many-to-one relation Signup -> Shift, an anonymous signup form, coordinator views 'Pending by shift' and 'Confirmed by shift', a confirm-signup action and two disabled webhooks (signup.created, signup.confirmed) pointing at `https://example.org/...`.",
         "Use clearly fictional sample names only; no real people or organizations.",
         "Export the fixture path or a loader from the package so other packages can import it in tests.",
-        "Add tests that the fixture passes `validateProjectSchema` and that every opaque ID in it is unique."
+        "Add tests that the fixture passes `validateProjectSchema` and that every opaque ID in it is unique.",
+        "Add `checkProject(input)` to `@patchwork-studio/project-schema`: run `validateProjectSchema` first, then semantic checks, and return `{ ok, diagnostics }` with the existing `SchemaDiagnostic` shape (`code`, JSON-pointer `path`, plain `message`).",
+        "Check references: relation from/to tables; form table, field IDs belong to that table, relation IDs start at that table; view table, visible/filter/sort fields belong to that table, groupBy relation starts at that table; confirm action target table, shift relation, status field (must be an enum containing pending and confirmed) and capacity field (must be an integer field on the relation's target table).",
+        "Never throw on malformed input; return diagnostics instead.",
+        "Write one failing fixture per rule (start from the volunteer example and break one reference).",
+        "Extend `checkProject` with: any opaque ID used twice anywhere in the project (DUPLICATE_ID, path of the second use); two fields with the same label (case-insensitive, trimmed) in one table; two tables with the same label; an enum field with duplicate or empty options.",
+        "Keep each rule as a small named function with its own tests.",
+        "In `checkProject`, reject webhook URLs that are not `https:` (allow `http:` only when the host is exactly `localhost` and the webhook is disabled), that embed credentials (`user:pass@`), or whose host is an IP literal in a private, loopback, link-local or unspecified range (IPv4 and IPv6).",
+        "Require `secretEnvVar`, when present, to be an environment variable name (`^[A-Z][A-Z0-9_]{2,63}$`) and never a secret value.",
+        "Reject any string anywhere in the project that looks like a bearer token or private key header (`-----BEGIN`), with a diagnostic pointing to it."
       ],
+      "exclusions": "No CLI, network delivery or DNS lookups.",
       "acceptance_criteria": [
         "The fixture file exists and passes `validateProjectSchema` with no diagnostics.",
         "A test fails if any two objects in the fixture share an ID.",
-        "The fixture contains no real personal data (only example.org addresses and invented names)."
+        "The fixture contains no real personal data (only example.org addresses and invented names).",
+        "Each reference rule has its own diagnostic code and a test that breaks exactly that reference and asserts the code and JSON-pointer path.",
+        "The volunteer example passes `checkProject` with zero diagnostics.",
+        "`checkProject` returns diagnostics (and does not throw) for `null`, a string and an object missing every key.",
+        "Each rule has a diagnostic code and a test that triggers only that rule.",
+        "The duplicate-ID diagnostic points to the second occurrence, and its message names the first one's path.",
+        "Tests cover each rejected form (http, credentials, 10.x, 127.x, 169.254.x, ::1, fc00::/7, bad env var name, embedded private key) with its diagnostic code.",
+        "A public https webhook URL and a valid `secretEnvVar` pass."
       ],
       "scope_paths": [
         "packages/project-schema/**",
         "pnpm-lock.yaml"
       ],
-      "test_command": "pnpm --filter @patchwork-studio/project-schema... test",
-      "expected_deliverable": "Merged pull request that meets every acceptance criterion with CI validate green.",
-      "difficulty": "beginner",
-      "depends_on": [
-        "PS-Q01"
+      "depends_on": [],
+      "test_command": "pnpm install --frozen-lockfile && pnpm --filter @patchwork-studio/project-schema... test",
+      "expected_deliverable": "PR against main for #21 with tests, exact command output, assistance disclosure and size justification if over budget.",
+      "difficulty": "advanced",
+      "labels": [
+        "quest"
+      ]
+    },
+    {
+      "id": "PS-Q17",
+      "status": "open",
+      "wave": "W1",
+      "size": "L",
+      "milestone": "v0.1",
+      "title": "Check and upgrade project files from the command line, with a format guide",
+      "issue": 25,
+      "tanduna_id": "tsk_7cea959883630e556456bd631cd6c598",
+      "line_budget": 1200,
+      "objective": "Organizers and contributors can run one command to check a project file and upgrade an old one to the current version, and read a guide that explains the format.",
+      "first_step": "Spawn the checker on a missing file and assert exit 2 before the happy path.",
+      "work": [
+        "Add a `bin` entry `patchwork-check` to `@patchwork-studio/project-schema` (an ESM script in `src/cli.ts` built to `dist/cli.js`).",
+        "`patchwork-check <file>` reads the file, runs `checkProject`, prints `OK <name> (revision N)` or one line per diagnostic as `<path>  <code>  <message>`, and exits 0 or 1; `--json` prints the result as JSON.",
+        "Unreadable files and invalid JSON exit 2 with a one-line message.",
+        "Test the CLI by spawning it with `node` on fixtures.",
+        "Write `docs/project-format.md`: what a project file is, each top-level section (tables, relations, forms, views, actions, webhooks, storage) with a short excerpt from the volunteer example, what opaque IDs are and why labels can change safely, and how to check a file.",
+        "Link it from `README.md` is out of scope; link it from `CONTRIBUTING.md` instead.",
+        "Add `upgradeProject(input)` with a registry of steps keyed by `schemaVersion` (`1 -> 2`, ...); today the registry is empty and version 1 is current.",
+        "Return `{ project, appliedSteps }`; reject unknown future versions with UNSUPPORTED_SCHEMA_VERSION and never mutate the input.",
+        "Add a test-only fake step (registered inside the test) to prove ordering, chaining and immutability."
       ],
+      "exclusions": "Leave live database migrations to Q11.",
+      "acceptance_criteria": [
+        "Exit codes are 0 for the volunteer example, 1 for a broken fixture and 2 for a missing file and for invalid JSON, each covered by a test.",
+        "`--json` output parses as JSON and contains the same diagnostics as `checkProject`.",
+        "The package README section documents the command with one example.",
+        "Every top-level key of `PatchworkProject` has its own section with an excerpt.",
+        "Every JSON excerpt in the guide is copied from the volunteer example fixture (a test or script compares them).",
+        "The guide contains no internal jargon without a one-line explanation.",
+        "A version-1 project comes back unchanged with `appliedSteps: []`.",
+        "With two fake steps registered in a test, a version-1 file is upgraded through both in order.",
+        "The input object is deeply equal before and after the call.",
+        "A version-99 file returns UNSUPPORTED_SCHEMA_VERSION."
+      ],
+      "scope_paths": [
+        "packages/project-schema/**",
+        "pnpm-lock.yaml",
+        "docs/project-format.md",
+        "CONTRIBUTING.md",
+        "packages/project-schema/test/**"
+      ],
+      "depends_on": [
+        "PS-Q13"
+      ],
+      "test_command": "pnpm install --frozen-lockfile && pnpm --filter @patchwork-studio/project-schema... test",
+      "expected_deliverable": "PR against main for #25 with tests, exact command output, assistance disclosure and size justification if over budget.",
+      "difficulty": "advanced",
+      "labels": [
+        "quest"
+      ]
+    },
+    {
+      "id": "PS-Q20",
+      "status": "open",
+      "wave": "W1",
+      "size": "L",
+      "milestone": "v0.1",
+      "title": "One rulebook for sign-ups: values, form checks, editable fields, seats and states",
+      "issue": 28,
+      "tanduna_id": "tsk_cc0f45907f0c86fe5cd07cd8ecec1318",
+      "line_budget": 2100,
+      "objective": "Volunteers get clear form messages and coordinators get consistent seat counts and sign-up states, because every part of Patchwork uses one shared, tested rulebook.",
+      "first_step": "Submit an invented shift and a forged status to the volunteer form. Require both errors.",
+      "work": [
+        "Create `packages/core` (`@patchwork-studio/core`).",
+        "For each field type in the v1 schema (`text`, `email`, `integer`, `number`, `boolean`, `date`, `enum`), write a codec with `parse(raw: unknown) -> { ok, value } | { ok: false, code, message }` and `format(value) -> string`; trim text, normalize emails to lower case, keep dates as ISO `YYYY-MM-DD`, accept only whole numbers for `integer`, reject non-finite numbers, read checkbox values for `boolean`, and accept only listed options for `enum`.",
+        "Error messages are plain sentences an organizer understands (for example 'Enter an email address like name@example.org').",
+        "Add `validateSubmission(project, formId, input, lookup)` to core: only fields listed on the form are accepted, required fields must be present, each value goes through its codec, and relation fields must name an existing record (checked through a `lookup.exists(tableId, id)` function passed in, so core stays storage-free).",
+        "Return `{ ok: true, values }` or `{ ok: false, errors: [{ fieldId, code, message }] }` with one error per field.",
+        "Extra keys in the input are rejected with UNKNOWN_FIELD.",
+        "Add `checkEdit(project, tableId, currentRecord, patch)` to core: allow contact and informational fields; reject changes to the confirm action's status field, its shift relation, any capacity field, `id`, `version` and `actionHistory`.",
+        "A patch mixing allowed and forbidden fields is rejected as a whole, listing every forbidden field.",
+        "Run the allowed values through their codecs.",
+        "Add `seatsLeft(capacity, confirmedCount)` and `canConfirm(signup, shift, confirmedCount)` to core: one confirmed signup uses one seat; pending and cancelled ones use none; capacity 0 means closed; other number fields never affect seats.",
+        "Return a reason code (`FULL`, `NOT_PENDING`, `CLOSED`) when confirmation is not allowed.",
+        "Add `transition(status, event)` to core with events `confirm` and `cancel`: pending -> confirmed, pending -> cancelled, confirmed -> cancelled; everything else returns `{ ok: false, code: 'INVALID_TRANSITION' }`.",
+        "Add `historyEntry(event, actor, at)` that builds the action-history record (event, from, to, actor id, ISO time)."
+      ],
+      "exclusions": "No storage or HTTP handlers.",
+      "acceptance_criteria": [
+        "Every field type has tests for valid input, invalid input and round-trip `parse(format(v))`.",
+        "Unknown field types are rejected with UNKNOWN_FIELD_TYPE instead of throwing.",
+        "`pnpm --filter @patchwork-studio/core... test` passes.",
+        "Tests cover missing required field, wrong type, unknown field, unknown shift and a valid submission of the volunteer form.",
+        "No test or code path needs a database.",
+        "Status and other fields not on the form cannot be set through a submission (test included).",
+        "Tests prove each protected field is rejected for pending and for confirmed signups.",
+        "A mixed patch is rejected and lists all forbidden fields.",
+        "A patch that only fixes a name passes and returns the cleaned value.",
+        "Tests cover empty, partly full, exactly full, over-full (left at 0, not negative) and closed shifts.",
+        "A test shows that a number field other than the capacity field is ignored.",
+        "Functions are pure (same input gives the same output; no I/O).",
+        "A table-driven test covers every state and event pair.",
+        "History entries have a fixed shape checked by a test.",
+        "No function reads the clock itself; time is passed in."
+      ],
+      "scope_paths": [
+        "packages/core/**",
+        "pnpm-lock.yaml"
+      ],
+      "depends_on": [
+        "PS-Q13"
+      ],
+      "test_command": "pnpm install --frozen-lockfile && pnpm --filter @patchwork-studio/core... test",
+      "expected_deliverable": "PR against main for #28 with tests, exact command output, assistance disclosure and size justification if over budget.",
+      "difficulty": "advanced",
+      "labels": [
+        "quest"
+      ]
+    },
+    {
+      "id": "PS-Q98",
+      "status": "open",
+      "wave": "W1",
+      "size": "M",
+      "milestone": "v0.1",
+      "title": "Start contributing in minutes: dev container and one-command setup",
+      "issue": 74,
+      "tanduna_id": "tsk_498ed95a3e3a1f88d80b50167dcb6a9b",
+      "line_budget": 600,
+      "objective": "New contributors get a working environment with one click or one command and an architecture overview.",
+      "first_step": "Run the dev command with zero dev scripts, then with two stub scripts.",
+      "work": [
+        "Add a `.devcontainer` that installs Node 22 and pnpm and runs the test suite on creation.",
+        "Add a root `pnpm dev` script that runs every workspace package's `dev` script in parallel (packages without one are skipped), so the builder and runtime start with it once they exist.",
+        "Write `docs/contributing/architecture.md` describing each existing and planned package and how they connect, linked from CONTRIBUTING.md."
+      ],
+      "exclusions": "No package scaffolds or hosting changes.",
+      "acceptance_criteria": [
+        "A dev container config builds and runs `pnpm -r test` on creation in Codespaces.",
+        "`pnpm dev` runs each package's `dev` script in parallel and exits cleanly when none exist.",
+        "An architecture page explains each package and how they connect."
+      ],
+      "scope_paths": [
+        ".devcontainer/**",
+        "docs/contributing/**",
+        "package.json",
+        "CONTRIBUTING.md",
+        "pnpm-lock.yaml"
+      ],
+      "depends_on": [
+        "PS-Q13"
+      ],
+      "test_command": "pnpm install --frozen-lockfile && pnpm -r test",
+      "expected_deliverable": "PR against main for #74 with tests, exact command output, assistance disclosure and size justification if over budget.",
+      "difficulty": "intermediate",
+      "labels": [
+        "quest"
+      ]
+    },
+    {
+      "id": "PS-Q25",
+      "status": "open",
+      "wave": "W2",
+      "size": "M",
+      "milestone": "v0.1",
+      "title": "Coordinator lists that filter, sort and group by shift",
+      "issue": 33,
+      "tanduna_id": "tsk_5efa62131abf2d0f80c5aec8cbf8a5fa",
+      "line_budget": 900,
+      "objective": "Coordinators see sign-ups filtered, sorted and grouped by shift exactly as the project file describes, without any query ever changing data.",
+      "first_step": "Freeze two pending rows in reverse name order, filter and group them, then compare input bytes.",
+      "work": [
+        "Add `evaluateView(project, viewId, records, related)` to core that applies the view's filters (`eq`, `neq`) and sort (stable; empty values last) and returns rows with only the visible fields in view order.",
+        "Freeze or deep-copy so the input records are never mutated.",
+        "Extend `evaluateView` so a view with `groupByRelationId` returns groups `{ key, label, seatsLeft, rows }` ordered by the related record's first visible field, with a final 'No shift' group for rows without one.",
+        "Use `seatsLeft` from PS-Q20."
+      ],
+      "exclusions": "No persistence or UI.",
+      "acceptance_criteria": [
+        "Tests cover each filter operator, ascending and descending sort, empty values and a view with no filters.",
+        "A test deep-compares the input records before and after evaluation.",
+        "An empty record list returns an empty result, not an error.",
+        "Tests cover grouping with several shifts, an empty shift, rows with no shift and very long labels.",
+        "Each group's `seatsLeft` matches `seatsLeft()` for that shift.",
+        "Grouping never changes the input."
+      ],
+      "scope_paths": [
+        "packages/core/**",
+        "pnpm-lock.yaml"
+      ],
+      "depends_on": [
+        "PS-Q20",
+        "PS-Q13"
+      ],
+      "test_command": "pnpm install --frozen-lockfile && pnpm --filter @patchwork-studio/core... test",
+      "expected_deliverable": "PR against main for #33 with tests, exact command output, assistance disclosure and size justification if over budget.",
+      "difficulty": "intermediate",
+      "labels": [
+        "quest"
+      ]
+    },
+    {
+      "id": "PS-Q27",
+      "status": "open",
+      "wave": "W2",
+      "size": "L",
+      "milestone": "v0.1",
+      "title": "Keep an app's records in one SQLite file behind a shared storage contract",
+      "issue": 35,
+      "tanduna_id": "tsk_c08530d21d2131625459d5bfbe513bff",
+      "line_budget": 1800,
+      "objective": "An organizer's app stores its tables and records in one SQLite file they own, through a storage contract with a shared test suite that every database adapter must pass.",
+      "first_step": "Run a stale-version update against the in-memory contract and SQLite. Keep the earlier value.",
+      "work": [
+        "Create `packages/storage` (`@patchwork-studio/storage`) exporting a `StorageAdapter` interface: `migrate(project)`, `create(tableId, values, opts)`, `get`, `list(tableId)`, `update(tableId, id, patch, expectedVersion)`, `confirmSignup(actionId, signupId, opts)`, `cancelSignup`, `history(recordId)`, `close()`.",
+        "Records carry `id`, `version`, `createdAt`, `updatedAt` and field values keyed by field ID; errors are typed with stable codes (NOT_FOUND, VERSION_CONFLICT, FULL, INVALID_TRANSITION, DUPLICATE_REQUEST).",
+        "Export `runStorageContract(name, makeAdapter)` from `@patchwork-studio/storage/testing`: a Vitest suite with four named parts (`crud`, `versioning`, `signups`, `history`) that any adapter calls, selecting parts by name; include an in-memory reference adapter that passes it.",
+        "Add `SqliteStorageAdapter` in `packages/storage/src/sqlite/` with `migrate(project)`: one table per project table named from its opaque ID, one column per field, plus `id`, `version`, `created_at`, `updated_at`, and an `action_history` table.",
+        "Record applied project revisions in a `patchwork_meta` table; running `migrate` twice is a no-op.",
+        "Only additive changes are applied here; anything else fails with UNSUPPORTED_MIGRATION (safe live upgrades are a later quest).",
+        "Implement `create`, `get`, `list`, `update` in the SQLite adapter with prepared statements only.",
+        "`update` requires `expectedVersion` and fails with VERSION_CONFLICT when it does not match; it runs `checkEdit` from core first.",
+        "Call `runStorageContract` for its `crud` and `versioning` parts."
+      ],
+      "exclusions": "Leave atomic seat races to Q30.",
+      "acceptance_criteria": [
+        "The in-memory adapter passes the full contract suite.",
+        "The suite covers create, get, list, versioned update, confirm, cancel, history and every error code.",
+        "The interface uses core's `checkEdit`, `transition` and `canConfirm` (no duplicate rules).",
+        "Tests open a temporary file, migrate the volunteer example and inspect `sqlite_master` for the expected tables and columns.",
+        "Running `migrate` twice changes nothing (test included).",
+        "Labels never appear in table or column names (test included).",
+        "The `crud` and `versioning` parts of the contract suite pass against SQLite.",
+        "A test proves a stale `expectedVersion` is rejected and the record is unchanged.",
+        "A test shows a value with quotes and `; DROP TABLE` is stored literally."
+      ],
+      "scope_paths": [
+        "packages/storage/**",
+        "pnpm-lock.yaml"
+      ],
+      "depends_on": [
+        "PS-Q20"
+      ],
+      "test_command": "pnpm install --frozen-lockfile && pnpm --filter @patchwork-studio/storage... test",
+      "expected_deliverable": "PR against main for #35 with tests, exact command output, assistance disclosure and size justification if over budget.",
+      "difficulty": "advanced",
+      "labels": [
+        "quest"
+      ]
+    },
+    {
+      "id": "PS-Q30",
+      "status": "open",
+      "wave": "W2",
+      "size": "L",
+      "milestone": "v0.1",
+      "title": "Never overbook a shift, even with double clicks and heavy load (SQLite)",
+      "issue": 38,
+      "tanduna_id": "tsk_b630797e8570385159de94466dd23a7c",
+      "line_budget": 1200,
+      "objective": "A shift never gets more confirmed volunteers than it has seats, repeated clicks never create duplicates, and a load test proves both on SQLite.",
+      "first_step": "Race two independent SQLite connections for the final seat and inspect history after retry.",
+      "work": [
+        "Implement `confirmSignup` and `cancelSignup`: inside one `BEGIN IMMEDIATE` transaction, reload the signup and its shift, check `transition` and `canConfirm` with the current confirmed count, update the status and version, and append an `action_history` row.",
+        "Roll back fully on any error and return the typed code (FULL, INVALID_TRANSITION, NOT_FOUND).",
+        "Set a busy timeout so a second writer waits instead of failing at once.",
+        "`confirmSignup` and `cancelSignup` take the acting user in `opts.actor` and store it in the history entry; a closed shift (capacity 0) fails with FULL and `reason: 'CLOSED'` in the error details.",
+        "Accept an optional `requestKey` in `create` and `confirmSignup` options; store keys with the result in a `request_keys` table inside the same transaction.",
+        "A repeated key with the same input returns the stored result; with different input it fails with DUPLICATE_REQUEST.",
+        "Add a test that starts 8 worker threads (`node:worker_threads`), each with its own connection to one database file, all confirming different pending signups for a 5-seat shift.",
+        "Assert exactly 5 confirmed, the rest FULL, and history rows equal to confirmations.",
+        "Repeat the run 20 times inside the test with fresh files; keep the total under 30 seconds in CI."
+      ],
+      "exclusions": "No Postgres or waitlists.",
+      "acceptance_criteria": [
+        "The `signups` and `history` parts of the contract suite pass against SQLite.",
+        "A test confirms 5 signups on a 5-seat shift, then gets FULL on the 6th with no row changed.",
+        "A test forces an error after the status update and shows the transaction left no trace.",
+        "Tests show a doubled create makes one record and a doubled confirm uses one seat.",
+        "A reused key with different input returns DUPLICATE_REQUEST.",
+        "The contract suite gains these cases and the in-memory adapter passes them too.",
+        "The test passes 20 of 20 runs.",
+        "Removing `BEGIN IMMEDIATE` from the adapter makes the test fail (show this in the pull request).",
+        "No run leaves temporary files behind.",
+        "Tests cover `opts.actor` in history entries and the FULL/CLOSED error for a capacity-0 shift."
+      ],
+      "scope_paths": [
+        "packages/storage/**",
+        "pnpm-lock.yaml"
+      ],
+      "depends_on": [
+        "PS-Q27"
+      ],
+      "test_command": "pnpm install --frozen-lockfile && pnpm --filter @patchwork-studio/storage... test",
+      "expected_deliverable": "PR against main for #38 with tests, exact command output, assistance disclosure and size justification if over budget.",
+      "difficulty": "advanced",
+      "labels": [
+        "quest"
+      ]
+    },
+    {
+      "id": "PS-Q73",
+      "status": "open",
+      "wave": "W2",
+      "size": "L",
+      "milestone": "v0.1",
+      "title": "Dates and times that are right in every time zone",
+      "issue": 75,
+      "tanduna_id": "tsk_06d0b6bdb1f9a0033e53d7df82b7945f",
+      "line_budget": 1200,
+      "objective": "Shifts show the right local time for the group and volunteers, including across daylight-saving changes.",
+      "first_step": "Round-trip a Madrid clock change under two host time zones.",
+      "work": [
+        "Add an app time zone to the project file schema (IANA name) and a `datetime` field type stored as UTC instants.",
+        "Implement codecs and formatting that convert between local wall time and UTC for that zone, using the platform Intl APIs.",
+        "Test DST transitions (spring gap, autumn overlap) in America/New_York, Europe/Madrid and America/Argentina/Buenos_Aires.",
+        "Update the volunteer example to use the new field type."
+      ],
+      "exclusions": "No calendar UI or reminder scheduling.",
+      "acceptance_criteria": [
+        "Project files declare the app's time zone; dates are stored in UTC with the zone.",
+        "Tests cover DST transitions in at least three zones.",
+        "Core formatting gives the same local time for a given instant and app time zone whatever the machine's own zone (tests run with TZ set to two different zones)."
+      ],
+      "scope_paths": [
+        "packages/project-schema/**",
+        "packages/core/**",
+        "pnpm-lock.yaml"
+      ],
+      "depends_on": [
+        "PS-Q20"
+      ],
+      "test_command": "pnpm install --frozen-lockfile && pnpm --filter @patchwork-studio/project-schema... test && pnpm --filter @patchwork-studio/core... test",
+      "expected_deliverable": "PR against main for #75 with tests, exact command output, assistance disclosure and size justification if over budget.",
+      "difficulty": "advanced",
+      "labels": [
+        "quest"
+      ]
+    },
+    {
+      "id": "PS-Q74",
+      "status": "open",
+      "wave": "W2",
+      "size": "M",
+      "milestone": "v0.1",
+      "title": "Multi-select fields and choice options that survive renaming",
+      "issue": 76,
+      "tanduna_id": "tsk_ed8d6585a9168e1efa05803aa8863859",
+      "line_budget": 600,
+      "objective": "Organizers can let volunteers pick several options (for example skills or languages) and can rename any option later without breaking stored answers.",
+      "first_step": "Rename a choice and filter by its original ID after an upgrade.",
+      "work": [
+        "Give enum options stable option IDs with separate labels in the schema, and add an `upgradeProject` step that converts version-1 enum options.",
+        "Add a multi-choice field type: schema, codec (array of option IDs, no duplicates), form validation, and list filtering (`contains`) and grouping.",
+        "Store option IDs, not labels, so renaming an option keeps stored values valid (test)."
+      ],
+      "exclusions": "No storage schema migration or board rendering.",
+      "acceptance_criteria": [
+        "The schema, codecs and form validation support multi-choice fields and enum options with IDs.",
+        "Lists can filter by `contains` and group by choice values.",
+        "Renaming an option label keeps stored values valid, and old enum files upgrade automatically (tests)."
+      ],
+      "scope_paths": [
+        "packages/project-schema/**",
+        "packages/core/**",
+        "pnpm-lock.yaml"
+      ],
+      "depends_on": [
+        "PS-Q20",
+        "PS-Q17",
+        "PS-Q25"
+      ],
+      "test_command": "pnpm install --frozen-lockfile && pnpm --filter @patchwork-studio/project-schema... test && pnpm --filter @patchwork-studio/core... test",
+      "expected_deliverable": "PR against main for #76 with tests, exact command output, assistance disclosure and size justification if over budget.",
+      "difficulty": "intermediate",
+      "labels": [
+        "quest"
+      ]
+    },
+    {
+      "id": "PS-Q96",
+      "status": "open",
+      "wave": "W2",
+      "size": "L",
+      "milestone": "v0.1",
+      "title": "Threat model and fuzzing for project files and public forms",
+      "issue": 77,
+      "tanduna_id": "tsk_c17dda60b06647e3226841144d38d7fb",
+      "line_budget": 1200,
+      "objective": "Organizers can trust that a malformed project file or a hostile form submission cannot crash or take over their app.",
+      "first_step": "Pin a seed and shrink one invalid project and one rejected form to minimal fixtures.",
+      "work": [
+        "Write `docs/security/threat-model.md` covering the builder, runtime, webhooks, export and their trust boundaries.",
+        "Add property-based fuzz tests (fast-check) for the project file checker and form validation, run in CI with a fixed seed budget.",
+        "Fix each crash found or file it as an issue linked from the PR."
+      ],
+      "exclusions": "No live targets or external calls.",
+      "acceptance_criteria": [
+        "A written threat model covers the builder, runtime, webhooks and export.",
+        "Property-based fuzz tests run on the project file checker and form validation in CI.",
+        "Every finding is fixed or filed as an issue."
+      ],
+      "scope_paths": [
+        "packages/project-schema/**",
+        "packages/core/**",
+        "docs/security/**",
+        "pnpm-lock.yaml"
+      ],
+      "depends_on": [
+        "PS-Q13",
+        "PS-Q20"
+      ],
+      "test_command": "pnpm install --frozen-lockfile && pnpm --filter @patchwork-studio/project-schema... test && pnpm --filter @patchwork-studio/core... test",
+      "expected_deliverable": "PR against main for #77 with tests, exact command output, assistance disclosure and size justification if over budget.",
+      "difficulty": "advanced",
+      "labels": [
+        "quest"
+      ]
+    },
+    {
+      "id": "PS-Q99",
+      "status": "open",
+      "wave": "W2",
+      "size": "M",
+      "milestone": "v0.1",
+      "title": "Supply-chain checks: SBOM and a license gate in CI",
+      "issue": 78,
+      "tanduna_id": "tsk_39984a5156e697b3edadf088ad0235bd",
+      "line_budget": 600,
+      "objective": "Groups and contributors can see every dependency Patchwork ships and trust that none has a license incompatible with AGPL-3.0-only.",
+      "first_step": "Run the license check on an incompatible synthetic package before generating the inventory.",
+      "work": [
+        "Add `scripts/sbom.mjs` that writes a CycloneDX SBOM of the workspace's production dependencies, uploaded as a CI artifact.",
+        "Add `scripts/check-licenses.mjs` that fails when any production dependency has a license incompatible with AGPL-3.0-only, with a reviewed allowlist file for exceptions.",
+        "Run both in a CI job on every pull request."
+      ],
+      "exclusions": "No publishing, registry changes or new license policy.",
+      "acceptance_criteria": [
+        "CI uploads an SBOM listing every production dependency with its license.",
+        "`node scripts/check-licenses.mjs` fails on a test fixture with an incompatible license and passes on the current workspace.",
+        "The allowlist requires a reason for each entry (checked by the script)."
+      ],
+      "scope_paths": [
+        ".github/workflows/**",
+        "scripts/**",
+        "pnpm-lock.yaml"
+      ],
+      "depends_on": [
+        "PS-Q13"
+      ],
+      "test_command": "pnpm install --frozen-lockfile && node scripts/check-licenses.mjs",
+      "expected_deliverable": "PR against main for #78 with tests, exact command output, assistance disclosure and size justification if over budget.",
+      "difficulty": "intermediate",
+      "labels": [
+        "quest"
+      ]
+    },
+    {
+      "id": "PS-Q33",
+      "status": "open",
+      "wave": "W3",
+      "size": "L",
+      "milestone": "v0.1",
+      "title": "Run the same app on the group's own Postgres, tested in CI",
+      "issue": 41,
+      "tanduna_id": "tsk_c4576fb0b475d3e2c7ec1fc7d8d810e2",
+      "line_budget": 1500,
+      "objective": "Groups that already run Postgres can keep their app's tables and records there, tested against a real Postgres in CI.",
+      "first_step": "Create two disposable schemas and verify a row in one stays invisible in the other.",
+      "work": [
+        "Add a `postgres:16` service container to the `validate` job in `.github/workflows/ci.yml` and set `PATCHWORK_TEST_POSTGRES_URL`.",
+        "Create `packages/storage-postgres` (`@patchwork-studio/storage-postgres`) with a test helper that creates a fresh schema per test file and drops it afterwards, plus one smoke test (`select 1`).",
+        "Add `PostgresStorageAdapter.migrate(project)` mirroring the SQLite layout (tables named from opaque IDs, `id`, `version`, timestamps, `action_history`, `patchwork_meta`, `request_keys`).",
+        "Wrap each migration in a transaction; running it twice is a no-op; non-additive changes fail with UNSUPPORTED_MIGRATION.",
+        "Implement `create`, `get`, `list`, `update` and request keys for `create` with parameterized queries and a connection pool (request keys for confirmation come with PS-Q36).",
+        "`close()` ends the pool cleanly."
+      ],
+      "exclusions": "Leave parity and race proof to Q36.",
+      "acceptance_criteria": [
+        "CI runs the smoke test against Postgres 16 and it passes.",
+        "Each test file gets its own schema and leaves none behind (test included).",
+        "Outside CI with the variable unset, tests skip with a message that says how to run them.",
+        "Tests migrate the volunteer example and inspect `information_schema` for the expected tables and columns.",
+        "Running `migrate` twice changes nothing.",
+        "A failed migration leaves no partial tables (test included).",
+        "The `crud` and `versioning` parts of `runStorageContract`, including the create request-key cases, pass against Postgres.",
+        "A stale `expectedVersion` is rejected and the row is unchanged.",
+        "After `close()` no connections remain open (checked through `pg_stat_activity`)."
+      ],
+      "scope_paths": [
+        "packages/storage-postgres/**",
+        ".github/workflows/ci.yml",
+        "pnpm-lock.yaml"
+      ],
+      "depends_on": [
+        "PS-Q27",
+        "PS-Q30"
+      ],
+      "test_command": "pnpm install --frozen-lockfile && pnpm --filter @patchwork-studio/storage-postgres... test",
+      "expected_deliverable": "PR against main for #41 with tests, exact command output, assistance disclosure and size justification if over budget.",
+      "difficulty": "advanced",
+      "labels": [
+        "quest"
+      ]
+    },
+    {
+      "id": "PS-Q36",
+      "status": "open",
+      "wave": "W3",
+      "size": "M",
+      "milestone": "v0.1",
+      "title": "Prove Postgres never overbooks and answers exactly like SQLite",
+      "issue": 44,
+      "tanduna_id": "tsk_1f6d80d2e8eeaa49b926c4a89fb89249",
+      "line_budget": 900,
+      "objective": "Organizers can switch between SQLite and Postgres and get identical answers, including the no-overbooking guarantee, proven by one shared test run.",
+      "first_step": "Replay the last-seat race with two database sessions and compare committed rows to SQLite.",
+      "work": [
+        "Implement `confirmSignup` and `cancelSignup` (including request keys for confirmation) in one transaction that locks the shift row with `SELECT ... FOR UPDATE`, counts confirmed signups, checks core rules, updates status and version and appends history.",
+        "Add a concurrency test with 8 parallel clients on a 5-seat shift, repeated 10 times.",
+        "Add a parity test in `packages/storage-postgres/test/` that runs one scripted scenario (create 8 signups, confirm until full, cancel one, confirm again, a stale update, a doubled request) on both adapters.",
+        "Compare results after removing generated IDs and timestamps."
+      ],
+      "exclusions": "No change to the SQLite contract.",
+      "acceptance_criteria": [
+        "The `signups` and `history` parts, including the request-key cases, pass against Postgres.",
+        "The concurrency test confirms exactly 5 in 10 of 10 runs.",
+        "Removing `FOR UPDATE` makes the concurrency test fail (show this in the pull request).",
+        "Both adapters produce identical normalized results and error codes for the scenario.",
+        "A deliberate difference (for example a changed error code in one adapter, made inside the test with a wrapper) is detected.",
+        "The test runs in CI with the Postgres service."
+      ],
+      "scope_paths": [
+        "packages/storage-postgres/**",
+        "pnpm-lock.yaml"
+      ],
+      "depends_on": [
+        "PS-Q33",
+        "PS-Q30"
+      ],
+      "test_command": "pnpm install --frozen-lockfile && pnpm --filter @patchwork-studio/storage-postgres... test",
+      "expected_deliverable": "PR against main for #44 with tests, exact command output, assistance disclosure and size justification if over budget.",
+      "difficulty": "advanced",
+      "labels": [
+        "quest"
+      ]
+    },
+    {
+      "id": "PS-Q38",
+      "status": "open",
+      "wave": "W3",
+      "size": "L",
+      "milestone": "v0.1",
+      "title": "Signed webhook messages that never reach private networks, with a receiver guide",
+      "issue": 46,
+      "tanduna_id": "tsk_c692e10a564048f9d6293ce016410b97",
+      "line_budget": 1200,
+      "objective": "The group's chat and automation tools receive signed messages they can verify with a short guide, and Patchwork refuses to send them to private network addresses.",
+      "first_step": "Change one byte in a signed fixture and require verification to fail.",
+      "work": [
+        "Create `packages/webhooks` (`@patchwork-studio/webhooks`).",
+        "Add `buildPayload(event, record, project)` (JSON with event, project id, record id, changed fields, ISO time, delivery id) and `sign(body, secret, timestamp)` using HMAC-SHA256 over `timestamp + '.' + body`.",
+        "Add `verify(body, headers, secret, toleranceSeconds)` for receivers, using a constant-time comparison.",
+        "Add `resolveSafeTarget(url, { allowPrivateForTests })`: resolve the host with `dns.lookup(all: true)`, reject if any address is private, loopback, link-local, unique-local, multicast or unspecified (IPv4, IPv6 and IPv4-mapped IPv6), and return the pinned address to connect to.",
+        "Connect to the pinned address while sending the original Host and SNI, so a second DNS answer cannot change the target.",
+        "`allowPrivateForTests` is only read from an explicit option, never from the project file or environment.",
+        "Write `docs/webhooks.md`: what events exist, the payload fields, the headers, and how to verify the signature, with one Node example script in `docs/examples/verify-webhook.mjs` that uses only `node:crypto`.",
+        "Add a test in `packages/webhooks/test/` that runs the example against a message signed by `sign()`."
+      ],
+      "exclusions": "No live receivers or retries.",
+      "acceptance_criteria": [
+        "Tests: a signed message verifies; a changed body, wrong secret or timestamp older than the tolerance fails.",
+        "Payloads never include fields that are not on the record's table.",
+        "Comparison uses `crypto.timingSafeEqual`.",
+        "Tests (with an injected resolver) reject each private range and accept a public address.",
+        "A host that resolves to one public and one private address is rejected.",
+        "A test shows the request goes to the pinned address even if the resolver answers differently on the second call.",
+        "The example verifies a real signed message in the test and rejects a tampered one.",
+        "The guide lists every payload field produced by `buildPayload`.",
+        "No real service or brand is named; examples use example.org."
+      ],
+      "scope_paths": [
+        "packages/webhooks/**",
+        "pnpm-lock.yaml",
+        "docs/webhooks.md",
+        "docs/examples/**",
+        "packages/webhooks/test/**"
+      ],
+      "depends_on": [
+        "PS-Q13",
+        "PS-Q20"
+      ],
+      "test_command": "pnpm install --frozen-lockfile && pnpm --filter @patchwork-studio/webhooks... test",
+      "expected_deliverable": "PR against main for #46 with tests, exact command output, assistance disclosure and size justification if over budget.",
+      "difficulty": "advanced",
+      "labels": [
+        "quest"
+      ]
+    },
+    {
+      "id": "PS-Q65",
+      "status": "open",
+      "wave": "W3",
+      "size": "L",
+      "milestone": "v0.1",
+      "title": "Waitlists that promote volunteers automatically when a seat frees up",
+      "issue": 79,
+      "tanduna_id": "tsk_f467e5a7cfdc33c4e2df256f7f95de07",
+      "line_budget": 1200,
+      "objective": "When a shift is full, volunteers join a waitlist, and the first person waiting is promoted automatically the moment a confirmed volunteer cancels.",
+      "first_step": "Queue two signups for one seat, cancel its holder and assert just the oldest advances.",
+      "work": [
+        "Add a `waitlisted` sign-up state to the core lifecycle, with the transitions waitlisted -> confirmed and waitlisted -> cancelled.",
+        "Make `confirmSignup` place a sign-up on the waitlist when a shift is full (when the project enables waitlists) instead of failing with FULL.",
+        "On cancellation of a confirmed sign-up, promote the oldest waitlisted sign-up in the same transaction, write a history entry for both changes, and return the promotion in the cancel result so the runtime can send a `signup.promoted` webhook.",
+        "Add the behaviour to the shared storage contract suite so SQLite and Postgres both run it, including a 50-way concurrent cancellation test."
+      ],
+      "exclusions": "No runtime delivery. Resolve any missing schema support before changing files.",
+      "acceptance_criteria": [
+        "Joining a full shift creates a waitlisted sign-up instead of an error.",
+        "A cancellation promotes exactly one waitlisted sign-up in the same transaction, on SQLite and Postgres.",
+        "A concurrency test with 50 parallel cancellations never promotes more people than seats freed."
+      ],
+      "scope_paths": [
+        "packages/core/**",
+        "packages/storage/**",
+        "packages/storage-postgres/**",
+        "pnpm-lock.yaml"
+      ],
+      "depends_on": [
+        "PS-Q30",
+        "PS-Q36"
+      ],
+      "test_command": "pnpm install --frozen-lockfile && pnpm --filter @patchwork-studio/core... test && pnpm --filter @patchwork-studio/storage... test && pnpm --filter @patchwork-studio/storage-postgres... test",
+      "expected_deliverable": "PR against main for #79 with tests, exact command output, assistance disclosure and size justification if over budget.",
+      "difficulty": "advanced",
+      "labels": [
+        "quest"
+      ]
+    },
+    {
+      "id": "PS-Q66",
+      "status": "open",
+      "wave": "W3",
+      "size": "L",
+      "milestone": "v0.1",
+      "title": "Bring your existing spreadsheet in: CSV import with a preview and an error report",
+      "issue": 80,
+      "tanduna_id": "tsk_aec1bb34e13e2f5136fe052122bb315c",
+      "line_budget": 1200,
+      "objective": "Groups move their current volunteer spreadsheet into Patchwork by uploading a CSV, seeing a preview of what will be created and a row-by-row list of problems before anything is saved.",
+      "first_step": "Import a sheet with a bad third row and prove the preview writes nothing.",
+      "work": [
+        "Create `packages/import` with `planCsvImport(project, tableId, csvText, mapping)` returning the records to create and a list of problems (row, column, plain-language reason) using the core codecs and form rules.",
+        "Support column mapping by header name, UTF-8 with or without BOM, comma and semicolon separators, and quoted fields.",
+        "Add `applyCsvImport(storage, plan)` that writes all records in one transaction or none.",
+        "Ship a sample volunteer CSV with deliberate errors in the test fixtures and tests for each kind of problem."
+      ],
+      "exclusions": "No CSV download or live imports.",
+      "acceptance_criteria": [
+        "Importing the sample CSV creates the expected shifts and sign-ups.",
+        "Invalid rows are reported with row number and plain-language reason, and nothing is saved until the organizer confirms.",
+        "Import is all-or-nothing: a failure leaves the database unchanged."
+      ],
+      "scope_paths": [
+        "packages/import/**",
+        "packages/core/**",
+        "pnpm-lock.yaml"
+      ],
+      "depends_on": [
+        "PS-Q20",
+        "PS-Q27"
+      ],
+      "test_command": "pnpm install --frozen-lockfile && pnpm --filter @patchwork-studio/import... test",
+      "expected_deliverable": "PR against main for #80 with tests, exact command output, assistance disclosure and size justification if over budget.",
+      "difficulty": "advanced",
+      "labels": [
+        "quest"
+      ]
+    },
+    {
+      "id": "PS-Q95",
+      "status": "open",
+      "wave": "W3",
+      "size": "M",
+      "milestone": "v0.1",
+      "title": "Performance budgets: 10,000 records stay fast, checked in CI",
+      "issue": 81,
+      "tanduna_id": "tsk_ebde07b8a54816bcac7fc629966865b5",
+      "line_budget": 600,
+      "objective": "Coordinators with thousands of sign-ups get lists and confirmations as fast as with ten, and CI keeps it that way.",
+      "first_step": "Seed identical synthetic rows for both databases and record the sampling environment.",
+      "work": [
+        "Create `packages/bench` that seeds 10,000 sign-ups on SQLite and Postgres and measures create, list (through `evaluateView`) and confirm; later quests add search and export cases.",
+        "Record budgets in a checked-in file and fail CI when p95 exceeds a budget by more than 20%.",
+        "Publish results as a CI artifact in a new `bench.yml` workflow."
+      ],
+      "exclusions": "No public performance claims or real data.",
+      "acceptance_criteria": [
+        "A benchmark seeds 10,000 sign-ups and measures create, list and confirm on SQLite and Postgres.",
+        "CI fails when p95 exceeds the recorded budget by more than 20%.",
+        "Results are published as a CI artifact."
+      ],
+      "scope_paths": [
+        "packages/bench/**",
+        ".github/workflows/bench.yml",
+        "pnpm-lock.yaml"
+      ],
+      "depends_on": [
+        "PS-Q30",
+        "PS-Q36"
+      ],
+      "test_command": "pnpm install --frozen-lockfile && pnpm --filter @patchwork-studio/bench... test",
+      "expected_deliverable": "PR against main for #81 with tests, exact command output, assistance disclosure and size justification if over budget.",
+      "difficulty": "intermediate",
+      "labels": [
+        "quest"
+      ]
+    },
+    {
+      "id": "PS-Q97",
+      "status": "open",
+      "wave": "W3",
+      "size": "M",
+      "milestone": "v0.1",
+      "title": "Mutation testing guards the sign-up rules",
+      "issue": 82,
+      "tanduna_id": "tsk_10bacc011d6537ffe45ea3f5ccfef50a",
+      "line_budget": 600,
+      "objective": "The rules that protect seats and sign-ups are proven by tests that catch real mistakes, not just run lines.",
+      "first_step": "Mutate the full-seat comparison and require the contract suite to catch the change.",
+      "work": [
+        "Add Stryker mutation testing for `packages/core` and the confirmation code in `packages/storage`.",
+        "Record the score floor and enforce it in a `mutation.yml` workflow that runs on pull requests touching those paths.",
+        "Kill or justify surviving mutants in the PR."
+      ],
+      "exclusions": "No unrelated coverage threshold changes.",
+      "acceptance_criteria": [
+        "Mutation testing runs on core and storage confirmation code.",
+        "The score floor is recorded and enforced in CI.",
+        "Surviving mutants are fixed or justified in the PR."
+      ],
+      "scope_paths": [
+        "packages/core/**",
+        "packages/storage/**",
+        ".github/workflows/mutation.yml",
+        "pnpm-lock.yaml"
+      ],
+      "depends_on": [
+        "PS-Q20",
+        "PS-Q30"
+      ],
+      "test_command": "pnpm install --frozen-lockfile && pnpm --filter @patchwork-studio/core... test",
+      "expected_deliverable": "PR against main for #82 with tests, exact command output, assistance disclosure and size justification if over budget.",
+      "difficulty": "intermediate",
+      "labels": [
+        "quest"
+      ]
+    },
+    {
+      "id": "PS-Q40",
+      "status": "open",
+      "wave": "W4",
+      "size": "M",
+      "milestone": "v0.1",
+      "title": "Deliver webhooks only after a sign-up is saved, with a time limit and a log",
+      "issue": 48,
+      "tanduna_id": "tsk_b6a415b4f10c98f22d901ec0b50902ee",
+      "line_budget": 900,
+      "objective": "A sign-up is never lost or reported twice because of a slow or failing receiver: messages go out only after the save, with a time limit and a delivery log.",
+      "first_step": "Simulate a commit failure and assert zero delivery attempts. Repeat after commit with a timeout.",
+      "work": [
+        "Add `deliver(webhook, payload, deps)` that POSTs with signature headers, a 5-second total timeout and no redirects, and returns `{ status: 'delivered' | 'failed', httpStatus, error, durationMs }`.",
+        "Add a `DeliveryLog` interface with an in-memory implementation that records each attempt; a later quest stores it in the database.",
+        "Use a local test receiver started inside the test (with the test-only private-address option).",
+        "Add `createOutbox()` with `enqueue(event, record)`, `flush(deliverFn)` and `discard()`; the runtime calls `flush` after commit and `discard` after rollback.",
+        "Pick webhooks by event and `enabled`; flushing runs deliveries without awaiting them in the caller's critical path and never throws."
+      ],
+      "exclusions": "No persistent retry scheduler.",
+      "acceptance_criteria": [
+        "Tests cover a 200 response, a 500, a timeout (receiver never answers) and a redirect (not followed).",
+        "Every attempt, successful or not, appears in the log with its duration.",
+        "No delivery error is thrown to the caller.",
+        "Tests: after `discard()` nothing is sent; after `flush()` each enabled matching webhook gets exactly one delivery.",
+        "Disabled webhooks and other events are never sent.",
+        "A failing delivery does not stop the others."
+      ],
+      "scope_paths": [
+        "packages/webhooks/**",
+        "pnpm-lock.yaml"
+      ],
+      "depends_on": [
+        "PS-Q38"
+      ],
+      "test_command": "pnpm install --frozen-lockfile && pnpm --filter @patchwork-studio/webhooks... test",
+      "expected_deliverable": "PR against main for #48 with tests, exact command output, assistance disclosure and size justification if over budget.",
+      "difficulty": "intermediate",
+      "labels": [
+        "quest"
+      ]
+    },
+    {
+      "id": "PS-Q43",
+      "status": "open",
+      "wave": "W4",
+      "size": "L",
+      "milestone": "v0.1",
+      "title": "Serve the app on your own machine with a public sign-up page",
+      "issue": 51,
+      "tanduna_id": "tsk_f538f12db73632a69e7f56cecb8a7641",
+      "line_budget": 1200,
+      "objective": "Volunteers can open a public page served from the organizer's own machine and sign up for a shift.",
+      "first_step": "Submit an empty required field over loopback. Verify an inline message and zero inserts.",
+      "work": [
+        "Create `packages/runtime-server` (`@patchwork-studio/runtime-server`) with `createServer({ project, storage, mode })` on `node:http`, a tiny router, `GET /healthz`, and a 404 page.",
+        "Bind to `127.0.0.1` unless `host` is set explicitly; refuse to start if `checkProject` reports problems.",
+        "Send security headers on every response (Content-Security-Policy `default-src 'self'`, `X-Content-Type-Options`, `Referrer-Policy`).",
+        "Serve each anonymous form at `/f/<formId>` as HTML generated from the project (fields in form order, shift choice listing shifts with seats left).",
+        "On POST, run `validateSubmission`, save through `storage.create` with a request key from a hidden field, and show a thank-you page; on errors re-render with messages and kept values.",
+        "Queue the `signup.created` webhook through the outbox."
+      ],
+      "exclusions": "No coordinator sessions or external exposure.",
+      "acceptance_criteria": [
+        "Tests start the server on a random port and get 200 from `/healthz` and 404 elsewhere.",
+        "A broken project makes startup fail with the diagnostics.",
+        "Default binding is 127.0.0.1 (test included) and every response has the security headers.",
+        "Tests submit a valid signup and find it in storage, and submit invalid data and get the field messages.",
+        "Full shifts are shown as full and cannot be chosen.",
+        "The page passes an automated check that every input has a label (parse the HTML in the test)."
+      ],
+      "scope_paths": [
+        "packages/runtime-server/**",
+        "pnpm-lock.yaml"
+      ],
+      "depends_on": [
+        "PS-Q27",
+        "PS-Q13",
+        "PS-Q40",
+        "PS-Q20",
+        "PS-Q30"
+      ],
+      "test_command": "pnpm install --frozen-lockfile && pnpm --filter @patchwork-studio/runtime-server... test",
+      "expected_deliverable": "PR against main for #51 with tests, exact command output, assistance disclosure and size justification if over budget.",
+      "difficulty": "advanced",
+      "labels": [
+        "quest"
+      ]
+    },
+    {
+      "id": "PS-Q45",
+      "status": "open",
+      "wave": "W4",
+      "size": "M",
+      "milestone": "v0.1",
+      "title": "Coordinator login with a local password and protection from forged requests",
+      "issue": 53,
+      "tanduna_id": "tsk_cb6900d19ef25f01cb1ea699532b0cb7",
+      "line_budget": 900,
+      "objective": "Coordinators log in with a local password, and other websites cannot trick their browser into changing sign-ups.",
+      "first_step": "Replay a mutation after session expiry and verify that storage is unchanged.",
+      "work": [
+        "Add `/login` and `/logout`; read coordinator accounts from the runtime config as `{ username, passwordHash }` using `scrypt` from `node:crypto`, with a small helper to create a hash.",
+        "Sessions use a random 32-byte id in an `HttpOnly`, `SameSite=Strict` cookie (`Secure` unless bound to localhost), expire after 8 hours idle, and are stored server-side in memory.",
+        "Slow down repeated failures (fixed delay after 5 failed attempts per username).",
+        "For every non-GET request, require the `Origin` (or, if absent, `Referer`) to match the server's own origin, and require a per-session CSRF token in a hidden form field.",
+        "Reject with 403 and a short plain page; log the rejection without personal data."
+      ],
+      "exclusions": "No multi-user roles or hosted identity.",
+      "acceptance_criteria": [
+        "Tests: right password logs in; wrong password and unknown user give the same message; expired sessions are rejected.",
+        "Coordinator routes redirect to `/login` without a session (test included).",
+        "Cookie flags are asserted in a test.",
+        "Tests: a POST with a foreign Origin, a missing token or a wrong token gets 403; a correct one succeeds.",
+        "The public signup form works for anonymous visitors (token tied to a short-lived anonymous session).",
+        "Rejections never change storage (test included)."
+      ],
+      "scope_paths": [
+        "packages/runtime-server/**",
+        "pnpm-lock.yaml"
+      ],
+      "depends_on": [
+        "PS-Q43"
+      ],
+      "test_command": "pnpm install --frozen-lockfile && pnpm --filter @patchwork-studio/runtime-server... test",
+      "expected_deliverable": "PR against main for #53 with tests, exact command output, assistance disclosure and size justification if over budget.",
+      "difficulty": "advanced",
+      "labels": [
+        "quest"
+      ]
+    },
+    {
+      "id": "PS-Q69",
+      "status": "open",
+      "wave": "W4",
+      "size": "M",
+      "milestone": "v0.1",
+      "title": "Volunteers cancel or correct their own sign-up through a private link",
+      "issue": 83,
+      "tanduna_id": "tsk_7c209b96e60dddabb7bb6513f4da509c",
+      "line_budget": 600,
+      "objective": "Volunteers receive a private link that lets them cancel their sign-up or correct their details without an account or calling the coordinator.",
+      "first_step": "Reuse an expired cancellation link and check both the signup and queue are untouched.",
+      "work": [
+        "After a sign-up, show and (via the `signup.created` webhook payload) provide a private manage link with an HMAC-signed, expiring token bound to one sign-up.",
+        "The manage page lets the volunteer cancel their sign-up or correct their contact details, using the same storage rules as coordinators.",
+        "Tampered, expired or reused-after-cancel tokens show a plain message and change nothing (tests)."
+      ],
+      "exclusions": "No real email delivery.",
+      "acceptance_criteria": [
+        "Links are signed, expire and work only for one sign-up.",
+        "Cancelling through the link frees the seat and promotes the next waitlisted volunteer (PS-Q65) in the same transaction.",
+        "A tampered or expired link shows a plain message and changes nothing."
+      ],
+      "scope_paths": [
+        "packages/runtime-server/**",
+        "pnpm-lock.yaml"
+      ],
+      "depends_on": [
+        "PS-Q43",
+        "PS-Q65"
+      ],
+      "test_command": "pnpm install --frozen-lockfile && pnpm --filter @patchwork-studio/runtime-server... test",
+      "expected_deliverable": "PR against main for #83 with tests, exact command output, assistance disclosure and size justification if over budget.",
+      "difficulty": "intermediate",
+      "labels": [
+        "quest"
+      ]
+    },
+    {
+      "id": "PS-Q72",
+      "status": "open",
+      "wave": "W4",
+      "size": "M",
+      "milestone": "v0.1",
+      "title": "Keep spam off public forms: rate limits and a honeypot",
+      "issue": 84,
+      "tanduna_id": "tsk_2b482c01ec533a44c9639fdf5908cfb1",
+      "line_budget": 600,
+      "objective": "Public sign-up forms keep working for real volunteers while bots and floods are turned away.",
+      "first_step": "Burst requests from one test address while a second test address signs up normally.",
+      "work": [
+        "Add per-IP and per-form rate limits to public routes with a plain-language 429 page.",
+        "Add a hidden honeypot field and a minimum fill time to public forms; reject bot-like submissions silently.",
+        "Add a test that floods the public form while real submissions still succeed."
+      ],
+      "exclusions": "No external CAPTCHA or tracking service.",
+      "acceptance_criteria": [
+        "Per-address rate limits return a plain 429 page.",
+        "A hidden honeypot field rejects naive bots without a captcha.",
+        "A load test shows legitimate sign-ups still succeed during a flood."
+      ],
+      "scope_paths": [
+        "packages/runtime-server/**",
+        "pnpm-lock.yaml"
+      ],
+      "depends_on": [
+        "PS-Q43"
+      ],
+      "test_command": "pnpm install --frozen-lockfile && pnpm --filter @patchwork-studio/runtime-server... test",
+      "expected_deliverable": "PR against main for #84 with tests, exact command output, assistance disclosure and size justification if over budget.",
+      "difficulty": "intermediate",
+      "labels": [
+        "quest"
+      ]
+    },
+    {
+      "id": "PS-Q81",
+      "status": "open",
+      "wave": "W4",
+      "size": "M",
+      "milestone": "v0.1",
+      "title": "Connect your group's tools: tested recipes for Matrix, Discord, Slack and n8n",
+      "issue": 85,
+      "tanduna_id": "tsk_8aee28a9fd68084987022f2714b2f2a8",
+      "line_budget": 600,
+      "objective": "Organizers follow a short recipe to get sign-up messages into the chat or automation tool their group already uses.",
+      "first_step": "Replay one signed local fixture against a recipe and reject its altered twin.",
+      "work": [
+        "Write recipes in `docs/integrations/` for Matrix, Discord, Slack incoming webhooks and n8n, each with setup steps for non-programmers and the payload mapping.",
+        "Add tests in `packages/webhooks/test/` that run each recipe's mapping and signature check against recorded payloads (no live calls).",
+        "Link the recipes from the webhook guide."
+      ],
+      "exclusions": "No live account setup.",
+      "acceptance_criteria": [
+        "Each recipe has a tested example receiver or payload mapping in CI (no live calls).",
+        "Recipes show signature checking.",
+        "Recipes are written for non-programmers and reviewed for accuracy."
+      ],
+      "scope_paths": [
+        "docs/integrations/**",
+        "packages/webhooks/test/**",
+        "docs/webhooks.md",
+        "pnpm-lock.yaml"
+      ],
+      "depends_on": [
+        "PS-Q38"
+      ],
+      "test_command": "pnpm install --frozen-lockfile && pnpm --filter @patchwork-studio/webhooks... test",
+      "expected_deliverable": "PR against main for #85 with tests, exact command output, assistance disclosure and size justification if over budget.",
+      "difficulty": "intermediate",
+      "labels": [
+        "quest"
+      ]
+    },
+    {
+      "id": "PS-Q82",
+      "status": "open",
+      "wave": "W4",
+      "size": "L",
+      "milestone": "v0.1",
+      "title": "Exported apps in English and Spanish",
+      "issue": 86,
+      "tanduna_id": "tsk_8e7248e5d95acdb834efa8a3874fae78",
+      "line_budget": 1200,
+      "objective": "Volunteers and coordinators use the app in English or Spanish, chosen by the organizer or by the browser.",
+      "first_step": "Remove one translated message in a fixture and make the catalog test fail.",
+      "work": [
+        "Create `packages/i18n` with typed message catalogs, plural rules and locale negotiation (organizer default, browser preference, explicit switch).",
+        "Move every runtime string into catalogs and add a test that fails on hard-coded user-facing text.",
+        "Add a complete Spanish catalog; localise dates, numbers and error messages.",
+        "Ask for a fluent-speaker review in the PR and record it."
+      ],
+      "exclusions": "No builder translation or claims of human review.",
+      "acceptance_criteria": [
+        "All runtime strings come from message catalogs; a test fails on hard-coded UI text.",
+        "Spanish catalog is complete and reviewed by a fluent speaker.",
+        "Dates, numbers and errors are localised."
+      ],
+      "scope_paths": [
+        "packages/i18n/**",
+        "packages/runtime-server/**",
+        "pnpm-lock.yaml"
+      ],
+      "depends_on": [
+        "PS-Q43"
+      ],
+      "test_command": "pnpm install --frozen-lockfile && pnpm --filter @patchwork-studio/i18n... test && pnpm --filter @patchwork-studio/runtime-server... test",
+      "expected_deliverable": "PR against main for #86 with tests, exact command output, assistance disclosure and size justification if over budget.",
+      "difficulty": "advanced",
+      "labels": [
+        "quest"
+      ]
+    },
+    {
+      "id": "PS-Q47",
+      "status": "open",
+      "wave": "W5",
+      "size": "L",
+      "milestone": "v0.1",
+      "title": "Coordinator workspace: see lists, confirm and cancel, try it in preview mode",
+      "issue": 55,
+      "tanduna_id": "tsk_c28e8597236d2a639aed7a0d29b6e4fe",
+      "line_budget": 1500,
+      "objective": "Coordinators see their lists and confirm or cancel sign-ups with a recorded history, and organizers can try the whole app safely in preview mode with test data.",
+      "first_step": "Confirm the final seat from the coordinator page, refresh and compare the list and history.",
+      "work": [
+        "Serve each view at `/v/<viewId>` (coordinators only) using `evaluateView`: one HTML table per group with a caption showing the shift and seats left.",
+        "Add an index page `/` for coordinators listing all views.",
+        "Escape all values; long text wraps instead of breaking the layout.",
+        "Add a Confirm and a Cancel button per pending or confirmed row (POST with CSRF token and a request key).",
+        "Call `storage.confirmSignup` / `cancelSignup`. A successful confirmation flushes the outbox with `signup.confirmed`; a cancellation sends no webhook (v0.1 has no cancel event) and frees the seat; on FULL or INVALID_TRANSITION show a plain message and discard the outbox.",
+        "Record the coordinator's username in the history entry.",
+        "Add `mode: 'preview'`: storage is a fresh temporary SQLite file deleted on shutdown, webhooks are logged but not sent, and every page shows a 'Preview: test data only' banner.",
+        "Add `mode: 'production'` that uses the configured storage and sends webhooks; refuse to start production mode without at least one coordinator account."
+      ],
+      "exclusions": "No builder controls or user management.",
+      "acceptance_criteria": [
+        "Tests render the volunteer views and find the expected rows and seat counts.",
+        "A value containing `<script>` is shown as text (test included).",
+        "Tables use `<caption>`, `<th scope>` and work with the keyboard alone.",
+        "Tests confirm until a shift is full and see the FULL message on the next one.",
+        "Exactly one `signup.confirmed` delivery per successful confirmation reaches a local test receiver; none on a failed confirmation and none on a cancellation, which frees the seat (tests included).",
+        "The history for a confirmed signup shows the coordinator's username.",
+        "Tests: preview mode never writes to the configured database path and never makes an outgoing request.",
+        "The banner appears on public and coordinator pages in preview and never in production.",
+        "The temporary file is gone after `close()`."
+      ],
+      "scope_paths": [
+        "packages/runtime-server/**",
+        "pnpm-lock.yaml"
+      ],
+      "depends_on": [
+        "PS-Q45",
+        "PS-Q25",
+        "PS-Q40",
+        "PS-Q30"
+      ],
+      "test_command": "pnpm install --frozen-lockfile && pnpm --filter @patchwork-studio/runtime-server... test",
+      "expected_deliverable": "PR against main for #55 with tests, exact command output, assistance disclosure and size justification if over budget.",
+      "difficulty": "advanced",
+      "labels": [
+        "quest"
+      ]
+    },
+    {
+      "id": "PS-Q50",
+      "status": "open",
+      "wave": "W5",
+      "size": "L",
+      "milestone": "v0.1",
+      "title": "Browser builder: open a project, design tables and fields, start from a template",
+      "issue": 58,
+      "tanduna_id": "tsk_e96a7b7179f989847351fb8fe8cd0b33",
+      "line_budget": 1500,
+      "objective": "Organizers open the builder in a browser, start from the volunteer template, and add or change tables and fields by clicking, with every change saved to the project file.",
+      "first_step": "Rename one field by keyboard and reopen the saved file to verify its ID is unchanged.",
+      "work": [
+        "Create `apps/studio` (`@patchwork-studio/studio`) with React 18 and Vite; layout with a left navigation (Tables, Forms, Lists, Actions, Webhooks), a main editor area and a 'Project file' panel showing the JSON read-only.",
+        "Open from a file picker or drag-and-drop; save by downloading the JSON; keep the working copy in memory with undo of the last 20 changes.",
+        "Run `checkProject` on every change and show problems in a panel with links to the part they concern.",
+        "Add Vitest with Testing Library for component tests and a `test` script.",
+        "Add a Tables editor: add, rename and reorder tables and fields; choose a field type from plain names that map one-to-one to the v1 schema types (Text = `text`, Email = `email`, Whole number = `integer`, Number = `number`, Date = `date`, Yes/No = `boolean`, Choice = `enum`, Date and time = `datetime`, Several choices = multi-choice); edit choice options; mark required.",
+        "New objects get random opaque IDs (`crypto.randomUUID`-based); renaming never changes an ID.",
+        "Deleting a field that is used elsewhere is blocked with a message listing where it is used.",
+        "Add a start screen with 'Blank project', 'Volunteer shift signups' and 'Open a file'.",
+        "The template is the volunteer example with fresh IDs generated on each use and a new project name."
+      ],
+      "exclusions": "No form editor or export service.",
+      "acceptance_criteria": [
+        "A component test opens the volunteer example, renames the project and gets the change in the saved JSON.",
+        "A broken file shows its problems in the panel instead of crashing.",
+        "Undo restores the previous state (test included).",
+        "Component tests add a table with three fields and check the JSON.",
+        "Renaming a field keeps its ID (test included).",
+        "Deleting a used field is blocked and lists its uses.",
+        "Picking the template opens a project that passes `checkProject`.",
+        "Two projects created from the template share no IDs (test included).",
+        "The start screen works with the keyboard alone."
+      ],
+      "scope_paths": [
+        "apps/studio/**",
+        "pnpm-lock.yaml"
+      ],
+      "depends_on": [
+        "PS-Q17",
+        "PS-Q13",
+        "PS-Q73",
+        "PS-Q74"
+      ],
+      "test_command": "pnpm install --frozen-lockfile && pnpm --filter @patchwork-studio/studio... test",
+      "expected_deliverable": "PR against main for #58 with tests, exact command output, assistance disclosure and size justification if over budget.",
+      "difficulty": "advanced",
+      "labels": [
+        "quest"
+      ]
+    },
+    {
+      "id": "PS-Q52",
+      "status": "open",
+      "wave": "W5",
+      "size": "L",
+      "milestone": "v0.1",
+      "title": "Build forms, coordinator lists, the confirm button and webhooks visually",
+      "issue": 60,
+      "tanduna_id": "tsk_3a90f5b3d033c884d37ef00cc7a4c0e7",
+      "line_budget": 1800,
+      "objective": "Organizers design the sign-up form, coordinator lists, the confirm button and outgoing messages by clicking, with the checker's messages shown in place.",
+      "first_step": "Reorder two fields visually and compare saved IDs with preview order.",
+      "work": [
+        "Add a Forms editor: create a form for a table, choose and reorder fields and relations (shift choice), set public or coordinator-only, and edit help text.",
+        "Show a live, non-interactive rendering of the form beside the editor, using the same labels and order the runtime will use.",
+        "Add a Lists editor: pick table, visible fields and order, filters (equals / not equals), sort and group by shift.",
+        "Show a preview table computed with `evaluateView` from core on a few sample records generated from field types.",
+        "Add an Actions editor for the confirm-signup action (pick signup table, shift relation, status field, capacity field, confirmation text) and a Webhooks editor (event, address, enabled, secret variable name).",
+        "Show `checkProject` problems inline, including unsafe webhook addresses."
+      ],
+      "exclusions": "No helper server or deployment.",
+      "acceptance_criteria": [
+        "Component tests build the volunteer signup form from an empty project with the volunteer tables.",
+        "Reordering fields changes the order in both the JSON and the live rendering.",
+        "A form with no fields shows a problem from `checkProject`.",
+        "Component tests build 'Pending by shift' from scratch and match the volunteer example's view definition.",
+        "The preview updates when a filter changes (test included).",
+        "Choosing a field from another table is impossible in the controls.",
+        "Component tests rebuild the volunteer confirm action and both webhooks and match the example JSON.",
+        "Entering `http://192.168.1.10/hook` shows the unsafe-address problem.",
+        "Only fields of the right type are offered (choice for status, whole number for capacity)."
+      ],
+      "scope_paths": [
+        "apps/studio/**",
+        "pnpm-lock.yaml"
+      ],
+      "depends_on": [
+        "PS-Q50",
+        "PS-Q25",
+        "PS-Q13"
+      ],
+      "test_command": "pnpm install --frozen-lockfile && pnpm --filter @patchwork-studio/studio... test",
+      "expected_deliverable": "PR against main for #60 with tests, exact command output, assistance disclosure and size justification if over budget.",
+      "difficulty": "advanced",
+      "labels": [
+        "quest"
+      ]
+    },
+    {
+      "id": "PS-Q67",
+      "status": "open",
+      "wave": "W5",
+      "size": "M",
+      "milestone": "v0.1",
+      "title": "Get data out: CSV export of every table and printable day sheets",
+      "issue": 87,
+      "tanduna_id": "tsk_9d75ace36087e69120460e9fa9a59789",
+      "line_budget": 600,
+      "objective": "Coordinators download any table as CSV and print a clean day sheet of who is coming to each shift.",
+      "first_step": "Export a quoted comma and newline, re-import and compare values byte for byte.",
+      "work": [
+        "Add a coordinator-only CSV download for every table, with stable column order and headers from field labels.",
+        "Add a printable day sheet route: for a chosen date, one section per shift with time, location and confirmed volunteers, using print CSS for A4 and Letter.",
+        "Ensure the CSV round-trips through the PS-Q66 importer without loss (test).",
+        "Escape values that spreadsheets would treat as formulas (=, +, -, @)."
+      ],
+      "exclusions": "No encrypted backup or anonymous downloads.",
+      "acceptance_criteria": [
+        "Every table exports to CSV that re-imports with PS-Q66 without loss.",
+        "The day sheet prints on A4 and Letter with one shift per section.",
+        "Exports are available to signed-in coordinators only (test included)."
+      ],
+      "scope_paths": [
+        "packages/runtime-server/**",
+        "packages/core/**",
+        "pnpm-lock.yaml"
+      ],
+      "depends_on": [
+        "PS-Q27",
+        "PS-Q47",
+        "PS-Q66"
+      ],
+      "test_command": "pnpm install --frozen-lockfile && pnpm --filter @patchwork-studio/runtime-server... test",
+      "expected_deliverable": "PR against main for #87 with tests, exact command output, assistance disclosure and size justification if over budget.",
+      "difficulty": "intermediate",
+      "labels": [
+        "quest"
+      ]
+    },
+    {
+      "id": "PS-Q68",
+      "status": "open",
+      "wave": "W5",
+      "size": "M",
+      "milestone": "v0.1",
+      "title": "History screen: who changed what, and when",
+      "issue": 88,
+      "tanduna_id": "tsk_b9874f5b9af10d7ca52cef7ca3c63494",
+      "line_budget": 600,
+      "objective": "Coordinators see the full history of every sign-up (created, confirmed, cancelled, edited) with who did it and when.",
+      "first_step": "Cancel a signup and verify actor, timestamp and previous state on the history page.",
+      "work": [
+        "Make every sign-up state change and coordinator edit write one append-only history entry (actor, time, before, after).",
+        "Add a coordinator history screen per sign-up and per shift, newest first, with paging.",
+        "Ensure no route updates or deletes history entries (test)."
+      ],
+      "exclusions": "No history mutation or erasure tooling.",
+      "acceptance_criteria": [
+        "Every state change writes one history entry with actor and time.",
+        "The history screen lists entries newest first and filters by shift.",
+        "History entries cannot be edited or deleted through the app."
+      ],
+      "scope_paths": [
+        "packages/runtime-server/**",
+        "packages/core/**",
+        "packages/storage/**",
+        "pnpm-lock.yaml"
+      ],
+      "depends_on": [
+        "PS-Q47"
+      ],
+      "test_command": "pnpm install --frozen-lockfile && pnpm --filter @patchwork-studio/runtime-server... test && pnpm --filter @patchwork-studio/core... test",
+      "expected_deliverable": "PR against main for #88 with tests, exact command output, assistance disclosure and size justification if over budget.",
+      "difficulty": "intermediate",
+      "labels": [
+        "quest"
+      ]
+    },
+    {
+      "id": "PS-Q70",
+      "status": "open",
+      "wave": "W5",
+      "size": "L",
+      "milestone": "v0.1",
+      "title": "Several coordinators with different permissions",
+      "issue": 89,
+      "tanduna_id": "tsk_82b6c3a8711c138f67a1b882f648c63f",
+      "line_budget": 1200,
+      "objective": "An organizer can add coordinators who may only view, may confirm, or may change the app's settings.",
+      "first_step": "Send a direct confirmation as a viewer and assert denial before any write.",
+      "work": [
+        "Add coordinator roles viewer, confirmer and admin to the coordinator account store and the create-coordinator command.",
+        "Enforce roles on every server route with one central check; write a route-by-role matrix test.",
+        "Add an admin screen to add, change and remove coordinators; removing one ends their sessions at once."
+      ],
+      "exclusions": "No external account provider.",
+      "acceptance_criteria": [
+        "Three roles (viewer, confirmer, admin) are enforced on every server route.",
+        "A role matrix test covers every route and role.",
+        "Removing a coordinator ends their sessions immediately."
+      ],
+      "scope_paths": [
+        "packages/runtime-server/**",
+        "packages/core/**",
+        "pnpm-lock.yaml"
+      ],
+      "depends_on": [
+        "PS-Q45",
+        "PS-Q47"
+      ],
+      "test_command": "pnpm install --frozen-lockfile && pnpm --filter @patchwork-studio/runtime-server... test && pnpm --filter @patchwork-studio/core... test",
+      "expected_deliverable": "PR against main for #89 with tests, exact command output, assistance disclosure and size justification if over budget.",
+      "difficulty": "advanced",
+      "labels": [
+        "quest"
+      ]
+    },
+    {
+      "id": "PS-Q71",
+      "status": "open",
+      "wave": "W5",
+      "size": "M",
+      "milestone": "v0.1",
+      "title": "Privacy tools: export or erase one person's data and expire old records",
+      "issue": 90,
+      "tanduna_id": "tsk_a1f5594ce872272c2246267e64d519c6",
+      "line_budget": 600,
+      "objective": "When a volunteer asks, a coordinator can export or erase everything the app holds about them, and old sign-ups are deleted automatically after a period the organizer chooses.",
+      "first_step": "Erase a synthetic contact and search rows, history and export for its address.",
+      "work": [
+        "Add a coordinator (admin) action to export all records and history that match one email address as JSON.",
+        "Add an erase action that deletes or anonymises those records and history entries and records that an erasure happened, without the personal data.",
+        "Add an optional retention rule in the project file (delete sign-ups N days after their shift) and a scheduled job that applies it; test with a fake clock."
+      ],
+      "exclusions": "No live erasure or deletion of unrelated history.",
+      "acceptance_criteria": [
+        "Export returns all records and history about one email address as JSON.",
+        "Erasure removes or anonymises them and records that an erasure happened, without the personal data.",
+        "Retention runs on a schedule and is covered by a time-travel test."
+      ],
+      "scope_paths": [
+        "packages/runtime-server/**",
+        "packages/core/**",
+        "packages/storage/**",
+        "packages/storage-postgres/**",
+        "pnpm-lock.yaml"
+      ],
+      "depends_on": [
+        "PS-Q27",
+        "PS-Q47",
+        "PS-Q70"
+      ],
+      "test_command": "pnpm install --frozen-lockfile && pnpm --filter @patchwork-studio/runtime-server... test && pnpm --filter @patchwork-studio/core... test && pnpm --filter @patchwork-studio/storage... test && pnpm --filter @patchwork-studio/storage-postgres... test",
+      "expected_deliverable": "PR against main for #90 with tests, exact command output, assistance disclosure and size justification if over budget.",
+      "difficulty": "intermediate",
+      "labels": [
+        "quest"
+      ]
+    },
+    {
+      "id": "PS-Q75",
+      "status": "open",
+      "wave": "W5",
+      "size": "L",
+      "milestone": "v0.1",
+      "title": "Link records across tables: pickers and related lists",
+      "issue": 91,
+      "tanduna_id": "tsk_a3737bde91cb99893a1d129b25968dc2",
+      "line_budget": 1200,
+      "objective": "Organizers connect tables (a volunteer to a team, an item to a borrower) and see related records on each record's page.",
+      "first_step": "Link two records, then attempt to remove the referenced parent and inspect both views.",
+      "work": [
+        "Render a searchable picker for many-to-one relation fields in runtime forms.",
+        "Show related lists on record pages in both directions of a relation.",
+        "Apply the project file's on-delete rule (block or clear) when a linked record is deleted, with tests on both storage adapters.",
+        "Let the builder add relations between tables."
+      ],
+      "exclusions": "No lending policy or custom code.",
+      "acceptance_criteria": [
+        "Forms offer a searchable picker for linked records.",
+        "Record pages show related lists in both directions.",
+        "Deleting a linked record is blocked or handled as the project file says."
+      ],
+      "scope_paths": [
+        "apps/studio/**",
+        "packages/runtime-server/**",
+        "packages/core/**",
+        "packages/storage/**",
+        "packages/storage-postgres/**",
+        "packages/project-schema/**",
+        "pnpm-lock.yaml"
+      ],
+      "depends_on": [
+        "PS-Q50",
+        "PS-Q25",
+        "PS-Q47",
+        "PS-Q36"
+      ],
+      "test_command": "pnpm install --frozen-lockfile && pnpm --filter @patchwork-studio/runtime-server... test && pnpm --filter @patchwork-studio/studio... test && pnpm --filter @patchwork-studio/storage... test && pnpm --filter @patchwork-studio/storage-postgres... test",
+      "expected_deliverable": "PR against main for #91 with tests, exact command output, assistance disclosure and size justification if over budget.",
+      "difficulty": "advanced",
+      "labels": [
+        "quest"
+      ]
+    },
+    {
+      "id": "PS-Q76",
+      "status": "open",
+      "wave": "W5",
+      "size": "L",
+      "milestone": "v0.1",
+      "title": "Calendar view of shifts",
+      "issue": 92,
+      "tanduna_id": "tsk_677f11fbed5bfc8d8010d0724df7baab",
+      "line_budget": 1200,
+      "objective": "Coordinators and volunteers see shifts on a month and week calendar with seats left on each.",
+      "first_step": "Move between two dates by keyboard and compare each seat count to core.",
+      "work": [
+        "Add a `calendar` view type to the project file schema (date field, title field).",
+        "Render month and week calendars in the runtime with seats left per shift from the core seat count.",
+        "Add keyboard navigation between days and an accessible list alternative.",
+        "Let the builder add and configure calendar views."
+      ],
+      "exclusions": "No reminder dispatch or board controls.",
+      "acceptance_criteria": [
+        "Calendar views are declared in the project file and rendered by the runtime.",
+        "Seats left match the core seat count.",
+        "The calendar is keyboard navigable."
+      ],
+      "scope_paths": [
+        "packages/runtime-server/**",
+        "packages/core/**",
+        "apps/studio/**",
+        "packages/project-schema/**",
+        "pnpm-lock.yaml"
+      ],
+      "depends_on": [
+        "PS-Q47",
+        "PS-Q73",
+        "PS-Q50"
+      ],
+      "test_command": "pnpm install --frozen-lockfile && pnpm --filter @patchwork-studio/runtime-server... test && pnpm --filter @patchwork-studio/core... test && pnpm --filter @patchwork-studio/studio... test",
+      "expected_deliverable": "PR against main for #92 with tests, exact command output, assistance disclosure and size justification if over budget.",
+      "difficulty": "advanced",
+      "labels": [
+        "quest"
+      ]
+    },
+    {
+      "id": "PS-Q78",
+      "status": "open",
+      "wave": "W5",
+      "size": "M",
+      "milestone": "v0.1",
+      "title": "Find anyone fast: search across coordinator lists",
+      "issue": 93,
+      "tanduna_id": "tsk_6877c8f254f35b7065a8924dfc5fbeb0",
+      "line_budget": 600,
+      "objective": "Coordinators type part of a name, email or note and find the matching sign-ups across all shifts.",
+      "first_step": "Search for a name with and without its accent as two roles and compare visible rows.",
+      "work": [
+        "Add coordinator search across the text fields of sign-ups, case- and accent-insensitive.",
+        "Implement it in the storage contract so SQLite and Postgres return the same results.",
+        "Add a benchmark case to show search over 10,000 sign-ups answers in under 200 ms on CI hardware."
+      ],
+      "exclusions": "No anonymous search or public speed claims.",
+      "acceptance_criteria": [
+        "Search is case- and accent-insensitive in English and Spanish.",
+        "Results respect permissions.",
+        "Search over 10,000 records answers in under 200 ms in the benchmark."
+      ],
+      "scope_paths": [
+        "packages/runtime-server/**",
+        "packages/core/**",
+        "packages/storage/**",
+        "packages/storage-postgres/**",
+        "packages/bench/**",
+        "pnpm-lock.yaml"
+      ],
+      "depends_on": [
+        "PS-Q25",
+        "PS-Q47",
+        "PS-Q95",
+        "PS-Q36",
+        "PS-Q70"
+      ],
+      "test_command": "pnpm install --frozen-lockfile && pnpm --filter @patchwork-studio/runtime-server... test && pnpm --filter @patchwork-studio/core... test && pnpm --filter @patchwork-studio/storage... test && pnpm --filter @patchwork-studio/storage-postgres... test && pnpm --filter @patchwork-studio/bench... test",
+      "expected_deliverable": "PR against main for #93 with tests, exact command output, assistance disclosure and size justification if over budget.",
+      "difficulty": "intermediate",
+      "labels": [
+        "quest"
+      ]
+    },
+    {
+      "id": "PS-Q79",
+      "status": "open",
+      "wave": "W5",
+      "size": "L",
+      "milestone": "v0.1",
+      "title": "Scheduled reminders: send a message before each shift",
+      "issue": 94,
+      "tanduna_id": "tsk_fbe13e763fe495a792951b973d82804e",
+      "line_budget": 1200,
+      "objective": "Volunteers and coordinators' tools get a reminder message a chosen time before each shift.",
+      "first_step": "Advance a fake clock across a restart and inspect the durable send key and receiver log.",
+      "work": [
+        "Add reminder rules to the project file: event name, date field and offset (for example 24 hours before the shift).",
+        "Add a scheduler in the runtime that sends each reminder exactly once, recording sends in storage so restarts do not resend.",
+        "Send reminders through the same signing and private-network guard as other webhooks; test with a fake clock."
+      ],
+      "exclusions": "No external scheduler. Document the crash window before asserting exactly-once delivery.",
+      "acceptance_criteria": [
+        "Reminder rules are declared in the project file (offset before a date field).",
+        "Each reminder is sent once, even after restarts.",
+        "Reminders use the same signing and private-network guard as other webhooks."
+      ],
+      "scope_paths": [
+        "packages/webhooks/**",
+        "packages/runtime-server/**",
+        "packages/storage/**",
+        "packages/storage-postgres/**",
+        "packages/project-schema/**",
+        "pnpm-lock.yaml"
+      ],
+      "depends_on": [
+        "PS-Q40",
+        "PS-Q73",
+        "PS-Q47"
+      ],
+      "test_command": "pnpm install --frozen-lockfile && pnpm --filter @patchwork-studio/webhooks... test && pnpm --filter @patchwork-studio/runtime-server... test && pnpm --filter @patchwork-studio/storage... test",
+      "expected_deliverable": "PR against main for #94 with tests, exact command output, assistance disclosure and size justification if over budget.",
+      "difficulty": "advanced",
+      "labels": [
+        "quest"
+      ]
+    },
+    {
+      "id": "PS-Q85",
+      "status": "open",
+      "wave": "W5",
+      "size": "M",
+      "milestone": "v0.1",
+      "title": "Public pages and coordinator screens that work on a phone",
+      "issue": 95,
+      "tanduna_id": "tsk_b6e22fc13886dcf5d2193cb04bd8b067",
+      "line_budget": 600,
+      "objective": "Volunteers sign up and coordinators confirm people from a phone.",
+      "first_step": "Run signup at 360 px and check error focus, target size and horizontal overflow.",
+      "work": [
+        "Make public and coordinator screens responsive down to 360 px with no horizontal scroll and 44 px touch targets.",
+        "Add Playwright mobile-emulation runs of the sign-up and confirm journeys.",
+        "Check layout at 360, 768 and 1280 px in tests."
+      ],
+      "exclusions": "No native packaging.",
+      "acceptance_criteria": [
+        "All runtime screens pass layout checks at 360 px width with no horizontal scroll.",
+        "Touch targets are at least 44 px.",
+        "Playwright mobile emulation runs the sign-up and confirm journeys."
+      ],
+      "scope_paths": [
+        "packages/runtime-server/**",
+        "pnpm-lock.yaml"
+      ],
+      "depends_on": [
+        "PS-Q43",
+        "PS-Q47"
+      ],
+      "test_command": "pnpm install --frozen-lockfile && pnpm --filter @patchwork-studio/runtime-server... test",
+      "expected_deliverable": "PR against main for #95 with tests, exact command output, assistance disclosure and size justification if over budget.",
+      "difficulty": "intermediate",
+      "labels": [
+        "quest"
+      ]
+    },
+    {
+      "id": "PS-Q56",
+      "status": "open",
+      "wave": "W6",
+      "size": "L",
+      "milestone": "v0.1",
+      "title": "Export an app as a folder that runs with plain Node and explains itself",
+      "issue": 64,
+      "tanduna_id": "tsk_35537fd3f9c2d78400aca2752270eacb",
+      "line_budget": 1500,
+      "objective": "Organizers export their app as one folder that runs with plain Node on SQLite or Postgres and includes a plain-language guide to start, back up and stop it.",
+      "first_step": "Export twice to empty folders and compare manifests. Start one copy away from the workspace.",
+      "work": [
+        "Create `packages/exporter` (`@patchwork-studio/exporter`) with `exportApp(project, outDir)`: refuse when `checkProject` fails; write `project.json`, a bundled `server.mjs` (runtime-server, core, storage and webhooks bundled with esbuild into one file), `package.json` (only `pg` as an optional dependency), `LICENSE`, `NOTICE` and `manifest.json` (file list with SHA-256 and the Patchwork version).",
+        "Exporting the same project twice gives byte-identical files.",
+        "Exported `server.mjs` reads `PATCHWORK_STORAGE` (`sqlite` default or `postgres`), `PATCHWORK_SQLITE_PATH` (default `./data/app.sqlite`), `PATCHWORK_POSTGRES_URL`, `PATCHWORK_HOST`, `PATCHWORK_PORT`, `PATCHWORK_COORDINATORS_FILE` and webhook secret variables, migrates storage and starts in production mode.",
+        "Add `node server.mjs create-coordinator <username>` that reads a password from stdin and writes the hash file.",
+        "Generate `OPERATIONS.md` in the export from a template filled with the project's name, tables, forms and webhook list.",
+        "Cover: start and stop, settings, where the SQLite file lives, backup by copying the file while stopped, using Postgres, adding a coordinator, and updating later."
+      ],
+      "exclusions": "No deployment or container image.",
+      "acceptance_criteria": [
+        "A test exports the volunteer example and checks every file in the manifest with its hash.",
+        "Two exports are byte-identical (test included).",
+        "A broken project produces no folder and returns the diagnostics.",
+        "A test exports the example into a temp folder outside the workspace, runs `node server.mjs` and gets 200 from `/healthz` and the signup page.",
+        "The same test passes with Postgres when `PATCHWORK_TEST_POSTGRES_URL` is set.",
+        "The exported folder runs without access to the workspace's `node_modules` (test runs it from a copied folder).",
+        "A test checks the guide mentions every setting the server reads.",
+        "The guide lists the project's forms and webhooks by name.",
+        "The guide contains no placeholder text left unfilled (test included)."
+      ],
+      "scope_paths": [
+        "packages/exporter/**",
+        "pnpm-lock.yaml"
+      ],
+      "depends_on": [
+        "PS-Q47",
+        "PS-Q36"
+      ],
+      "test_command": "pnpm install --frozen-lockfile && pnpm --filter @patchwork-studio/exporter... test",
+      "expected_deliverable": "PR against main for #64 with tests, exact command output, assistance disclosure and size justification if over budget.",
+      "difficulty": "advanced",
+      "labels": [
+        "quest"
+      ]
+    },
+    {
+      "id": "PS-Q59",
+      "status": "open",
+      "wave": "W6",
+      "size": "M",
+      "milestone": "v0.1",
+      "title": "Prove the exported app behaves exactly like the preview, on SQLite and Postgres",
+      "issue": 67,
+      "tanduna_id": "tsk_3c3b2b9ffa3d1e3e339dffe1b1b5ae9a",
+      "line_budget": 900,
+      "objective": "Organizers can trust that what they tried in preview is what they take home: one parity suite runs the same journey against both and compares every result.",
+      "first_step": "Drive the same over-capacity request against preview and export and compare rows and response codes.",
+      "work": [
+        "Add a parity test that runs one scripted browser-free scenario through HTTP (sign up 8 volunteers, log in, confirm until full, cancel one, confirm again, try a forged request) against the preview server and against the exported app.",
+        "Enable the scenario's webhooks. Compare normalized storage contents, HTTP status codes, and webhook payloads: preview's recorded (unsent) delivery intents against the deliveries the exported app sends to a local test receiver. Separately assert that preview made zero outgoing requests.",
+        "Reuse the SQLite parity scenario above with the exported app on Postgres (fresh schema) and compare with the preview run.",
+        "Skip with a clear message only when `PATCHWORK_TEST_POSTGRES_URL` is unset outside CI."
+      ],
+      "exclusions": "No real outbound delivery or performance targets.",
+      "acceptance_criteria": [
+        "Preview and export produce identical normalized storage, status codes and webhook payloads for the scenario, and preview sent no network request.",
+        "A deliberate change to one side (done in the test via a modified project) is detected.",
+        "The test runs in CI in under 2 minutes.",
+        "The Postgres run matches the preview run in CI.",
+        "The comparison ignores only generated IDs and timestamps (listed in the test).",
+        "No schema is left behind after the test."
+      ],
+      "scope_paths": [
+        "packages/exporter/**",
+        "pnpm-lock.yaml"
+      ],
+      "depends_on": [
+        "PS-Q56"
+      ],
+      "test_command": "pnpm install --frozen-lockfile && pnpm --filter @patchwork-studio/exporter... test",
+      "expected_deliverable": "PR against main for #67 with tests, exact command output, assistance disclosure and size justification if over budget.",
+      "difficulty": "advanced",
+      "labels": [
+        "quest"
+      ]
+    },
+    {
+      "id": "PS-Q61",
+      "status": "open",
+      "wave": "W6",
+      "size": "M",
+      "milestone": "v0.1",
+      "title": "Preview and export from the builder with one click each",
+      "issue": 69,
+      "tanduna_id": "tsk_ad7bf8dfc3ad8e1228098a546e852c14",
+      "line_budget": 900,
+      "objective": "Organizers press one button to try their app with test data and another to export it, without touching a terminal.",
+      "first_step": "Attempt preview from an untrusted origin and check that no process starts.",
+      "work": [
+        "Add a small local helper started with `pnpm --filter @patchwork-studio/studio preview-server` that receives the current project from the builder over localhost and runs `runtime-server` in preview mode on another port.",
+        "Add a Preview button that sends the project, shows the address, and restarts the preview on each send; show the helper's errors in the builder.",
+        "Add an Export button that asks the local helper to run `exportApp` into a folder the organizer names under their home directory and shows the resulting path and the next steps from `OPERATIONS.md`.",
+        "Disable the button while `checkProject` reports problems, explaining why."
+      ],
+      "exclusions": "No internet-facing helper or automatic hosting.",
+      "acceptance_criteria": [
+        "An integration test sends the volunteer example to the helper and gets the signup page from the preview address.",
+        "The helper only listens on 127.0.0.1 and rejects requests from other origins (test included).",
+        "Sending a broken project shows its problems and keeps the last good preview running.",
+        "An integration test exports the volunteer example through the helper and finds the manifest.",
+        "With a broken project the button is disabled and the reason is shown.",
+        "The helper refuses export paths outside the home directory (test included)."
+      ],
+      "scope_paths": [
+        "apps/studio/**",
+        "pnpm-lock.yaml"
+      ],
+      "depends_on": [
+        "PS-Q50",
+        "PS-Q47",
+        "PS-Q56"
+      ],
+      "test_command": "pnpm install --frozen-lockfile && pnpm --filter @patchwork-studio/studio... test",
+      "expected_deliverable": "PR against main for #69 with tests, exact command output, assistance disclosure and size justification if over budget.",
+      "difficulty": "intermediate",
+      "labels": [
+        "quest"
+      ]
+    },
+    {
+      "id": "PS-Q63",
+      "status": "open",
+      "wave": "W6",
+      "size": "L",
+      "milestone": "v0.1",
+      "title": "Test the whole organizer and volunteer journey in a real browser, with accessibility checks",
+      "issue": 71,
+      "tanduna_id": "tsk_36dcef9e6de8975ee2c4f303c818eb35",
+      "line_budget": 1200,
+      "objective": "Every v0.1 promise is checked end to end in a real browser, from building the app to a volunteer signing up, with no serious accessibility violations on any main screen.",
+      "first_step": "Complete signup and confirmation by keyboard in a fresh browser context.",
+      "work": [
+        "Add Playwright (chromium) to `apps/studio` with an `e2e` script, and a CI step that installs the browser (`pnpm --filter @patchwork-studio/studio exec playwright install --with-deps chromium`) and runs it.",
+        "Specs: template -> edit tables -> form -> list -> confirm action -> preview -> volunteer signs up -> coordinator confirms -> export.",
+        "Run axe-core (`@axe-core/playwright`) on the builder screens, the signup page and the coordinator list; fail on serious or critical violations."
+      ],
+      "exclusions": "No release announcement or fabricated manual checks.",
+      "acceptance_criteria": [
+        "The journey spec passes in CI.",
+        "Axe reports no serious or critical violations on the listed pages.",
+        "Every builder screen in the journey is reached using the keyboard only in one spec."
+      ],
+      "scope_paths": [
+        "apps/studio/**",
+        ".github/workflows/ci.yml",
+        "pnpm-lock.yaml"
+      ],
+      "depends_on": [
+        "PS-Q61",
+        "PS-Q52"
+      ],
+      "test_command": "pnpm install --frozen-lockfile && pnpm --filter @patchwork-studio/studio... test && pnpm --filter @patchwork-studio/studio e2e",
+      "expected_deliverable": "PR against main for #71 with tests, exact command output, assistance disclosure and size justification if over budget.",
+      "difficulty": "advanced",
       "labels": [
         "quest",
-        "good first issue"
+        "accessibility"
+      ]
+    },
+    {
+      "id": "PS-Q64",
+      "status": "open",
+      "wave": "W6",
+      "size": "L",
+      "milestone": "v0.1",
+      "title": "Documentation site with the try-it guide and the v0.1 release checklist",
+      "issue": 72,
+      "tanduna_id": "tsk_d5242f5af58b674ed2d29cc16acdb8ad",
+      "line_budget": 1200,
+      "objective": "Organizers find a bilingual-ready documentation site that walks them from download to a running app, and every v0.1 promise links to the test that proves it.",
+      "first_step": "Pick one release promise and break its test link to make the docs build fail.",
+      "work": [
+        "Write `docs/try-it.md` (clone, install, open builder, pick template, preview, export, run) and `docs/release-v0.1-checklist.md` mapping each v0.1 promise to the test or spec that proves it.",
+        "Do not tag, publish or announce anything; the maintainer decides the release.",
+        "Create `apps/docs`, a static documentation site (for example VitePress or Astro Starlight, with an AGPL-compatible license) built in CI.",
+        "Publish the try-it guide, the release checklist, the project file guide and the webhook guide in it, with a locale folder ready for Spanish.",
+        "Add a link check to the docs build."
+      ],
+      "exclusions": "No release or public deployment.",
+      "acceptance_criteria": [
+        "Every promise in the checklist links to an existing test file or spec.",
+        "Every command in the try-it guide is run in the pull request and its output summarized.",
+        "Neither file claims a release has happened.",
+        "The documentation site builds in CI with no broken internal links."
+      ],
+      "scope_paths": [
+        "docs/**",
+        "apps/docs/**",
+        ".github/workflows/ci.yml",
+        "pnpm-lock.yaml"
+      ],
+      "depends_on": [
+        "PS-Q63",
+        "PS-Q59"
+      ],
+      "test_command": "pnpm install --frozen-lockfile && pnpm --filter @patchwork-studio/docs build",
+      "expected_deliverable": "PR against main for #72 with tests, exact command output, assistance disclosure and size justification if over budget.",
+      "difficulty": "advanced",
+      "labels": [
+        "quest",
+        "documentation"
+      ]
+    },
+    {
+      "id": "PS-Q77",
+      "status": "open",
+      "wave": "W6",
+      "size": "M",
+      "milestone": "v0.1",
+      "title": "Board view: move records between states by drag or keyboard",
+      "issue": 97,
+      "tanduna_id": "tsk_d4763b645f5a8c5819da1de30b40f197",
+      "line_budget": 600,
+      "objective": "Coordinators see records as cards in columns by status and move them, with a keyboard alternative to dragging.",
+      "first_step": "Move a pending card into a full shift by keyboard and assert refusal without changing status.",
+      "work": [
+        "Add a `board` view type grouped by a status or choice field.",
+        "Moving a card calls the same transition and capacity rules as the confirm action; invalid moves are refused with a message.",
+        "Provide keyboard and screen-reader controls to move cards (no drag required).",
+        "Let the builder add and configure board views."
+      ],
+      "exclusions": "No bypass of the action contract.",
+      "acceptance_criteria": [
+        "Moving a card performs the same state transition rules as the confirm action.",
+        "Invalid moves are refused with a message.",
+        "Keyboard and screen reader users can move cards."
+      ],
+      "scope_paths": [
+        "packages/runtime-server/**",
+        "packages/core/**",
+        "apps/studio/**",
+        "packages/project-schema/**",
+        "pnpm-lock.yaml"
+      ],
+      "depends_on": [
+        "PS-Q47",
+        "PS-Q50"
+      ],
+      "test_command": "pnpm install --frozen-lockfile && pnpm --filter @patchwork-studio/runtime-server... test && pnpm --filter @patchwork-studio/core... test && pnpm --filter @patchwork-studio/studio... test",
+      "expected_deliverable": "PR against main for #97 with tests, exact command output, assistance disclosure and size justification if over budget.",
+      "difficulty": "intermediate",
+      "labels": [
+        "quest"
+      ]
+    },
+    {
+      "id": "PS-Q80",
+      "status": "open",
+      "wave": "W6",
+      "size": "M",
+      "milestone": "v0.1",
+      "title": "Webhook operations: retries, a delivery screen and resend",
+      "issue": 98,
+      "tanduna_id": "tsk_2f68bd11c4af63a32d45e01b3ae7aa6d",
+      "line_budget": 600,
+      "objective": "Coordinators see which messages failed to reach their tools and resend them, while temporary failures are retried automatically.",
+      "first_step": "Fail a local delivery twice and inspect attempt spacing, message identity and the resend result.",
+      "work": [
+        "Retry failed deliveries with exponential backoff up to a configured limit, recorded in the delivery log.",
+        "Add a coordinator delivery screen listing messages with status, attempts and last error.",
+        "Add a resend button that reuses the original delivery id so receivers can de-duplicate."
+      ],
+      "exclusions": "No new signing protocol or live endpoints.",
+      "acceptance_criteria": [
+        "Failed deliveries retry with backoff up to a limit.",
+        "The delivery screen shows status, attempts and last error per message.",
+        "Resend reuses the original message id so receivers can de-duplicate."
+      ],
+      "scope_paths": [
+        "packages/webhooks/**",
+        "packages/runtime-server/**",
+        "packages/storage/**",
+        "packages/storage-postgres/**",
+        "pnpm-lock.yaml"
+      ],
+      "depends_on": [
+        "PS-Q40",
+        "PS-Q47"
+      ],
+      "test_command": "pnpm install --frozen-lockfile && pnpm --filter @patchwork-studio/webhooks... test && pnpm --filter @patchwork-studio/runtime-server... test && pnpm --filter @patchwork-studio/storage... test",
+      "expected_deliverable": "PR against main for #98 with tests, exact command output, assistance disclosure and size justification if over budget.",
+      "difficulty": "intermediate",
+      "labels": [
+        "quest"
+      ]
+    },
+    {
+      "id": "PS-Q83",
+      "status": "open",
+      "wave": "W6",
+      "size": "L",
+      "milestone": "v0.1",
+      "title": "The builder in English and Spanish",
+      "issue": 99,
+      "tanduna_id": "tsk_db44ada8af5dfd43f2736710f3675ed6",
+      "line_budget": 1200,
+      "objective": "Spanish-speaking organizers build their app with a fully translated builder.",
+      "first_step": "Switch locale with a dirty form and verify both the unsaved value and translated error.",
+      "work": [
+        "Move every builder string, including checker messages, into the i18n catalogs.",
+        "Add a complete Spanish catalog for the builder and a language switch that keeps the open project and unsaved changes.",
+        "Add a test that fails on hard-coded user-facing text in the builder."
+      ],
+      "exclusions": "No rewrite of the runtime catalogs.",
+      "acceptance_criteria": [
+        "Every builder string is in the catalog; a test fails on hard-coded UI text.",
+        "Checker messages are translated.",
+        "Switching language keeps the open project and unsaved changes."
+      ],
+      "scope_paths": [
+        "apps/studio/**",
+        "packages/i18n/**",
+        "pnpm-lock.yaml"
+      ],
+      "depends_on": [
+        "PS-Q82",
+        "PS-Q52"
+      ],
+      "test_command": "pnpm install --frozen-lockfile && pnpm --filter @patchwork-studio/studio... test && pnpm --filter @patchwork-studio/i18n... test",
+      "expected_deliverable": "PR against main for #99 with tests, exact command output, assistance disclosure and size justification if over budget.",
+      "difficulty": "advanced",
+      "labels": [
+        "quest"
+      ]
+    },
+    {
+      "id": "PS-Q84",
+      "status": "open",
+      "wave": "W6",
+      "size": "L",
+      "milestone": "v0.1",
+      "title": "Builder meets WCAG 2.2 AA: keyboard-only and screen reader pass",
+      "issue": 100,
+      "tanduna_id": "tsk_c1f9f476400e4ca28dbe673ba7aaccbf",
+      "line_budget": 1200,
+      "objective": "Organizers who use a keyboard or a screen reader can build a complete app.",
+      "first_step": "Reorder fields without a mouse and record focus after save and after error recovery.",
+      "work": [
+        "Give every builder action a keyboard path, including reordering fields and form sections.",
+        "Run axe on every builder screen in the Playwright suite and fail on serious or critical violations.",
+        "Fix focus order, labels, contrast and live-region announcements found by the audit.",
+        "Attach a recorded screen-reader walkthrough (NVDA or VoiceOver) of the template flow to the PR."
+      ],
+      "exclusions": "No automatic claim of WCAG conformance.",
+      "acceptance_criteria": [
+        "Every builder action has a keyboard path, including reordering fields.",
+        "axe reports no serious or critical violations on every builder screen in CI.",
+        "A recorded screen reader walkthrough (NVDA or VoiceOver) of the template flow is attached to the PR."
+      ],
+      "scope_paths": [
+        "apps/studio/**",
+        ".github/workflows/ci.yml",
+        "pnpm-lock.yaml"
+      ],
+      "depends_on": [
+        "PS-Q52",
+        "PS-Q63"
+      ],
+      "test_command": "pnpm install --frozen-lockfile && pnpm --filter @patchwork-studio/studio... test && pnpm --filter @patchwork-studio/studio e2e",
+      "expected_deliverable": "PR against main for #100 with tests, exact command output, assistance disclosure and size justification if over budget.",
+      "difficulty": "advanced",
+      "labels": [
+        "quest"
+      ]
+    },
+    {
+      "id": "PS-Q86",
+      "status": "open",
+      "wave": "W6",
+      "size": "M",
+      "milestone": "v0.1",
+      "title": "Run your app on an old laptop or a Raspberry Pi with HTTPS",
+      "issue": 101,
+      "tanduna_id": "tsk_f4a29948f5266a88e743948d01cae75f",
+      "line_budget": 600,
+      "objective": "An organizer follows one guide to run the exported app permanently on a small machine, with automatic restart and HTTPS.",
+      "first_step": "Start a clean ARM64 test export and check its loopback health response after restart.",
+      "work": [
+        "Include a systemd unit and a Caddy configuration example in every export.",
+        "Write `docs/hosting/` guides for an old laptop and a Raspberry Pi: install Node, copy the folder, enable the service, get HTTPS, back up and upgrade.",
+        "Add a CI job that runs the exported app on an ARM64 runner or under emulation and checks the health route."
+      ],
+      "exclusions": "No real host configuration or certificate requests.",
+      "acceptance_criteria": [
+        "The export includes a systemd unit and a Caddy example.",
+        "The guide is tested end to end in CI on an ARM64 runner or emulator.",
+        "The guide covers backups and upgrades in plain language."
+      ],
+      "scope_paths": [
+        "docs/hosting/**",
+        "packages/exporter/**",
+        ".github/workflows/ci.yml",
+        "pnpm-lock.yaml"
+      ],
+      "depends_on": [
+        "PS-Q56"
+      ],
+      "test_command": "pnpm install --frozen-lockfile && pnpm --filter @patchwork-studio/exporter... test",
+      "expected_deliverable": "PR against main for #101 with tests, exact command output, assistance disclosure and size justification if over budget.",
+      "difficulty": "intermediate",
+      "labels": [
+        "quest"
+      ]
+    },
+    {
+      "id": "PS-Q87",
+      "status": "open",
+      "wave": "W6",
+      "size": "M",
+      "milestone": "v0.1",
+      "title": "Optional container image for exported apps",
+      "issue": 102,
+      "tanduna_id": "tsk_aa65ad17e2e3705fc9ca9687a53e5d27",
+      "line_budget": 600,
+      "objective": "Groups whose server runs containers can start their exported app with one command.",
+      "first_step": "Restart a non-root test container with a mounted volume and verify an earlier row.",
+      "work": [
+        "Let the exporter optionally write a Dockerfile that builds a non-root image of the exported app.",
+        "Keep data in a mounted volume; document upgrades that keep the volume.",
+        "Add a CI job that builds the image and runs the parity smoke test inside the container."
+      ],
+      "exclusions": "No registry push or hosted deployment.",
+      "acceptance_criteria": [
+        "The export can include a Dockerfile that builds a non-root image.",
+        "CI builds the image and runs the parity smoke test inside it.",
+        "Data lives in a mounted volume and survives image upgrades."
+      ],
+      "scope_paths": [
+        "packages/exporter/**",
+        ".github/workflows/ci.yml",
+        "pnpm-lock.yaml"
+      ],
+      "depends_on": [
+        "PS-Q56",
+        "PS-Q59"
+      ],
+      "test_command": "pnpm install --frozen-lockfile && pnpm --filter @patchwork-studio/exporter... test",
+      "expected_deliverable": "PR against main for #102 with tests, exact command output, assistance disclosure and size justification if over budget.",
+      "difficulty": "intermediate",
+      "labels": [
+        "quest"
+      ]
+    },
+    {
+      "id": "PS-Q88",
+      "status": "open",
+      "wave": "W6",
+      "size": "M",
+      "milestone": "v0.1",
+      "title": "Install and start the builder with one command",
+      "issue": 103,
+      "tanduna_id": "tsk_d281b851bcbd3ba86e19614cc2d51226",
+      "line_budget": 600,
+      "objective": "Organizers start Patchwork Studio on their own computer with one command, no repository clone needed.",
+      "first_step": "Inspect the dry-run tarball list before installing it in an empty test directory.",
+      "work": [
+        "Create `packages/cli` with a `patchwork` command that starts the builder on a free local port and opens the browser.",
+        "Bundle the builder assets into the package so no clone is needed.",
+        "Add a CI job that packs the tarball, installs it in a clean directory and runs a smoke test.",
+        "Publishing to npm stays a maintainer decision; this quest only prepares the package."
+      ],
+      "exclusions": "No package publication.",
+      "acceptance_criteria": [
+        "A packed CLI tarball starts the builder and opens the browser.",
+        "CI installs the tarball in a clean environment and runs a smoke test.",
+        "`npm pack --dry-run` lists only the intended files, and the pull request publishes nothing."
+      ],
+      "scope_paths": [
+        "packages/cli/**",
+        "apps/studio/**",
+        ".github/workflows/ci.yml",
+        "pnpm-workspace.yaml",
+        "pnpm-lock.yaml"
+      ],
+      "depends_on": [
+        "PS-Q61"
+      ],
+      "test_command": "pnpm install --frozen-lockfile && pnpm --filter @patchwork-studio/cli... test",
+      "expected_deliverable": "PR against main for #103 with tests, exact command output, assistance disclosure and size justification if over budget.",
+      "difficulty": "intermediate",
+      "labels": [
+        "quest"
+      ]
+    },
+    {
+      "id": "PS-Q89",
+      "status": "open",
+      "wave": "W6",
+      "size": "M",
+      "milestone": "v0.1",
+      "title": "Know your app is healthy: health check, logs and a status page",
+      "issue": 104,
+      "tanduna_id": "tsk_97bbdd636b2a0a52235a139e41103d6a",
+      "line_budget": 600,
+      "objective": "Organizers can see at a glance that their app, its database and its messages are working.",
+      "first_step": "Disconnect a test adapter and inspect the public health response for leaked details.",
+      "work": [
+        "Extend the `/healthz` route to report database and webhook delivery status.",
+        "Switch runtime logs to structured JSON and add a test that personal data and secrets never appear in logs.",
+        "Add a coordinator-only status page with uptime, database size and failed deliveries."
+      ],
+      "exclusions": "No external monitoring service.",
+      "acceptance_criteria": [
+        "A health endpoint reports database and webhook status.",
+        "Logs are structured and never contain personal data or secrets (tested).",
+        "A coordinator-only status page shows uptime, database size and failed deliveries."
+      ],
+      "scope_paths": [
+        "packages/runtime-server/**",
+        "packages/exporter/**",
+        "pnpm-lock.yaml"
+      ],
+      "depends_on": [
+        "PS-Q56"
+      ],
+      "test_command": "pnpm install --frozen-lockfile && pnpm --filter @patchwork-studio/runtime-server... test && pnpm --filter @patchwork-studio/exporter... test",
+      "expected_deliverable": "PR against main for #104 with tests, exact command output, assistance disclosure and size justification if over budget.",
+      "difficulty": "intermediate",
+      "labels": [
+        "quest"
+      ]
+    },
+    {
+      "id": "PS-Q90",
+      "status": "open",
+      "wave": "W6",
+      "size": "L",
+      "milestone": "v0.1",
+      "title": "First-run guide in the builder and a timed 15-minute test",
+      "issue": 105,
+      "tanduna_id": "tsk_be56dfa8b0cb650550f32272b5614bed",
+      "line_budget": 1200,
+      "objective": "A first-time organizer is guided from an empty screen to an exported volunteer app, and an automated test proves the guided path fits in 15 minutes of scripted steps.",
+      "first_step": "Leave onboarding halfway through, reload and resume without losing form edits.",
+      "work": [
+        "Add a first-run guide in the builder that walks from an empty screen to an exported volunteer app, skippable and resumable.",
+        "Add a Playwright test that follows the guide and records the number of steps and the scripted duration; it must finish within the 15-minute budget.",
+        "Have the copy reviewed for plain language."
+      ],
+      "exclusions": "No published timing result from a scripted run.",
+      "acceptance_criteria": [
+        "The guide can be skipped and resumed.",
+        "A Playwright test follows the guide and records step count and duration.",
+        "Copy is reviewed for plain language."
+      ],
+      "scope_paths": [
+        "apps/studio/**",
+        "pnpm-lock.yaml"
+      ],
+      "depends_on": [
+        "PS-Q50",
+        "PS-Q61",
+        "PS-Q63"
+      ],
+      "test_command": "pnpm install --frozen-lockfile && pnpm --filter @patchwork-studio/studio... test && pnpm --filter @patchwork-studio/studio e2e",
+      "expected_deliverable": "PR against main for #105 with tests, exact command output, assistance disclosure and size justification if over budget.",
+      "difficulty": "advanced",
+      "labels": [
+        "quest"
+      ]
+    },
+    {
+      "id": "PS-Q91",
+      "status": "open",
+      "wave": "W6",
+      "size": "L",
+      "milestone": "v0.1",
+      "title": "Ready-made app: mutual-aid requests",
+      "issue": 96,
+      "tanduna_id": "tsk_72bd4abd3251561df4eedaa45f6b98b6",
+      "line_budget": 1200,
+      "objective": "Mutual-aid groups start from a ready-made app to collect requests, match volunteers and track each request to done.",
+      "first_step": "Triage one invented request and verify it leaves the unassigned column exactly once.",
+      "work": [
+        "Create `templates/mutual-aid` as a workspace package with a project file: public request form, triage board, volunteer matching and a done list.",
+        "Add tests that it passes the checker and runs through the preview-vs-export parity suite.",
+        "Write a one-page guide on adapting it."
+      ],
+      "exclusions": "No matching service or personal data.",
+      "acceptance_criteria": [
+        "The template passes the checker and the parity suite.",
+        "It includes a public request form, a triage board and a matched-requests list.",
+        "A one-page guide explains how to adapt it."
+      ],
+      "scope_paths": [
+        "templates/mutual-aid/**",
+        "packages/project-schema/**",
+        "pnpm-workspace.yaml",
+        "pnpm-lock.yaml"
+      ],
+      "depends_on": [
+        "PS-Q50",
+        "PS-Q75",
+        "PS-Q59",
+        "PS-Q77"
+      ],
+      "test_command": "pnpm install --frozen-lockfile && pnpm --filter @patchwork-studio/template-mutual-aid... test",
+      "expected_deliverable": "PR against main for #96 with tests, exact command output, assistance disclosure and size justification if over budget.",
+      "difficulty": "advanced",
+      "labels": [
+        "quest"
+      ]
+    },
+    {
+      "id": "PS-Q92",
+      "status": "open",
+      "wave": "W6",
+      "size": "L",
+      "milestone": "v0.1",
+      "title": "Ready-made app: equipment lending library",
+      "issue": 106,
+      "tanduna_id": "tsk_85d76563a693787367c0aeb2e34999b2",
+      "line_budget": 1200,
+      "objective": "Tool libraries and community groups lend equipment with due dates, returns and overdue lists.",
+      "first_step": "Lend a sewing machine twice, return it, then lend it again across a local midnight.",
+      "work": [
+        "Create `templates/lending-library` as a workspace package: items, borrowers, loans with due dates, returns and an overdue list.",
+        "Prevent lending an item that is already out (rule test).",
+        "Add checker and parity tests and a one-page guide."
+      ],
+      "exclusions": "No changes to the runtime fence. Block if the shared contract cannot enforce this rule.",
+      "acceptance_criteria": [
+        "The template passes the checker and the parity suite.",
+        "It prevents lending an item that is already out.",
+        "Overdue lists use the app's time zone correctly."
+      ],
+      "scope_paths": [
+        "templates/lending-library/**",
+        "packages/project-schema/**",
+        "pnpm-workspace.yaml",
+        "pnpm-lock.yaml"
+      ],
+      "depends_on": [
+        "PS-Q75",
+        "PS-Q73",
+        "PS-Q59"
+      ],
+      "test_command": "pnpm install --frozen-lockfile && pnpm --filter @patchwork-studio/template-lending-library... test",
+      "expected_deliverable": "PR against main for #106 with tests, exact command output, assistance disclosure and size justification if over budget.",
+      "difficulty": "advanced",
+      "labels": [
+        "quest"
+      ]
+    },
+    {
+      "id": "PS-Q93",
+      "status": "open",
+      "wave": "W6",
+      "size": "L",
+      "milestone": "v0.1",
+      "title": "Ready-made app: workshop and event booking with waitlists",
+      "issue": 107,
+      "tanduna_id": "tsk_ca480fbe79450f5565ef8e0729a16849",
+      "line_budget": 1200,
+      "objective": "Organizers publish workshops with limited places, waitlists and a calendar.",
+      "first_step": "Cancel a full workshop booking and inspect the promoted attendee and reminder intent.",
+      "work": [
+        "Create `templates/workshop-booking` as a workspace package: workshops with limited places, waitlists, calendar view and reminders.",
+        "Test waitlist promotion end to end through the parity suite.",
+        "Add a one-page guide."
+      ],
+      "exclusions": "No live messaging or billing.",
+      "acceptance_criteria": [
+        "The template passes the checker and the parity suite.",
+        "Waitlist promotion works end to end.",
+        "Reminders before each workshop are configured."
+      ],
+      "scope_paths": [
+        "templates/workshop-booking/**",
+        "packages/project-schema/**",
+        "pnpm-workspace.yaml",
+        "pnpm-lock.yaml"
+      ],
+      "depends_on": [
+        "PS-Q65",
+        "PS-Q76",
+        "PS-Q59",
+        "PS-Q79"
+      ],
+      "test_command": "pnpm install --frozen-lockfile && pnpm --filter @patchwork-studio/template-workshop-booking... test",
+      "expected_deliverable": "PR against main for #107 with tests, exact command output, assistance disclosure and size justification if over budget.",
+      "difficulty": "advanced",
+      "labels": [
+        "quest"
+      ]
+    },
+    {
+      "id": "PS-Q94",
+      "status": "open",
+      "wave": "W6",
+      "size": "L",
+      "milestone": "v0.1",
+      "title": "Ready-made app: food pantry inventory",
+      "issue": 108,
+      "tanduna_id": "tsk_6fd0735b5e9ecd86acf32669b09a2a32",
+      "line_budget": 1200,
+      "objective": "Food banks track stock, expiry dates and distributions in an app they own.",
+      "first_step": "Import a near-expiry batch and verify low-stock and expiry lists against a fixed date.",
+      "work": [
+        "Create `templates/pantry-inventory` as a workspace package: items, stock movements, expiry dates and distributions.",
+        "Include low-stock and expiring-soon lists and a sample stock CSV that imports cleanly.",
+        "Add checker and parity tests and a one-page guide."
+      ],
+      "exclusions": "No purchasing workflow or real stock records.",
+      "acceptance_criteria": [
+        "The template passes the checker and the parity suite.",
+        "Low-stock and expiring-soon lists are included.",
+        "CSV import of an existing stock sheet works with the sample file."
+      ],
+      "scope_paths": [
+        "templates/pantry-inventory/**",
+        "packages/project-schema/**",
+        "pnpm-workspace.yaml",
+        "pnpm-lock.yaml"
+      ],
+      "depends_on": [
+        "PS-Q74",
+        "PS-Q67",
+        "PS-Q59"
+      ],
+      "test_command": "pnpm install --frozen-lockfile && pnpm --filter @patchwork-studio/template-pantry-inventory... test",
+      "expected_deliverable": "PR against main for #108 with tests, exact command output, assistance disclosure and size justification if over budget.",
+      "difficulty": "advanced",
+      "labels": [
+        "quest"
+      ]
+    },
+    {
+      "id": "PS-Q100",
+      "status": "open",
+      "wave": "W6",
+      "size": "L",
+      "milestone": "v0.1",
+      "title": "Extension kit v0: add a field type through a reviewed package",
+      "issue": 109,
+      "tanduna_id": "tsk_21824dcc0a7f402c9a56b68758cd1649",
+      "line_budget": 1200,
+      "objective": "Contributors can add a new field type (for example a phone number with country) as a reviewed build-time package that the builder and runtime pick up.",
+      "first_step": "Register one reviewed field and compare its invalid value in preview and export.",
+      "work": [
+        "Create `packages/extensions` with a documented build-time interface for a field type: schema fragment, codec, validation and form widget.",
+        "Implement one example extension (phone number with country code) and run it through the parity suite.",
+        "Document the review rules in `docs/extensions.md`; extensions are build-time packages only and no code is loaded from project files at runtime."
+      ],
+      "exclusions": "No dynamically loaded code or marketplace.",
+      "acceptance_criteria": [
+        "A documented extension interface covers schema, codec, validation and form widget.",
+        "One example field type is implemented and passes the parity suite.",
+        "Extensions are build-time only; no code is loaded at runtime from project files."
+      ],
+      "scope_paths": [
+        "packages/extensions/**",
+        "packages/project-schema/**",
+        "docs/extensions.md",
+        "pnpm-lock.yaml"
+      ],
+      "depends_on": [
+        "PS-Q20",
+        "PS-Q52",
+        "PS-Q59"
+      ],
+      "test_command": "pnpm install --frozen-lockfile && pnpm --filter @patchwork-studio/extensions... test && pnpm --filter @patchwork-studio/project-schema... test",
+      "expected_deliverable": "PR against main for #109 with tests, exact command output, assistance disclosure and size justification if over budget.",
+      "difficulty": "advanced",
+      "labels": [
+        "quest"
+      ]
+    },
+    {
+      "id": "PS-Q11",
+      "status": "planned",
+      "wave": "Q2",
+      "size": "M",
+      "milestone": "M5",
+      "title": "Upgrade a live app safely: plan schema changes without losing records (SQLite and Postgres)",
+      "issue": 13,
+      "tanduna_id": "tsk_f5d9ecd1e60a55f5aac56b18316c7a32",
+      "line_budget": 600,
+      "objective": "A group that already has sign-ups in its app must be able to change the app without losing data. Today any schema change would mean starting over.",
+      "first_step": "Rename a populated field by stable ID and compare rows after applying and reverting the plan.",
+      "work": [
+        "Create `@patchwork-studio/migrations` with `diffProjects(before, after)`: compare two checked project files by their stable opaque IDs, so renames and reorders are never seen as drop-and-create.",
+        "Add `planMigration(diff, { dialect: 'sqlite' | 'postgres', confirmDestructive?: string[] })` that returns ordered steps, each with `up` SQL, `down` SQL and a `kind` of `additive`, `rename` or `destructive`.",
+        "Additive and rename steps: new tables, nullable or defaulted columns, indexes, renames. Each has a `down` step that restores the previous schema with no data loss.",
+        "Destructive steps (table or field removal, incompatible type narrowing) are refused with a structured diagnostic (`code`, JSON pointer `path`, plain `message`) unless the step's ID is listed in `confirmDestructive`.",
+        "A confirmed destructive step cannot bring data back. Its `down` step restores only the schema (the dropped table or column comes back empty) and the step is marked `dataLossOnDown: true`. The plan's summary lists every such step in plain language.",
+        "Postgres SQL comes from the same planner and is covered by snapshot tests. Live Postgres round-trips are a later quest."
+      ],
+      "exclusions": "No live Postgres round-trip or recovery of deleted values.",
+      "acceptance_criteria": [
+        "Renaming or reordering a table or field (same opaque ID) produces a rename step or no step, never a drop and create (tested).",
+        "Adding a table, a nullable or defaulted column, or an index produces ordered additive steps for both SQLite and Postgres (SQLite applied in tests, Postgres covered by snapshot tests).",
+        "Removing a table or field, or narrowing a type incompatibly, is refused with a structured diagnostic unless that step's ID is listed in confirmDestructive (tested both ways).",
+        "Every additive and rename step round-trips (up then down) on a populated temporary SQLite database with no row lost.",
+        "A confirmed destructive step has a down step that restores the schema only, is marked dataLossOnDown: true, and is named in the plan summary; it is excluded from the no-data-loss round-trip check (tested)."
+      ],
+      "scope_paths": [
+        "packages/migrations/**",
+        "pnpm-lock.yaml"
+      ],
+      "depends_on": [
+        "PS-Q13",
+        "PS-Q27",
+        "PS-Q33"
+      ],
+      "test_command": "pnpm install --frozen-lockfile && pnpm --filter @patchwork-studio/migrations test",
+      "expected_deliverable": "PR against main for #13 with tests, exact command output, assistance disclosure and size justification if over budget.",
+      "difficulty": "intermediate",
+      "labels": [
+        "quest"
+      ]
+    },
+    {
+      "id": "PS-Q12",
+      "status": "planned",
+      "wave": "Q2",
+      "size": "M",
+      "milestone": "M6",
+      "title": "Never lose your app's data: encrypted backup and restore from the command line",
+      "issue": 14,
+      "tanduna_id": "tsk_282e9819a94cfdb855ded512dd651d58",
+      "line_budget": 600,
+      "objective": "Community groups run their app on whatever computer they have. If that computer dies, the group needs a backup it can trust and restore without an expert.",
+      "first_step": "Tamper with an archive and prove restore leaves the target unchanged.",
+      "work": [
+        "Create `@patchwork-studio/backup-cli` with two commands: `patchwork-backup create <out-file>` and `patchwork-backup restore <archive>`.",
+        "`create` reads every table and the action history through the storage contract from PS-Q27 (read-only; live storage is never changed) and writes deterministic JSON (stable key and row order) into one archive with a manifest (project file hash, schema version, row counts, created-at).",
+        "Encrypt the archive with AES-256-GCM using a key derived with scrypt from an operator passphrase read from the `PATCHWORK_BACKUP_PASSPHRASE` environment variable or stdin. Never write the passphrase or key to disk or logs.",
+        "`restore` decrypts and checks integrity and the manifest first, and only then writes. It restores into an empty target database and refuses a non-empty one unless `--replace` is given.",
+        "Storage contract: use only operations the PS-Q27 contract already provides. If a bulk read or bulk insert is missing, build it inside `packages/backup-cli` on top of the existing operations; do not edit `packages/storage`. If that is impossible, stop and comment here with the exact missing operation so a storage quest can add it.",
+        "CSV export of tables is covered by PS-Q67 (#87); this quest does not duplicate it."
+      ],
+      "exclusions": "No changes to storage or CSV export.",
+      "acceptance_criteria": [
+        "create writes an archive with every table and the action history as deterministic JSON plus a manifest, and leaves live storage unchanged (tested).",
+        "The archive is encrypted with AES-256-GCM and a scrypt-derived key from PATCHWORK_BACKUP_PASSPHRASE or stdin; the passphrase never appears in files or logs (tested).",
+        "restore rejects a corrupted, tampered or wrong-passphrase archive before touching the target database (tested).",
+        "Backup, wipe, then restore on SQLite returns identical rows and action history (tested).",
+        "restore refuses a non-empty target unless --replace is given (tested).",
+        "The package uses only the existing storage contract and changes nothing outside packages/backup-cli and pnpm-lock.yaml."
+      ],
+      "scope_paths": [
+        "packages/backup-cli/**",
+        "pnpm-lock.yaml"
+      ],
+      "depends_on": [
+        "PS-Q27"
+      ],
+      "test_command": "pnpm install --frozen-lockfile && pnpm --filter @patchwork-studio/backup-cli test",
+      "expected_deliverable": "PR against main for #14 with tests, exact command output, assistance disclosure and size justification if over budget.",
+      "difficulty": "intermediate",
+      "labels": [
+        "quest"
       ]
     },
     {
       "id": "PS-Q14",
-      "status": "open",
+      "status": "superseded",
       "wave": "W1",
       "size": "M",
       "milestone": "v0.1",
@@ -137,11 +2591,15 @@
       ],
       "labels": [
         "quest"
-      ]
+      ],
+      "superseded_by": [
+        "PS-Q13"
+      ],
+      "issue": 22
     },
     {
       "id": "PS-Q15",
-      "status": "open",
+      "status": "superseded",
       "wave": "W1",
       "size": "S",
       "milestone": "v0.1",
@@ -169,11 +2627,15 @@
       "labels": [
         "quest",
         "good first issue"
-      ]
+      ],
+      "superseded_by": [
+        "PS-Q13"
+      ],
+      "issue": 23
     },
     {
       "id": "PS-Q16",
-      "status": "open",
+      "status": "superseded",
       "wave": "W1",
       "size": "S",
       "milestone": "v0.1",
@@ -201,45 +2663,15 @@
       ],
       "labels": [
         "quest"
-      ]
-    },
-    {
-      "id": "PS-Q17",
-      "status": "open",
-      "wave": "W1",
-      "size": "S",
-      "milestone": "v0.1",
-      "title": "Check a project file from the command line",
-      "objective": "Anyone can check a project file with one command and see every problem listed in plain words. Contributors and organizers need a one-line way to ask 'is my project file OK?' without opening the builder. This quest adds a small command that prints every problem with its location and fails the shell when something is wrong.",
-      "work": [
-        "Add a `bin` entry `patchwork-check` to `@patchwork-studio/project-schema` (an ESM script in `src/cli.ts` built to `dist/cli.js`).",
-        "`patchwork-check <file>` reads the file, runs `checkProject`, prints `OK <name> (revision N)` or one line per diagnostic as `<path>  <code>  <message>`, and exits 0 or 1; `--json` prints the result as JSON.",
-        "Unreadable files and invalid JSON exit 2 with a one-line message.",
-        "Test the CLI by spawning it with `node` on fixtures."
       ],
-      "acceptance_criteria": [
-        "Exit codes are 0 for the volunteer example, 1 for a broken fixture and 2 for a missing file and for invalid JSON, each covered by a test.",
-        "`--json` output parses as JSON and contains the same diagnostics as `checkProject`.",
-        "The package README section documents the command with one example."
+      "superseded_by": [
+        "PS-Q13"
       ],
-      "scope_paths": [
-        "packages/project-schema/**",
-        "pnpm-lock.yaml"
-      ],
-      "test_command": "pnpm --filter @patchwork-studio/project-schema... test",
-      "expected_deliverable": "Merged pull request that meets every acceptance criterion with CI validate green.",
-      "difficulty": "beginner",
-      "depends_on": [
-        "PS-Q14"
-      ],
-      "labels": [
-        "quest",
-        "good first issue"
-      ]
+      "issue": 24
     },
     {
       "id": "PS-Q18",
-      "status": "open",
+      "status": "superseded",
       "wave": "W1",
       "size": "S",
       "milestone": "v0.1",
@@ -270,11 +2702,15 @@
         "quest",
         "good first issue",
         "documentation"
-      ]
+      ],
+      "superseded_by": [
+        "PS-Q17"
+      ],
+      "issue": 26
     },
     {
       "id": "PS-Q19",
-      "status": "open",
+      "status": "superseded",
       "wave": "W1",
       "size": "S",
       "milestone": "v0.1",
@@ -303,43 +2739,15 @@
       ],
       "labels": [
         "quest"
-      ]
-    },
-    {
-      "id": "PS-Q20",
-      "status": "open",
-      "wave": "W1",
-      "size": "M",
-      "milestone": "v0.1",
-      "title": "Read and write field values the same way everywhere",
-      "objective": "Volunteers' names, emails and numbers are read and shown the same way on the sign-up page, in the database and in coordinator lists. A phone number typed on the signup page, stored in SQLite and shown to a coordinator must mean the same thing in every place. This quest creates the shared core library and the codecs that turn raw input into clean, typed values.",
-      "work": [
-        "Create `packages/core` (`@patchwork-studio/core`).",
-        "For each field type in the v1 schema (`text`, `email`, `integer`, `number`, `boolean`, `date`, `enum`), write a codec with `parse(raw: unknown) -> { ok, value } | { ok: false, code, message }` and `format(value) -> string`; trim text, normalize emails to lower case, keep dates as ISO `YYYY-MM-DD`, accept only whole numbers for `integer`, reject non-finite numbers, read checkbox values for `boolean`, and accept only listed options for `enum`.",
-        "Error messages are plain sentences an organizer understands (for example 'Enter an email address like name@example.org')."
       ],
-      "acceptance_criteria": [
-        "Every field type has tests for valid input, invalid input and round-trip `parse(format(v))`.",
-        "Unknown field types are rejected with UNKNOWN_FIELD_TYPE instead of throwing.",
-        "`pnpm --filter @patchwork-studio/core... test` passes."
+      "superseded_by": [
+        "PS-Q17"
       ],
-      "scope_paths": [
-        "packages/core/**",
-        "pnpm-lock.yaml"
-      ],
-      "test_command": "pnpm --filter @patchwork-studio/core... test",
-      "expected_deliverable": "Merged pull request that meets every acceptance criterion with CI validate green.",
-      "difficulty": "intermediate",
-      "depends_on": [
-        "PS-Q13"
-      ],
-      "labels": [
-        "quest"
-      ]
+      "issue": 27
     },
     {
       "id": "PS-Q23",
-      "status": "open",
+      "status": "superseded",
       "wave": "W1",
       "size": "S",
       "milestone": "v0.1",
@@ -367,11 +2775,15 @@
       "labels": [
         "quest",
         "good first issue"
-      ]
+      ],
+      "superseded_by": [
+        "PS-Q20"
+      ],
+      "issue": 31
     },
     {
       "id": "PS-Q24",
-      "status": "open",
+      "status": "superseded",
       "wave": "W1",
       "size": "S",
       "milestone": "v0.1",
@@ -399,11 +2811,15 @@
       "labels": [
         "quest",
         "good first issue"
-      ]
+      ],
+      "superseded_by": [
+        "PS-Q20"
+      ],
+      "issue": 32
     },
     {
       "id": "PS-Q21",
-      "status": "open",
+      "status": "superseded",
       "wave": "W2",
       "size": "M",
       "milestone": "v0.1",
@@ -432,11 +2848,15 @@
       ],
       "labels": [
         "quest"
-      ]
+      ],
+      "superseded_by": [
+        "PS-Q20"
+      ],
+      "issue": 29
     },
     {
       "id": "PS-Q22",
-      "status": "open",
+      "status": "superseded",
       "wave": "W2",
       "size": "S",
       "milestone": "v0.1",
@@ -464,43 +2884,15 @@
       ],
       "labels": [
         "quest"
-      ]
-    },
-    {
-      "id": "PS-Q25",
-      "status": "open",
-      "wave": "W2",
-      "size": "M",
-      "milestone": "v0.1",
-      "title": "Filter and sort coordinator lists",
-      "objective": "Coordinators get saved lists such as 'pending sign-ups, oldest first' that never change the underlying records. Coordinators work from saved lists such as 'pending signups, oldest first'. This quest computes those lists from records in memory, the same way in preview and export, without ever changing the records.",
-      "work": [
-        "Add `evaluateView(project, viewId, records, related)` to core that applies the view's filters (`eq`, `neq`) and sort (stable; empty values last) and returns rows with only the visible fields in view order.",
-        "Freeze or deep-copy so the input records are never mutated."
       ],
-      "acceptance_criteria": [
-        "Tests cover each filter operator, ascending and descending sort, empty values and a view with no filters.",
-        "A test deep-compares the input records before and after evaluation.",
-        "An empty record list returns an empty result, not an error."
+      "superseded_by": [
+        "PS-Q20"
       ],
-      "scope_paths": [
-        "packages/core/**",
-        "pnpm-lock.yaml"
-      ],
-      "test_command": "pnpm --filter @patchwork-studio/core... test",
-      "expected_deliverable": "Merged pull request that meets every acceptance criterion with CI validate green.",
-      "difficulty": "intermediate",
-      "depends_on": [
-        "PS-Q20",
-        "PS-Q14"
-      ],
-      "labels": [
-        "quest"
-      ]
+      "issue": 30
     },
     {
       "id": "PS-Q26",
-      "status": "open",
+      "status": "superseded",
       "wave": "W2",
       "size": "S",
       "milestone": "v0.1",
@@ -528,46 +2920,15 @@
       ],
       "labels": [
         "quest"
-      ]
-    },
-    {
-      "id": "PS-Q27",
-      "status": "open",
-      "wave": "W2",
-      "size": "M",
-      "milestone": "v0.1",
-      "title": "Define the storage contract and its shared test suite",
-      "objective": "Organizers get the same behavior whether their app stores data in SQLite or in Postgres. Patchwork Studio must work the same on SQLite and on Postgres. This quest writes the one contract every storage backend implements, plus a test suite any backend can run to prove it behaves correctly.",
-      "work": [
-        "Create `packages/storage` (`@patchwork-studio/storage`) exporting a `StorageAdapter` interface: `migrate(project)`, `create(tableId, values, opts)`, `get`, `list(tableId)`, `update(tableId, id, patch, expectedVersion)`, `confirmSignup(actionId, signupId, opts)`, `cancelSignup`, `history(recordId)`, `close()`.",
-        "Records carry `id`, `version`, `createdAt`, `updatedAt` and field values keyed by field ID; errors are typed with stable codes (NOT_FOUND, VERSION_CONFLICT, FULL, INVALID_TRANSITION, DUPLICATE_REQUEST).",
-        "Export `runStorageContract(name, makeAdapter)` from `@patchwork-studio/storage/testing`: a Vitest suite that any adapter calls; include an in-memory reference adapter that passes it."
       ],
-      "acceptance_criteria": [
-        "The in-memory adapter passes the full contract suite.",
-        "The suite covers create, get, list, versioned update, confirm, cancel, history and every error code.",
-        "The interface uses core's `checkEdit`, `transition` and `canConfirm` (no duplicate rules)."
+      "superseded_by": [
+        "PS-Q25"
       ],
-      "scope_paths": [
-        "packages/storage/**",
-        "pnpm-lock.yaml"
-      ],
-      "test_command": "pnpm --filter @patchwork-studio/storage... test",
-      "expected_deliverable": "Merged pull request that meets every acceptance criterion with CI validate green.",
-      "difficulty": "advanced",
-      "depends_on": [
-        "PS-Q21",
-        "PS-Q22",
-        "PS-Q23",
-        "PS-Q24"
-      ],
-      "labels": [
-        "quest"
-      ]
+      "issue": 34
     },
     {
       "id": "PS-Q28",
-      "status": "open",
+      "status": "superseded",
       "wave": "W2",
       "size": "M",
       "milestone": "v0.1",
@@ -595,11 +2956,15 @@
       ],
       "labels": [
         "quest"
-      ]
+      ],
+      "superseded_by": [
+        "PS-Q27"
+      ],
+      "issue": 36
     },
     {
       "id": "PS-Q29",
-      "status": "open",
+      "status": "superseded",
       "wave": "W2",
       "size": "M",
       "milestone": "v0.1",
@@ -627,43 +2992,15 @@
       ],
       "labels": [
         "quest"
-      ]
-    },
-    {
-      "id": "PS-Q30",
-      "status": "open",
-      "wave": "W2",
-      "size": "M",
-      "milestone": "v0.1",
-      "title": "Confirm a signup without ever overbooking a shift (SQLite)",
-      "objective": "A shift with 5 seats never gets 6 confirmed volunteers, even when coordinators click at the same moment. This is the promise at the center of v0.1: a shift with 5 seats never gets 6 confirmed volunteers, even when coordinators click at the same time. This quest implements confirmation as one all-or-nothing database transaction.",
-      "work": [
-        "Implement `confirmSignup` and `cancelSignup`: inside one `BEGIN IMMEDIATE` transaction, reload the signup and its shift, check `transition` and `canConfirm` with the current confirmed count, update the status and version, and append an `action_history` row.",
-        "Roll back fully on any error and return the typed code (FULL, INVALID_TRANSITION, NOT_FOUND).",
-        "Set a busy timeout so a second writer waits instead of failing at once."
       ],
-      "acceptance_criteria": [
-        "The confirm/cancel/history part of the contract suite passes against SQLite.",
-        "A test confirms 5 signups on a 5-seat shift, then gets FULL on the 6th with no row changed.",
-        "A test forces an error after the status update and shows the transaction left no trace."
+      "superseded_by": [
+        "PS-Q27"
       ],
-      "scope_paths": [
-        "packages/storage/**",
-        "pnpm-lock.yaml"
-      ],
-      "test_command": "pnpm --filter @patchwork-studio/storage... test",
-      "expected_deliverable": "Merged pull request that meets every acceptance criterion with CI validate green.",
-      "difficulty": "advanced",
-      "depends_on": [
-        "PS-Q29"
-      ],
-      "labels": [
-        "quest"
-      ]
+      "issue": 37
     },
     {
       "id": "PS-Q31",
-      "status": "open",
+      "status": "superseded",
       "wave": "W3",
       "size": "S",
       "milestone": "v0.1",
@@ -690,11 +3027,15 @@
       ],
       "labels": [
         "quest"
-      ]
+      ],
+      "superseded_by": [
+        "PS-Q30"
+      ],
+      "issue": 39
     },
     {
       "id": "PS-Q32",
-      "status": "open",
+      "status": "superseded",
       "wave": "W3",
       "size": "S",
       "milestone": "v0.1",
@@ -722,43 +3063,15 @@
       ],
       "labels": [
         "quest"
-      ]
-    },
-    {
-      "id": "PS-Q33",
-      "status": "open",
-      "wave": "W3",
-      "size": "S",
-      "milestone": "v0.1",
-      "title": "Run a real Postgres in CI for storage tests",
-      "objective": "Groups that run Postgres can rely on support that is tested against a real Postgres on every change. Postgres support is only real if it is tested against a real Postgres on every pull request. This quest adds the database to CI and the small harness the Postgres quests share.",
-      "work": [
-        "Add a `postgres:16` service container to the `validate` job in `.github/workflows/ci.yml` and set `PATCHWORK_TEST_POSTGRES_URL`.",
-        "Create `packages/storage-postgres` (`@patchwork-studio/storage-postgres`) with a test helper that creates a fresh schema per test file and drops it afterwards, plus one smoke test (`select 1`)."
       ],
-      "acceptance_criteria": [
-        "CI runs the smoke test against Postgres 16 and it passes.",
-        "Each test file gets its own schema and leaves none behind (test included).",
-        "Outside CI with the variable unset, tests skip with a message that says how to run them."
+      "superseded_by": [
+        "PS-Q30"
       ],
-      "scope_paths": [
-        "packages/storage-postgres/**",
-        ".github/workflows/ci.yml",
-        "pnpm-lock.yaml"
-      ],
-      "test_command": "pnpm --filter @patchwork-studio/storage-postgres... test",
-      "expected_deliverable": "Merged pull request that meets every acceptance criterion with CI validate green.",
-      "difficulty": "beginner",
-      "depends_on": [
-        "PS-Q27"
-      ],
-      "labels": [
-        "quest"
-      ]
+      "issue": 40
     },
     {
       "id": "PS-Q34",
-      "status": "open",
+      "status": "superseded",
       "wave": "W3",
       "size": "M",
       "milestone": "v0.1",
@@ -786,11 +3099,15 @@
       ],
       "labels": [
         "quest"
-      ]
+      ],
+      "superseded_by": [
+        "PS-Q33"
+      ],
+      "issue": 42
     },
     {
       "id": "PS-Q35",
-      "status": "open",
+      "status": "superseded",
       "wave": "W3",
       "size": "M",
       "milestone": "v0.1",
@@ -818,43 +3135,15 @@
       ],
       "labels": [
         "quest"
-      ]
-    },
-    {
-      "id": "PS-Q36",
-      "status": "open",
-      "wave": "W3",
-      "size": "M",
-      "milestone": "v0.1",
-      "title": "Confirm a signup without overbooking (Postgres)",
-      "objective": "Groups on Postgres get the same no-overbooking guarantee as SQLite users. The no-overbooking promise must hold on Postgres too. This quest locks the shift row while counting seats, so simultaneous confirmations queue up instead of racing.",
-      "work": [
-        "Implement `confirmSignup` and `cancelSignup` (including request keys for confirmation) in one transaction that locks the shift row with `SELECT ... FOR UPDATE`, counts confirmed signups, checks core rules, updates status and version and appends history.",
-        "Add a concurrency test with 8 parallel clients on a 5-seat shift, repeated 10 times."
       ],
-      "acceptance_criteria": [
-        "The confirm/cancel/history parts and the confirmation request-key cases of the contract suite pass against Postgres.",
-        "The concurrency test confirms exactly 5 in 10 of 10 runs.",
-        "Removing `FOR UPDATE` makes the concurrency test fail (show this in the pull request)."
+      "superseded_by": [
+        "PS-Q33"
       ],
-      "scope_paths": [
-        "packages/storage-postgres/**",
-        "pnpm-lock.yaml"
-      ],
-      "test_command": "pnpm --filter @patchwork-studio/storage-postgres... test",
-      "expected_deliverable": "Merged pull request that meets every acceptance criterion with CI validate green.",
-      "difficulty": "advanced",
-      "depends_on": [
-        "PS-Q35",
-        "PS-Q30"
-      ],
-      "labels": [
-        "quest"
-      ]
+      "issue": 43
     },
     {
       "id": "PS-Q37",
-      "status": "open",
+      "status": "superseded",
       "wave": "W3",
       "size": "S",
       "milestone": "v0.1",
@@ -882,44 +3171,15 @@
       ],
       "labels": [
         "quest"
-      ]
-    },
-    {
-      "id": "PS-Q38",
-      "status": "open",
-      "wave": "W3",
-      "size": "S",
-      "milestone": "v0.1",
-      "title": "Sign webhook messages so receivers can trust them",
-      "objective": "The group's chat or automation tool can trust that a sign-up message really came from their app. A webhook tells a group's chat or automation tool that someone signed up. The receiver must be able to check the message really came from their app. This quest writes the signing and the matching check.",
-      "work": [
-        "Create `packages/webhooks` (`@patchwork-studio/webhooks`).",
-        "Add `buildPayload(event, record, project)` (JSON with event, project id, record id, changed fields, ISO time, delivery id) and `sign(body, secret, timestamp)` using HMAC-SHA256 over `timestamp + '.' + body`.",
-        "Add `verify(body, headers, secret, toleranceSeconds)` for receivers, using a constant-time comparison."
       ],
-      "acceptance_criteria": [
-        "Tests: a signed message verifies; a changed body, wrong secret or timestamp older than the tolerance fails.",
-        "Payloads never include fields that are not on the record's table.",
-        "Comparison uses `crypto.timingSafeEqual`."
+      "superseded_by": [
+        "PS-Q36"
       ],
-      "scope_paths": [
-        "packages/webhooks/**",
-        "pnpm-lock.yaml"
-      ],
-      "test_command": "pnpm --filter @patchwork-studio/webhooks... test",
-      "expected_deliverable": "Merged pull request that meets every acceptance criterion with CI validate green.",
-      "difficulty": "beginner",
-      "depends_on": [
-        "PS-Q16",
-        "PS-Q20"
-      ],
-      "labels": [
-        "quest"
-      ]
+      "issue": 45
     },
     {
       "id": "PS-Q39",
-      "status": "open",
+      "status": "superseded",
       "wave": "W4",
       "size": "M",
       "milestone": "v0.1",
@@ -947,43 +3207,15 @@
       ],
       "labels": [
         "quest"
-      ]
-    },
-    {
-      "id": "PS-Q40",
-      "status": "open",
-      "wave": "W4",
-      "size": "M",
-      "milestone": "v0.1",
-      "title": "Deliver webhooks with a time limit and a delivery log",
-      "objective": "A slow or broken receiving tool never freezes the app or loses a sign-up, and coordinators can see what was delivered. A slow or broken receiver must never freeze the app or lose a signup. This quest sends each message with a strict time limit and records every attempt so a coordinator can see what happened.",
-      "work": [
-        "Add `deliver(webhook, payload, deps)` that POSTs with signature headers, a 5-second total timeout and no redirects, and returns `{ status: 'delivered' | 'failed', httpStatus, error, durationMs }`.",
-        "Add a `DeliveryLog` interface with an in-memory implementation that records each attempt; a later quest stores it in the database.",
-        "Use a local test receiver started inside the test (with the test-only private-address option)."
       ],
-      "acceptance_criteria": [
-        "Tests cover a 200 response, a 500, a timeout (receiver never answers) and a redirect (not followed).",
-        "Every attempt, successful or not, appears in the log with its duration.",
-        "No delivery error is thrown to the caller."
+      "superseded_by": [
+        "PS-Q38"
       ],
-      "scope_paths": [
-        "packages/webhooks/**",
-        "pnpm-lock.yaml"
-      ],
-      "test_command": "pnpm --filter @patchwork-studio/webhooks... test",
-      "expected_deliverable": "Merged pull request that meets every acceptance criterion with CI validate green.",
-      "difficulty": "intermediate",
-      "depends_on": [
-        "PS-Q39"
-      ],
-      "labels": [
-        "quest"
-      ]
+      "issue": 47
     },
     {
       "id": "PS-Q41",
-      "status": "open",
+      "status": "superseded",
       "wave": "W4",
       "size": "S",
       "milestone": "v0.1",
@@ -1010,11 +3242,15 @@
       ],
       "labels": [
         "quest"
-      ]
+      ],
+      "superseded_by": [
+        "PS-Q40"
+      ],
+      "issue": 49
     },
     {
       "id": "PS-Q42",
-      "status": "open",
+      "status": "superseded",
       "wave": "W4",
       "size": "S",
       "milestone": "v0.1",
@@ -1045,44 +3281,15 @@
         "quest",
         "good first issue",
         "documentation"
-      ]
-    },
-    {
-      "id": "PS-Q43",
-      "status": "open",
-      "wave": "W4",
-      "size": "S",
-      "milestone": "v0.1",
-      "title": "Start the small app server on your own machine",
-      "objective": "Organizers run their app with one small program that, by default, is reachable only from their own computer. Every Patchwork app, in preview or exported, is served by one small program. This quest starts it safely: only on this computer by default, with a health check and no extra framework.",
-      "work": [
-        "Create `packages/runtime-server` (`@patchwork-studio/runtime-server`) with `createServer({ project, storage, mode })` on `node:http`, a tiny router, `GET /healthz`, and a 404 page.",
-        "Bind to `127.0.0.1` unless `host` is set explicitly; refuse to start if `checkProject` reports problems.",
-        "Send security headers on every response (Content-Security-Policy `default-src 'self'`, `X-Content-Type-Options`, `Referrer-Policy`)."
       ],
-      "acceptance_criteria": [
-        "Tests start the server on a random port and get 200 from `/healthz` and 404 elsewhere.",
-        "A broken project makes startup fail with the diagnostics.",
-        "Default binding is 127.0.0.1 (test included) and every response has the security headers."
+      "superseded_by": [
+        "PS-Q38"
       ],
-      "scope_paths": [
-        "packages/runtime-server/**",
-        "pnpm-lock.yaml"
-      ],
-      "test_command": "pnpm --filter @patchwork-studio/runtime-server... test",
-      "expected_deliverable": "Merged pull request that meets every acceptance criterion with CI validate green.",
-      "difficulty": "beginner",
-      "depends_on": [
-        "PS-Q27",
-        "PS-Q14"
-      ],
-      "labels": [
-        "quest"
-      ]
+      "issue": 50
     },
     {
       "id": "PS-Q44",
-      "status": "open",
+      "status": "superseded",
       "wave": "W4",
       "size": "M",
       "milestone": "v0.1",
@@ -1113,43 +3320,15 @@
       ],
       "labels": [
         "quest"
-      ]
-    },
-    {
-      "id": "PS-Q45",
-      "status": "open",
-      "wave": "W4",
-      "size": "M",
-      "milestone": "v0.1",
-      "title": "Let coordinators log in with a local password",
-      "objective": "Coordinators log in with a simple local password, and volunteers' contact details stay private. Coordinator pages show volunteers' contact details, so they must be private. This quest adds a simple local login with no outside account: a password hash in the app's settings and a secure session.",
-      "work": [
-        "Add `/login` and `/logout`; read coordinator accounts from the runtime config as `{ username, passwordHash }` using `scrypt` from `node:crypto`, with a small helper to create a hash.",
-        "Sessions use a random 32-byte id in an `HttpOnly`, `SameSite=Strict` cookie (`Secure` unless bound to localhost), expire after 8 hours idle, and are stored server-side in memory.",
-        "Slow down repeated failures (fixed delay after 5 failed attempts per username)."
       ],
-      "acceptance_criteria": [
-        "Tests: right password logs in; wrong password and unknown user give the same message; expired sessions are rejected.",
-        "Coordinator routes redirect to `/login` without a session (test included).",
-        "Cookie flags are asserted in a test."
-      ],
-      "scope_paths": [
-        "packages/runtime-server/**",
-        "pnpm-lock.yaml"
-      ],
-      "test_command": "pnpm --filter @patchwork-studio/runtime-server... test",
-      "expected_deliverable": "Merged pull request that meets every acceptance criterion with CI validate green.",
-      "difficulty": "advanced",
-      "depends_on": [
+      "superseded_by": [
         "PS-Q43"
       ],
-      "labels": [
-        "quest"
-      ]
+      "issue": 52
     },
     {
       "id": "PS-Q46",
-      "status": "open",
+      "status": "superseded",
       "wave": "W4",
       "size": "S",
       "milestone": "v0.1",
@@ -1177,44 +3356,15 @@
       ],
       "labels": [
         "quest"
-      ]
-    },
-    {
-      "id": "PS-Q47",
-      "status": "open",
-      "wave": "W5",
-      "size": "M",
-      "milestone": "v0.1",
-      "title": "Show coordinators their lists",
-      "objective": "Coordinators see who signed up for which shift at a glance, in readable tables that work with a keyboard or screen reader. Coordinators need to see who signed up for which shift, at a glance. This quest renders each saved view as a readable, accessible table grouped by shift.",
-      "work": [
-        "Serve each view at `/v/<viewId>` (coordinators only) using `evaluateView`: one HTML table per group with a caption showing the shift and seats left.",
-        "Add an index page `/` for coordinators listing all views.",
-        "Escape all values; long text wraps instead of breaking the layout."
       ],
-      "acceptance_criteria": [
-        "Tests render the volunteer views and find the expected rows and seat counts.",
-        "A value containing `<script>` is shown as text (test included).",
-        "Tables use `<caption>`, `<th scope>` and work with the keyboard alone."
+      "superseded_by": [
+        "PS-Q45"
       ],
-      "scope_paths": [
-        "packages/runtime-server/**",
-        "pnpm-lock.yaml"
-      ],
-      "test_command": "pnpm --filter @patchwork-studio/runtime-server... test",
-      "expected_deliverable": "Merged pull request that meets every acceptance criterion with CI validate green.",
-      "difficulty": "intermediate",
-      "depends_on": [
-        "PS-Q46",
-        "PS-Q26"
-      ],
-      "labels": [
-        "quest"
-      ]
+      "issue": 54
     },
     {
       "id": "PS-Q48",
-      "status": "open",
+      "status": "superseded",
       "wave": "W5",
       "size": "M",
       "milestone": "v0.1",
@@ -1243,11 +3393,15 @@
       ],
       "labels": [
         "quest"
-      ]
+      ],
+      "superseded_by": [
+        "PS-Q47"
+      ],
+      "issue": 56
     },
     {
       "id": "PS-Q49",
-      "status": "open",
+      "status": "superseded",
       "wave": "W5",
       "size": "S",
       "milestone": "v0.1",
@@ -1275,45 +3429,15 @@
       ],
       "labels": [
         "quest"
-      ]
-    },
-    {
-      "id": "PS-Q50",
-      "status": "open",
-      "wave": "W5",
-      "size": "M",
-      "milestone": "v0.1",
-      "title": "Open, edit and save a project in the browser builder",
-      "objective": "Organizers can open, change and save their app in the browser, with every save checked. This is the start of the visual builder: open a project file, see its parts, and save it back, with every save checked. Everything else in the builder plugs into this shell.",
-      "work": [
-        "Create `apps/studio` (`@patchwork-studio/studio`) with React 18 and Vite; layout with a left navigation (Tables, Forms, Lists, Actions, Webhooks), a main editor area and a 'Project file' panel showing the JSON read-only.",
-        "Open from a file picker or drag-and-drop; save by downloading the JSON; keep the working copy in memory with undo of the last 20 changes.",
-        "Run `checkProject` on every change and show problems in a panel with links to the part they concern.",
-        "Add Vitest with Testing Library for component tests and a `test` script."
       ],
-      "acceptance_criteria": [
-        "A component test opens the volunteer example, renames the project and gets the change in the saved JSON.",
-        "A broken file shows its problems in the panel instead of crashing.",
-        "Undo restores the previous state (test included)."
+      "superseded_by": [
+        "PS-Q47"
       ],
-      "scope_paths": [
-        "apps/studio/**",
-        "pnpm-lock.yaml"
-      ],
-      "test_command": "pnpm --filter @patchwork-studio/studio... test",
-      "expected_deliverable": "Merged pull request that meets every acceptance criterion with CI validate green.",
-      "difficulty": "advanced",
-      "depends_on": [
-        "PS-Q17",
-        "PS-Q19"
-      ],
-      "labels": [
-        "quest"
-      ]
+      "issue": 57
     },
     {
       "id": "PS-Q51",
-      "status": "open",
+      "status": "superseded",
       "wave": "W5",
       "size": "M",
       "milestone": "v0.1",
@@ -1341,42 +3465,15 @@
       ],
       "labels": [
         "quest"
-      ]
-    },
-    {
-      "id": "PS-Q52",
-      "status": "open",
-      "wave": "W5",
-      "size": "M",
-      "milestone": "v0.1",
-      "title": "Build the signup form visually",
-      "objective": "Organizers design the sign-up form volunteers will see, with a live picture of how it looks. The signup form is what volunteers actually see. This quest lets organizers pick the fields, their order and whether the form is public, with a live picture of how it will look.",
-      "work": [
-        "Add a Forms editor: create a form for a table, choose and reorder fields and relations (shift choice), set public or coordinator-only, and edit help text.",
-        "Show a live, non-interactive rendering of the form beside the editor, using the same labels and order the runtime will use."
       ],
-      "acceptance_criteria": [
-        "Component tests build the volunteer signup form from an empty project with the volunteer tables.",
-        "Reordering fields changes the order in both the JSON and the live rendering.",
-        "A form with no fields shows a problem from `checkProject`."
+      "superseded_by": [
+        "PS-Q50"
       ],
-      "scope_paths": [
-        "apps/studio/**",
-        "pnpm-lock.yaml"
-      ],
-      "test_command": "pnpm --filter @patchwork-studio/studio... test",
-      "expected_deliverable": "Merged pull request that meets every acceptance criterion with CI validate green.",
-      "difficulty": "intermediate",
-      "depends_on": [
-        "PS-Q51"
-      ],
-      "labels": [
-        "quest"
-      ]
+      "issue": 59
     },
     {
       "id": "PS-Q53",
-      "status": "open",
+      "status": "superseded",
       "wave": "W5",
       "size": "M",
       "milestone": "v0.1",
@@ -1404,11 +3501,15 @@
       ],
       "labels": [
         "quest"
-      ]
+      ],
+      "superseded_by": [
+        "PS-Q52"
+      ],
+      "issue": 61
     },
     {
       "id": "PS-Q54",
-      "status": "open",
+      "status": "superseded",
       "wave": "W5",
       "size": "M",
       "milestone": "v0.1",
@@ -1436,11 +3537,15 @@
       ],
       "labels": [
         "quest"
-      ]
+      ],
+      "superseded_by": [
+        "PS-Q52"
+      ],
+      "issue": 62
     },
     {
       "id": "PS-Q55",
-      "status": "open",
+      "status": "superseded",
       "wave": "W5",
       "size": "S",
       "milestone": "v0.1",
@@ -1469,43 +3574,15 @@
       "labels": [
         "quest",
         "good first issue"
-      ]
-    },
-    {
-      "id": "PS-Q56",
-      "status": "open",
-      "wave": "W6",
-      "size": "M",
-      "milestone": "v0.1",
-      "title": "Export a project as a standalone app folder",
-      "objective": "Organizers get their whole app as one folder they own, with every file listed and nothing tied to Patchwork Studio. Owning your app means having all of it: code, data setup and instructions, with no tie to Patchwork Studio. This quest writes the exported folder and a manifest that lists every file.",
-      "work": [
-        "Create `packages/exporter` (`@patchwork-studio/exporter`) with `exportApp(project, outDir)`: refuse when `checkProject` fails; write `project.json`, a bundled `server.mjs` (runtime-server, core, storage and webhooks bundled with esbuild into one file), `package.json` (only `pg` as an optional dependency), `LICENSE`, `NOTICE` and `manifest.json` (file list with SHA-256 and the Patchwork version).",
-        "Exporting the same project twice gives byte-identical files."
       ],
-      "acceptance_criteria": [
-        "A test exports the volunteer example and checks every file in the manifest with its hash.",
-        "Two exports are byte-identical (test included).",
-        "A broken project produces no folder and returns the diagnostics."
+      "superseded_by": [
+        "PS-Q50"
       ],
-      "scope_paths": [
-        "packages/exporter/**",
-        "pnpm-lock.yaml"
-      ],
-      "test_command": "pnpm --filter @patchwork-studio/exporter... test",
-      "expected_deliverable": "Merged pull request that meets every acceptance criterion with CI validate green.",
-      "difficulty": "advanced",
-      "depends_on": [
-        "PS-Q49",
-        "PS-Q37"
-      ],
-      "labels": [
-        "quest"
-      ]
+      "issue": 63
     },
     {
       "id": "PS-Q57",
-      "status": "open",
+      "status": "superseded",
       "wave": "W6",
       "size": "M",
       "milestone": "v0.1",
@@ -1532,11 +3609,15 @@
       ],
       "labels": [
         "quest"
-      ]
+      ],
+      "superseded_by": [
+        "PS-Q56"
+      ],
+      "issue": 65
     },
     {
       "id": "PS-Q58",
-      "status": "open",
+      "status": "superseded",
       "wave": "W6",
       "size": "S",
       "milestone": "v0.1",
@@ -1565,42 +3646,15 @@
         "quest",
         "good first issue",
         "documentation"
-      ]
-    },
-    {
-      "id": "PS-Q59",
-      "status": "open",
-      "wave": "W6",
-      "size": "M",
-      "milestone": "v0.1",
-      "title": "Prove preview and exported app behave the same (SQLite)",
-      "objective": "Organizers can trust that what they tried in preview is exactly what they get after export. The v0.1 promise is that what you try in preview is exactly what you get after export. This quest runs the same volunteer scenario on both and compares the saved data and messages.",
-      "work": [
-        "Add a parity test that runs one scripted browser-free scenario through HTTP (sign up 8 volunteers, log in, confirm until full, cancel one, confirm again, try a forged request) against the preview server and against the exported app.",
-        "Enable the scenario's webhooks. Compare normalized storage contents, HTTP status codes, and webhook payloads: preview's recorded (unsent) delivery intents against the deliveries the exported app sends to a local test receiver. Separately assert that preview made zero outgoing requests."
       ],
-      "acceptance_criteria": [
-        "Preview and export produce identical normalized storage, status codes and webhook payloads for the scenario, and preview sent no network request.",
-        "A deliberate change to one side (done in the test via a modified project) is detected.",
-        "The test runs in CI in under 2 minutes."
+      "superseded_by": [
+        "PS-Q56"
       ],
-      "scope_paths": [
-        "packages/exporter/**",
-        "pnpm-lock.yaml"
-      ],
-      "test_command": "pnpm --filter @patchwork-studio/exporter... test",
-      "expected_deliverable": "Merged pull request that meets every acceptance criterion with CI validate green.",
-      "difficulty": "advanced",
-      "depends_on": [
-        "PS-Q57"
-      ],
-      "labels": [
-        "quest"
-      ]
+      "issue": 66
     },
     {
       "id": "PS-Q60",
-      "status": "open",
+      "status": "superseded",
       "wave": "W6",
       "size": "S",
       "milestone": "v0.1",
@@ -1627,43 +3681,15 @@
       ],
       "labels": [
         "quest"
-      ]
-    },
-    {
-      "id": "PS-Q61",
-      "status": "open",
-      "wave": "W6",
-      "size": "M",
-      "milestone": "v0.1",
-      "title": "Preview the app from the builder with one click",
-      "objective": "Organizers see their app working while they build it, with one click. Organizers should see their app working while they build it. This quest adds a Preview button that starts the app in preview mode on this machine and opens it.",
-      "work": [
-        "Add a small local helper started with `pnpm --filter @patchwork-studio/studio preview-server` that receives the current project from the builder over localhost and runs `runtime-server` in preview mode on another port.",
-        "Add a Preview button that sends the project, shows the address, and restarts the preview on each send; show the helper's errors in the builder."
       ],
-      "acceptance_criteria": [
-        "An integration test sends the volunteer example to the helper and gets the signup page from the preview address.",
-        "The helper only listens on 127.0.0.1 and rejects requests from other origins (test included).",
-        "Sending a broken project shows its problems and keeps the last good preview running."
+      "superseded_by": [
+        "PS-Q59"
       ],
-      "scope_paths": [
-        "apps/studio/**",
-        "pnpm-lock.yaml"
-      ],
-      "test_command": "pnpm --filter @patchwork-studio/studio... test",
-      "expected_deliverable": "Merged pull request that meets every acceptance criterion with CI validate green.",
-      "difficulty": "intermediate",
-      "depends_on": [
-        "PS-Q55",
-        "PS-Q49"
-      ],
-      "labels": [
-        "quest"
-      ]
+      "issue": 68
     },
     {
       "id": "PS-Q62",
-      "status": "open",
+      "status": "superseded",
       "wave": "W6",
       "size": "S",
       "milestone": "v0.1",
@@ -1691,77 +3717,11 @@
       ],
       "labels": [
         "quest"
-      ]
-    },
-    {
-      "id": "PS-Q63",
-      "status": "open",
-      "wave": "W6",
-      "size": "M",
-      "milestone": "v0.1",
-      "title": "Test the whole journey in a real browser, with accessibility checks",
-      "objective": "Organizers can rely on the whole journey from template to running app working in a real browser and with assistive technology. Unit tests cannot show that an organizer can really get from template to running app. This quest adds browser tests for the whole path and automatic accessibility checks on every main screen.",
-      "work": [
-        "Add Playwright (chromium) to `apps/studio` with an `e2e` script, and a CI step that installs the browser (`pnpm --filter @patchwork-studio/studio exec playwright install --with-deps chromium`) and runs it.",
-        "Specs: template -> edit tables -> form -> list -> confirm action -> preview -> volunteer signs up -> coordinator confirms -> export.",
-        "Run axe-core (`@axe-core/playwright`) on the builder screens, the signup page and the coordinator list; fail on serious or critical violations."
       ],
-      "acceptance_criteria": [
-        "The journey spec passes in CI.",
-        "Axe reports no serious or critical violations on the listed pages.",
-        "Every builder screen in the journey is reached using the keyboard only in one spec."
+      "superseded_by": [
+        "PS-Q61"
       ],
-      "scope_paths": [
-        "apps/studio/**",
-        ".github/workflows/ci.yml",
-        "pnpm-lock.yaml"
-      ],
-      "test_command": "pnpm --filter @patchwork-studio/studio... test && pnpm --filter @patchwork-studio/studio e2e",
-      "expected_deliverable": "Merged pull request that meets every acceptance criterion with CI validate green.",
-      "difficulty": "advanced",
-      "depends_on": [
-        "PS-Q62",
-        "PS-Q52",
-        "PS-Q53",
-        "PS-Q54"
-      ],
-      "labels": [
-        "quest",
-        "accessibility"
-      ]
-    },
-    {
-      "id": "PS-Q64",
-      "status": "open",
-      "wave": "W6",
-      "size": "S",
-      "milestone": "v0.1",
-      "title": "Write the v0.1 release checklist and try-it guide",
-      "objective": "Newcomers can go from download to a running volunteer app in minutes, and everyone can see which test proves each v0.1 promise. Before anyone calls v0.1 done, a short checklist must show each promise with the test that proves it. A try-it guide lets a newcomer go from clone to running volunteer app in a few minutes.",
-      "work": [
-        "Write `docs/try-it.md` (clone, install, open builder, pick template, preview, export, run) and `docs/release-v0.1-checklist.md` mapping each v0.1 promise to the test or spec that proves it.",
-        "Do not tag, publish or announce anything; the maintainer decides the release."
-      ],
-      "acceptance_criteria": [
-        "Every promise in the checklist links to an existing test file or spec.",
-        "Every command in the try-it guide is run in the pull request and its output summarized.",
-        "Neither file claims a release has happened."
-      ],
-      "scope_paths": [
-        "docs/try-it.md",
-        "docs/release-v0.1-checklist.md"
-      ],
-      "test_command": "pnpm --filter @patchwork-studio/studio... test",
-      "expected_deliverable": "Merged pull request that meets every acceptance criterion with CI validate green.",
-      "difficulty": "beginner",
-      "depends_on": [
-        "PS-Q63",
-        "PS-Q60"
-      ],
-      "labels": [
-        "quest",
-        "documentation"
-      ]
+      "issue": 70
     },
     {
       "id": "PS-Q02",
@@ -1790,11 +3750,10 @@
       ],
       "status": "superseded",
       "superseded_by": [
-        "PS-Q13",
-        "PS-Q14",
-        "PS-Q15",
-        "PS-Q16"
-      ]
+        "PS-Q13"
+      ],
+      "issue": 3,
+      "tanduna_id": "tsk_8ad4d9a8f6e5f10e2585d0036b5711d3"
     },
     {
       "id": "PS-Q03",
@@ -1822,12 +3781,10 @@
       ],
       "status": "superseded",
       "superseded_by": [
-        "PS-Q20",
-        "PS-Q21",
-        "PS-Q22",
-        "PS-Q23",
-        "PS-Q24"
-      ]
+        "PS-Q20"
+      ],
+      "issue": 4,
+      "tanduna_id": "tsk_254325e3b13b789d1a5bb73025c797a3"
     },
     {
       "id": "PS-Q04",
@@ -1855,9 +3812,10 @@
       ],
       "status": "superseded",
       "superseded_by": [
-        "PS-Q25",
-        "PS-Q26"
-      ]
+        "PS-Q25"
+      ],
+      "issue": 5,
+      "tanduna_id": "tsk_bf0bf1866bad97aec6f8dbd9eaddb0b0"
     },
     {
       "id": "PS-Q05",
@@ -1886,12 +3844,10 @@
       "status": "superseded",
       "superseded_by": [
         "PS-Q27",
-        "PS-Q28",
-        "PS-Q29",
-        "PS-Q30",
-        "PS-Q31",
-        "PS-Q32"
-      ]
+        "PS-Q30"
+      ],
+      "issue": 6,
+      "tanduna_id": "tsk_d6f3bea89dbe4ee52a5eff7a43dc7cb0"
     },
     {
       "id": "PS-Q06",
@@ -1920,11 +3876,10 @@
       "status": "superseded",
       "superseded_by": [
         "PS-Q33",
-        "PS-Q34",
-        "PS-Q35",
-        "PS-Q36",
-        "PS-Q37"
-      ]
+        "PS-Q36"
+      ],
+      "issue": 7,
+      "tanduna_id": "tsk_6ab82c3ac722069d668d2ce3caf7fb1a"
     },
     {
       "id": "PS-Q07",
@@ -1953,11 +3908,10 @@
       "status": "superseded",
       "superseded_by": [
         "PS-Q38",
-        "PS-Q39",
-        "PS-Q40",
-        "PS-Q41",
-        "PS-Q42"
-      ]
+        "PS-Q40"
+      ],
+      "issue": 8,
+      "tanduna_id": "tsk_c23b517e00e87a6138bfc02ff975533c"
     },
     {
       "id": "PS-Q08",
@@ -1988,13 +3942,11 @@
       "status": "superseded",
       "superseded_by": [
         "PS-Q43",
-        "PS-Q44",
         "PS-Q45",
-        "PS-Q46",
-        "PS-Q47",
-        "PS-Q48",
-        "PS-Q49"
-      ]
+        "PS-Q47"
+      ],
+      "issue": 9,
+      "tanduna_id": "tsk_5cffddefc56d061fc4d0f4964e1331d0"
     },
     {
       "id": "PS-Q09",
@@ -2024,11 +3976,10 @@
       "status": "superseded",
       "superseded_by": [
         "PS-Q56",
-        "PS-Q57",
-        "PS-Q58",
-        "PS-Q59",
-        "PS-Q60"
-      ]
+        "PS-Q59"
+      ],
+      "issue": 10,
+      "tanduna_id": "tsk_46f9a376349509897ee76c297bc9e434"
     },
     {
       "id": "PS-Q10",
@@ -2060,66 +4011,12 @@
       "status": "superseded",
       "superseded_by": [
         "PS-Q50",
-        "PS-Q51",
         "PS-Q52",
-        "PS-Q53",
-        "PS-Q54",
-        "PS-Q55",
         "PS-Q61",
-        "PS-Q62",
         "PS-Q63"
-      ]
-    },
-    {
-      "id": "PS-Q11",
-      "milestone": "M5",
-      "title": "Build non-destructive project schema diff and live SQLite/Postgres migration planner",
-      "objective": "Enable Q2 live-data upgrades by computing deterministic schema diffs between two validated Patchwork Studio project revisions and emitting safe, reversible SQLite and Postgres migration steps without losing existing records.",
-      "acceptance_criteria": [
-        "Compares two validated PatchworkProject revisions by stable opaque IDs so table/field renames and reorders never trigger destructive drops.",
-        "Generates ordered additive SQL migrations (new tables, nullable/defaulted columns, indexes) for both SQLite and Postgres.",
-        "Refuses destructive operations (table/field removal, incompatible type narrowing) with structured diagnostics unless explicitly confirmed in a migration plan.",
-        "Vitest suite verifies additive upgrade, rename preservation, destructive refusal, and round-trip migration on populated temporary SQLite databases."
       ],
-      "scope_paths": [
-        "packages/migrations/**"
-      ],
-      "test_command": "pnpm --filter @patchwork-studio/migrations test",
-      "expected_deliverable": "Merged PR with @patchwork-studio/migrations diff/planner package and Vitest migration safety tests.",
-      "difficulty": "intermediate",
-      "depends_on": [
-        "PS-Q30",
-        "PS-Q36"
-      ],
-      "labels": [
-        "quest"
-      ],
-      "status": "planned"
-    },
-    {
-      "id": "PS-Q12",
-      "milestone": "M6",
-      "title": "Add encrypted backup/restore and CSV/JSON data export CLI for exported apps",
-      "objective": "Give community organizers sovereign operational safety in Q2 with a one-command backup/restore and CSV/JSON export CLI built against StorageAdapter so no team ever loses or gets locked out of its live data.",
-      "acceptance_criteria": [
-        "Exports all project tables and action history to deterministic JSON or per-table CSV files without mutating live storage.",
-        "Creates authenticated encrypted backup archives (AES-256-GCM with scrypt-derived key from operator passphrase env/stdin) and verifies integrity on restore.",
-        "Restore rejects corrupted or tampered archives cleanly before touching the target database.",
-        "Vitest tests verify full backup -> wipe -> restore fidelity, tamper rejection, and CSV/JSON export accuracy."
-      ],
-      "scope_paths": [
-        "packages/backup-cli/**"
-      ],
-      "test_command": "pnpm --filter @patchwork-studio/backup-cli test",
-      "expected_deliverable": "Merged PR with @patchwork-studio/backup-cli package, CLI entrypoints, and round-trip Vitest suite.",
-      "difficulty": "intermediate",
-      "depends_on": [
-        "PS-Q30"
-      ],
-      "labels": [
-        "quest"
-      ],
-      "status": "planned"
+      "issue": 11,
+      "tanduna_id": "tsk_bcf653d47bce77dd9623b20e4b4d9cc9"
     }
   ]
 }

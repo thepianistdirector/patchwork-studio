@@ -1,9 +1,9 @@
 {
-  "vision": "Every community group can own the software it runs on. A food bank, a tenant union or a volunteer crew builds the small app it needs by clicking, not coding: sign-up sheets with seat limits, request queues, lending logs, membership lists. Then it takes the app home as one folder that runs on an old laptop, a small single-board computer or its own server, with the data in a file it controls. No subscription can be raised, no account can be closed and no company can shut the tool down. Apps built today still open, upgrade and run years from now without losing a record, work in the languages people speak and with the tools they use to read a screen, and can be handed to a sister organization as easily as a document.",
+  "vision": "A volunteer should be able to build a checkout form, lend a sewing machine and hand the next volunteer a folder of readable source. The group should still be able to change that form and recover its records years after the original organizer leaves.",
   "horizons": [
     {
       "label": "5 years",
-      "summary": "The Patchwork project file is an open, documented standard with more than one independent implementation, so community apps outlive any single tool, including this one. Thousands of groups run apps they fully own on hardware cheaper than one month of a typical software subscription, and networks of groups share app designs and data in the same open format with no central service in between.",
+      "summary": "Target for December 2031 — exchange a design between independent implementations without a central service.",
       "goals": [
         "The project file format is published as an open standard with at least two independent implementations that pass the same conformance suite.",
         "An app built in 2027 opens, upgrades and runs in 2031 without losing a record.",
@@ -14,18 +14,18 @@
     },
     {
       "label": "3 years",
-      "summary": "Patchwork Studio is the usual way a community group gets the software it needs without renting it. More than a hundred ready-made apps, written and maintained by organizers and contributors, cover intake, scheduling, lending, inventory, membership, small grants and emergency response, and every app works offline on a laptop in a shelter or rural hall.",
+      "summary": "Target for December 2029 — share a working app offline across groups and upgrade a 2027 archive without losing a row.",
       "goals": [
         "More than 100 ready-made apps, maintained by organizers and contributors, cover intake, scheduling, lending, inventory, membership, small grants and emergency response.",
         "Apps run fully offline on one laptop and move to the group's own server with one command when they grow.",
         "The builder and every exported app work in English, Spanish, Portuguese and French.",
-        "Every app meets WCAG 2.2 AA out of the box, checked automatically on every change.",
+        "Combine automated checks with keyboard and screen reader reviews against WCAG 2.2 AA.",
         "A group can hand a working app, with or without its data, to a sister organization as one folder."
       ]
     },
     {
       "label": "12 months",
-      "summary": "By November 2027 an organizer picks one of ten or more ready-made apps, adapts it in under 15 minutes and runs it on their own machine for years, upgrading it safely as needs change, with backups, roles, calendars, Spanish and accessibility built in. Version 1.0 is tested with 100,000 records and 100 people using it at once.",
+      "summary": "Target for November 2027 — take one of ten templates from selection to local operation in under 15 minutes. Measure with first-time organizers and report failures.",
       "goals": [
         "An organizer adapts a ready-made app in under 15 minutes and runs it on their own machine with no online account.",
         "Apps that already hold records upgrade safely, with a preview of every change and an encrypted backup first.",
@@ -39,8 +39,8 @@
     {
       "label": "Q1 · Dec 8, 2026–Mar 1, 2027",
       "status": "now",
-      "theme": "Build, try and take home one real app",
-      "summary": "Version 0.1: an organizer builds a volunteer shift sign-up app in the browser builder, tries it with test data, exports it and runs it with plain Node on SQLite or their own Postgres. A shift never gets more confirmed volunteers than it has seats, every confirmation is logged, other tools are told through signed messages, and automated tests prove the exported app behaves exactly like the preview. Six two-week waves, 52 quests.",
+      "theme": "Take the signup desk home",
+      "summary": "Build a volunteer roster visually. Correct a bad email, race for one seat and replay the journey from a fresh export. Compare rows, history and delivery intents on SQLite and Postgres. Six waves group 56 tasks. The release decision depends on evidence.",
       "goals": [
         "Project files are checked for broken links and unsafe settings, with plain messages.",
         "Data lives in one SQLite file or the group's Postgres, and confirming can never overbook a shift.",
@@ -53,25 +53,25 @@
     {
       "label": "Q2 · Mar–May 2027",
       "status": "next",
-      "theme": "Keep the app running for years",
-      "summary": "An app that holds real people's data must change without losing anything. Organizers can change an app that already holds records and upgrade it with a preview of exactly what will change, take encrypted backups with one command, export everything to spreadsheet files, run waitlists that promote people automatically, and give several coordinators different permissions. Four ready-made apps ship.",
+      "theme": "Trust the next handoff",
+      "summary": "Move an equipment library to a second laptop. Reject a duplicate loan, record a return, rehearse a rename and verify restored IDs, loans and history against the original.",
       "goals": [
         "Safe upgrades of apps that already hold records, refusing anything that would lose data unless confirmed.",
         "One-command encrypted backup and restore, plus export to CSV and JSON.",
         "Waitlists that promote the next person automatically when a seat frees up.",
-        "Several coordinators with different permissions (admin, coordinator, viewer).",
+        "Enforce viewer, confirmer and admin permissions on every route.",
         "Four ready-made apps: volunteer shifts, mutual-aid requests, equipment lending library, workshop booking."
       ]
     },
     {
       "label": "Q3 · Jun–Aug 2027",
       "status": "later",
-      "theme": "Calendars, Spanish and everyone included",
-      "summary": "People see shifts on a calendar or a board, track seats left without setup, and use the builder and exported apps in English or Spanish, on a phone, with a keyboard only or with a screen reader, checked automatically against WCAG 2.2 AA. Coordinators can see and resend failed messages, and contributors can add field types, views and actions through a reviewed extension kit.",
+      "theme": "Run a bilingual shift",
+      "summary": "Complete signup and error recovery by keyboard and with a screen reader in both languages. Review accessibility manually alongside automated checks. Replay a failed notification without duplicating its effect.",
       "goals": [
         "Calendar and board views, printable rosters and seats-left counts with no setup.",
         "English and Spanish throughout the builder and exported apps.",
-        "Automatic WCAG 2.2 AA checks on every screen, on every change.",
+        "Check each screen automatically and review focus, errors and announcements manually against WCAG 2.2 AA.",
         "A queue that retries failed messages and lets coordinators resend them.",
         "A reviewed extension kit for new field types, views and actions, with no code inside project files."
       ]
@@ -79,8 +79,8 @@
     {
       "label": "Q4 · Sep–Nov 2027",
       "status": "later",
-      "theme": "Ten ready-made apps and version 1.0",
-      "summary": "An organizer picks one of ten or more ready-made apps, adapts it in under 15 minutes and runs it for years with step-by-step hosting guides. Version 1.0 is tested with 100,000 records and 100 people at once, passes a security review, and produces exports that anyone can rebuild and verify.",
+      "theme": "Prove ownership at scale",
+      "summary": "Target ten or more templates. Time first-time organizers from selection to standalone launch and report sample size, failures and environment. Verify a clean rebuild, a source edit and a restore before considering 1.0.",
       "goals": [
         "Ten or more ready-made apps, including pantry inventory, event RSVPs, facility repairs, expense approvals and membership renewals.",
         "Step-by-step guides for running an app for years on a laptop, a small board or a home server.",

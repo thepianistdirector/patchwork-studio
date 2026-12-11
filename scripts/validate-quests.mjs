@@ -36,6 +36,12 @@ if (typeof data !== "object" || data === null || Array.isArray(data)) {
     errors.push("Root 'repository' must be a GitHub HTTPS URL.");
   }
   const waveIds = new Set();
+  const taskIds = new Set();
+  const issues = new Set();
+  const plan = JSON.parse(readFileSync("tanduna/quarter-plan.json", "utf8"));
+  if (plan.project !== data.project || plan.waves.length !== data.waves?.length) {
+    errors.push("The quarter plan and catalog must cover the same project and waves.");
+  }
   if (data.waves !== undefined) {
     if (!Array.isArray(data.waves)) {
       errors.push("Root 'waves' must be an array when present.");
@@ -69,10 +75,28 @@ if (typeof data !== "object" || data === null || Array.isArray(data)) {
       if (quest.size !== undefined && !allowedSize.has(quest.size)) {
         errors.push(`${prefix}.size must be S, M or L.`);
       }
+      if (["open", "planned"].includes(quest.status)) {
+        const wave = plan.waves.find(w => w.key === quest.wave);
+        const entry = wave?.quests.find(q => q.id === quest.id);
+        if (!entry || entry.tandunaTaskId !== quest.tanduna_id ||
+            !/^tsk_[a-f0-9]{32}$/.test(quest.tanduna_id) || taskIds.has(quest.tanduna_id)) {
+          errors.push(prefix + " needs a unique published task in its own wave.");
+        }
+        taskIds.add(quest.tanduna_id);
+        if (!Number.isInteger(quest.issue) || quest.issue <= 0 || issues.has(quest.issue)) {
+          errors.push(prefix + " needs a unique GitHub issue.");
+        }
+        issues.add(quest.issue);
+        if (!quest.first_step?.trim() || !quest.exclusions?.trim() ||
+            !Number.isInteger(quest.line_budget) || quest.line_budget <= 0 ||
+            !quest.test_command?.startsWith("pnpm install --frozen-lockfile && ")) {
+          errors.push(prefix + " needs a first step, exclusions, published budget and proof commands.");
+        }
+      }
       if (quest.status === "open") {
         if (quest.wave === undefined || quest.size === undefined) {
           errors.push(`${prefix} is open, so it needs a wave and a size.`);
-        } else if (quest.size === "L") {
+        } else if (quest.size === "L" && !quest.tanduna_id) {
           errors.push(`${prefix} is open with size L; split it into S or M quests one run can finish.`);
         }
         if (
@@ -139,6 +163,17 @@ if (typeof data !== "object" || data === null || Array.isArray(data)) {
       if (!Array.isArray(quest.labels) || !quest.labels.includes("quest")) {
         errors.push(`${prefix}.labels must include 'quest'.`);
       }
+    }
+
+    for (const wave of plan.waves) {
+      const source = data.waves.find(w => w.id === wave.key);
+      if (!source || source.name !== wave.name || source.done_when !== wave.goal ||
+          wave.quests.some(q => !taskIds.has(q.tandunaTaskId))) {
+        errors.push("Quarter plan drift in " + wave.key);
+      }
+    }
+    if (plan.waves.flatMap(w => w.quests).length !== taskIds.size) {
+      errors.push("Quarter plan must list each active quest once.");
     }
 
     // Verify dependency targets exist and form an acyclic graph.

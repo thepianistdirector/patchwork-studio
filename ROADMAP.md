@@ -1,84 +1,86 @@
-# Patchwork Studio Roadmap
+# From a checkout form to a tool the group can keep
 
-> Build a useful small app visually, export it, and run it on your own machine.
+A volunteer should be able to build a checkout form, lend a sewing machine and hand the next volunteer a folder of readable source. The group should still be able to change that form and recover its records years after the original organizer leaves.
 
-**Where we are (2026-12-08):** the project file format and its checker exist. There is no builder, no running app and no release yet. Everything below is the plan, not a record of delivery. Dates are targets.
+All dates, capacities, adoption goals and timings below are targets. [Progress](PROGRESS.md) records observed results. [Owner decisions](AGENTS.md) keep volunteer shifts as the v0.1 proof. The [library exercise](docs/lending.md) explains why a group needs the same guarantees for its equipment.
 
-## What Patchwork Studio changes
+## Six demos toward v0.1 and one recovery rehearsal
 
-Food banks, mutual-aid groups, clinics, sports leagues and small teams run their daily work on spreadsheets and shared forms, or rent online app builders that charge per person, change without warning and keep the group's records on someone else's servers. When the money or the volunteer who set it up goes away, the group loses its tool and often its data.
+Keep published IDs and dates. Use each demonstration to decide what can advance. The 56 Q1 tasks include parallel work on templates and accessibility. A place in a wave does not guarantee delivery. Prioritize checked files → shared rules → transactional storage → local runtime → visual editing → portable export. Hold dependent work until its prerequisites merge.
 
-Patchwork Studio lets an organizer build the small app their group needs (sign-up forms, lists, a confirm button, messages to their other tools) by clicking, not coding. They then take the finished app home: one folder that runs on an old laptop, a small single-board computer or the group's own server, with the data in a file they own. Nothing depends on us staying around (`owner: 2026-12-08-patchwork-studio-patchwork-studio-north-star-8a4677`, `2026-12-08-patchwork-studio-patchwork-studio-ambition-dire-cdaf47`).
+| Window | Demo | Pass when | Tasks |
+| --- | --- | --- | --- |
+| W1 · Dec 8–21, 2026 | Repair the signup sheet | Break a field link, follow its diagnostic, fix the file and reject a forged status before saving. | 4 |
+| W2 · Dec 22, 2026 – Jan 4, 2027 | Protect the last seat | Race two confirmations in SQLite, refresh the grouped list and find one winner and one history entry. | 7 |
+| W3 · Jan 5–18, 2027 | Move the desk to Postgres | Replay the race on Postgres, compare committed rows and promote the oldest waiting volunteer after cancellation. | 7 |
+| W4 · Jan 19 – Feb 1, 2027 | Accept a signup from a browser | Correct a bad email, save once and inspect a signed delivery attempt after commit. A timeout must leave the row intact. | 7 |
+| W5 · Feb 2–15, 2027 | Hand the list to a coordinator | Reorder fields visually, sign in, confirm the last seat and reload. A viewer must still be unable to confirm. | 12 |
+| W6 · Feb 16 – Mar 1, 2027 | Leave Studio behind | Run a clean export without the builder, change a label and compare both databases with preview. Try lending the same item twice once the template is ready. | 19 |
+| Q2 · Mar 2–May 31, 2027 | Recover after a mistake | Rehearse an upgrade, reject a damaged backup, then restore a clean archive into an empty database and compare every row and history entry. | 2 |
 
-**Who it is for:** community organizers and small teams first, starting with volunteer shift sign-ups; TypeScript, React, SQLite and Postgres developers as the first contributors (`owner: 2026-12-08-patchwork-studio-patchwork-studio-audience-98bc18`).
+See [all first checks and exclusions](docs/quests.md), the [catalog](tanduna/quests.json) and [wave map](tanduna/quarter-plan.json).
 
-## Next 3 months: the first complete app (December 8, 2026 to March 1, 2027)
+## Twelve months
 
-The goal of the quarter is version 0.1: an organizer builds a volunteer shift sign-up app in the browser, tries it with test data, exports it and runs it on SQLite or Postgres, and automated tests prove the exported app behaves exactly like the preview (`owner: 2026-12-08-patchwork-studio-patchwork-studio-first-release-20b981`). The work is split into six two-week waves and 52 small quests, each sized for one focused contribution. Every quest is in [`tanduna/quests.json`](tanduna/quests.json), and [`tanduna/quarter-plan.json`](tanduna/quarter-plan.json) groups them by wave. [Tanduna](https://tanduna.com/projects/patchwork-studio) still shows the earlier published plan (`PS-Q02` to `PS-Q12`); the six waves replace it there once Tanduna can re-plan published quests.
+### Q1 · Dec 8, 2026–Mar 1, 2027 · Take the signup desk home
 
-### December: the rules and the data
+Build a volunteer roster visually. Correct a bad email, race for one seat and replay the journey from a fresh export. Compare rows, history and delivery intents on SQLite and Postgres. Six waves group 56 tasks. The release decision depends on evidence.
 
-We start with the parts every app relies on. The project file, the plain text file that describes an app, gets a checker that finds broken links and unsafe settings and explains each problem in plain words, and one shared rulebook decides what a valid sign-up is, who may edit what and how many seats are left. By early January the data is stored in a single SQLite file and the central promise of v0.1 holds: a shift never gets more confirmed volunteers than it has seats.
+- Project files are checked for broken links and unsafe settings, with plain messages.
+- Data lives in one SQLite file or the group's Postgres, and confirming can never overbook a shift.
+- Volunteers sign up on a public page; coordinators log in, see lists and confirm people.
+- Signed messages reach the group's other tools, never a private address, and never lose a sign-up.
+- The browser builder edits tables, forms, lists, the confirm button and messages, starting from a template.
+- One click exports a standalone app, and tests prove it matches the preview.
 
-### January: your own database, messages and the sign-up page
+### Q2 · Mar–May 2027 · Trust the next handoff
 
-The same app learns to use a group's existing Postgres database with identical results, and to send signed messages to the group's chat or automation tools when someone signs up or is confirmed, never to a private network address. By the end of January volunteers can sign up on a public page and coordinators can log in securely, all served by one small program on the organizer's own machine.
+Move an equipment library to a second laptop. Reject a duplicate loan, record a return, rehearse a rename and verify restored IDs, loans and history against the original.
 
-### February to March 1: build it, take it home
+- Safe upgrades of apps that already hold records, refusing anything that would lose data unless confirmed.
+- One-command encrypted backup and restore, plus export to CSV and JSON.
+- Waitlists that promote the next person automatically when a seat frees up.
+- Enforce viewer, confirmer and admin permissions on every route.
+- Four ready-made apps: volunteer shifts, mutual-aid requests, equipment lending library, workshop booking.
 
-Coordinators see their lists and confirm people, and organizers get the visual builder: tables, the sign-up form, coordinator lists, the confirm button and messages are set up by clicking, starting from the volunteer template. One click shows a live preview, and one click exports a standalone app with a plain-language operations guide. Browser tests walk the whole journey and check accessibility on every main screen, and a release checklist ties each v0.1 promise to the test that proves it; the maintainer decides when to call it released.
+### Q3 · Jun–Aug 2027 · Run a bilingual shift
 
-### The six waves
+Complete signup and error recovery by keyboard and with a screen reader in both languages. Review accessibility manually alongside automated checks. Replay a failed notification without duplicating its effect.
 
-- **Wave 1 · Dec 8–21: Project files and rules you can trust** (10 quests, PS-Q13, PS-Q14, PS-Q15, PS-Q16, PS-Q17, PS-Q18, PS-Q19, PS-Q20, PS-Q23, PS-Q24): Project files are checked for broken links, unsafe settings and old versions with plain messages, and field values, seats and sign-up states follow one shared set of rules.
-- **Wave 2 · Dec 22–Jan 4: Data safe on your own computer** (8 quests, PS-Q21, PS-Q22, PS-Q25, PS-Q26, PS-Q27, PS-Q28, PS-Q29, PS-Q30): Sign-ups are validated, coordinator lists are computed, and records live in one SQLite file where confirming can never overbook a shift.
-- **Wave 3 · Jan 5–18: Your own Postgres and trusted messages** (8 quests, PS-Q31 to PS-Q38): Repeated clicks are harmless, the no-overbooking promise holds under load, the same app runs on Postgres with identical results, and outgoing messages are signed.
-- **Wave 4 · Jan 19–Feb 1: Messages out, sign-up page in** (8 quests, PS-Q39 to PS-Q46): Messages reach the group's other tools safely without ever losing a sign-up, volunteers can sign up on a public page, and coordinators can log in securely.
-- **Wave 5 · Feb 2–15: Coordinators at work, builder begins** (9 quests, PS-Q47 to PS-Q55): Coordinators see their lists and confirm people, organizers can try the app in preview mode, and the browser builder edits tables, forms, lists, actions and webhooks.
-- **Wave 6 · Feb 16–Mar 1: Take your app home** (9 quests, PS-Q56 to PS-Q64): One click exports a standalone app that runs with plain Node on SQLite or Postgres, tests prove it matches the preview, and the whole journey is tested in a real browser.
+- Calendar and board views, printable rosters and seats-left counts with no setup.
+- English and Spanish throughout the builder and exported apps.
+- Check each screen automatically and review focus, errors and announcements manually against WCAG 2.2 AA.
+- A queue that retries failed messages and lets coordinators resend them.
+- A reviewed extension kit for new field types, views and actions, with no code inside project files.
 
-## 12 months (to November 2027)
+### Q4 · Sep–Nov 2027 · Prove ownership at scale
 
-The same plan, as structured data, is in [`tanduna/roadmap.json`](tanduna/roadmap.json).
+Target ten or more templates. Time first-time organizers from selection to standalone launch and report sample size, failures and environment. Verify a clean rebuild, a source edit and a restore before considering 1.0.
 
-### Q1, December 8 to March 1: build, try and take home one real app
+- Ten or more ready-made apps, including pantry inventory, event RSVPs, facility repairs, expense approvals and membership renewals.
+- Step-by-step guides for running an app for years on a laptop, a small board or a home server.
+- A 100,000-record, 100-concurrent-user test on SQLite and Postgres passes on every release.
+- A security review of login, forged-request protection and message sending, with findings fixed.
+- Version 1.0 release candidate with exports anyone can rebuild and verify.
 
-At the end of the quarter an organizer can do what nobody can do with Patchwork Studio today: build a volunteer sign-up app in the browser, try it safely, export it and run it on their own machine with no account anywhere. The app never overbooks a shift, keeps a history of every confirmation and notifies the group's other tools.
+For the timing study, start with a fresh machine meeting the documented requirements. Stop when a saved entry survives a standalone restart. Record help, abandoned attempts and accessibility barriers alongside successful times. For load tests record hardware, versions, dataset, latency distribution and any lost or duplicate rows. Never infer a result from a target.
 
-### Q2, March to May: keep the app running for years
+## Beyond the first year
 
-An app that holds real people's data must be able to change without losing anything. By the end of May an organizer can change an app that already holds records and upgrade it safely with a preview of exactly what will change, take an encrypted backup with one command, export everything to spreadsheet files, run waitlists that promote people automatically when a seat frees up, and give several coordinators different permissions. Four ready-made apps ship: volunteer shifts, mutual-aid requests, an equipment lending library and workshop booking.
+### Target for December 2029 — share a working app offline across groups and upgrade a 2027 archive without losing a row.
 
-### Q3, June to August: calendars, Spanish and everyone included
+- More than 100 ready-made apps, maintained by organizers and contributors, cover intake, scheduling, lending, inventory, membership, small grants and emergency response.
+- Apps run fully offline on one laptop and move to the group's own server with one command when they grow.
+- The builder and every exported app work in English, Spanish, Portuguese and French.
+- Combine automated checks with keyboard and screen reader reviews against WCAG 2.2 AA.
+- A group can hand a working app, with or without its data, to a sister organization as one folder.
 
-By the end of August people can see shifts on a calendar or a board, track seats left without any setup, and use both the builder and the exported apps in English or Spanish, on a phone, with a keyboard only or with a screen reader, checked automatically against WCAG 2.2 AA. Coordinators can see and resend messages that failed to deliver, and contributors can add new field types, views and actions through a reviewed extension kit.
+### Target for December 2031 — exchange a design between independent implementations without a central service.
 
-### Q4, September to November: ten ready-made apps and version 1.0
+- The project file format is published as an open standard with at least two independent implementations that pass the same conformance suite.
+- An app built in 2027 opens, upgrades and runs in 2031 without losing a record.
+- Networks of food banks, tenant unions or clinics exchange data between their own apps in the shared open format, with no central service.
+- A non-technical organizer goes from an idea to a running, accessible, bilingual app their group owns in one afternoon.
+- Most maintainers of the project come from the organizations that use it.
 
-By the end of November an organizer can pick one of ten or more ready-made apps (pantry inventory, event RSVPs, facility repairs, expense approvals, membership renewals and more), adapt it in under 15 minutes and run it for years with step-by-step hosting guides. Version 1.0 is tested with 100,000 records and 100 people using it at once, passes a security review and produces exports that anyone can rebuild and verify.
-
-## 3 years (December 2029)
-
-Patchwork Studio is the usual way a community group gets the software it needs without renting it. More than a hundred ready-made apps, written and maintained by organizers and contributors, cover intake, scheduling, lending, inventory, membership, small grants and emergency response. Apps work fully offline on a laptop in a shelter or a rural hall and move to the group's own server with one command when they grow. The builder and apps work in English, Spanish, Portuguese and French and meet accessibility standards out of the box. An app built in 2027 still opens, upgrades and runs in 2029 without losing a record, and a group can hand a working app to a sister organization as a single folder.
-
-## 5 years (December 2031)
-
-The project file format is an open, documented standard with more than one independent implementation, so community apps outlive any single tool, including this one. Thousands of groups run apps they fully own on hardware that costs less than one month of a typical software subscription. Networks of food banks, tenant unions or clinics share the same app designs and exchange data in the same open format without any central service in the middle. Many of the people who maintain Patchwork Studio come from the organizations that use it, and a non-technical organizer anywhere can go from an idea to a running, accessible, bilingual app their group owns in an afternoon.
-
-## What we will not build
-
-- Arbitrary code inside project files, or plugins loaded at runtime from the internet.
-- Cloud sync, a hosted Patchwork builder or runtime, multi-tenant hosting, or automatic deployment to hosting providers.
-- An extension marketplace, or native mobile packaging.
-
-(`owner: 2026-12-08-patchwork-studio-patchwork-studio-out-of-scope-c12d3c`)
-
-From v0.1 we do build: SQLite by default and an external Postgres option behind one storage contract, signed outbound webhooks that refuse private addresses, and local coordinator login.
-
-## How quests and waves work
-
-Each two-week wave has a name and one sentence saying what is true once it is done. Each quest inside it has a goal, concrete work, checkable acceptance criteria, the paths it may change and the command that proves it. Quests list the quests they depend on; build only on merged work. Earlier, larger quests (`PS-Q02` to `PS-Q10`) were split into the quarter's 52 quests across six waves and are marked `superseded` in the catalog. `PS-Q11` (safe live upgrades) and `PS-Q12` (backups and exports) remain planned for Q2.
-
-## Completion evidence
-
-A wave or quest is complete only when its acceptance criteria are shown in the repository, CI passes and the pull request is reviewed and merged. Documentation and local claims alone are never evidence.
+The project stays local-first. Project files cannot execute code. Extensions require source review at build time. Hosted services, cloud sync, multi-tenancy, automatic deployment, a plugin marketplace and native mobile packages remain outside scope. See the [structured roadmap](tanduna/roadmap.json).
