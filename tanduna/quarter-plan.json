@@ -67,7 +67,10 @@
           "id": "PS-Q98",
           "tandunaTaskId": "tsk_498ed95a3e3a1f88d80b50167dcb6a9b"
         }
-      ]
+      ],
+      "publicationId": "tpub_9f3fa49fecca26055312e31b15c0682f",
+      "waveId": "wave_5a9cbe97183e5cd6ee1fe0952b0281b7",
+      "publishedName": "Wave 1 · Dec 8–21: Project files and rules you can trust"
     },
     {
       "key": "W2",
@@ -104,7 +107,10 @@
           "id": "PS-Q99",
           "tandunaTaskId": "tsk_39984a5156e697b3edadf088ad0235bd"
         }
-      ]
+      ],
+      "publicationId": "tpub_9f3fa49fecca26055312e31b15c0682f",
+      "waveId": "wave_a146f833b987a452333ccc65e99c475a",
+      "publishedName": "Wave 2 · Dec 22–Jan 4: Data safe on your own computer"
     },
     {
       "key": "W3",
@@ -141,7 +147,10 @@
           "id": "PS-Q97",
           "tandunaTaskId": "tsk_10bacc011d6537ffe45ea3f5ccfef50a"
         }
-      ]
+      ],
+      "publicationId": "tpub_9f3fa49fecca26055312e31b15c0682f",
+      "waveId": "wave_e8608f80bb15f37bc3a2e1e2eade517a",
+      "publishedName": "Wave 3 · Jan 5–18: Your own Postgres, waitlists and imports"
     },
     {
       "key": "W4",
@@ -178,7 +187,10 @@
           "id": "PS-Q82",
           "tandunaTaskId": "tsk_8e7248e5d95acdb834efa8a3874fae78"
         }
-      ]
+      ],
+      "publicationId": "tpub_9f3fa49fecca26055312e31b15c0682f",
+      "waveId": "wave_0a67e4c39cf5bd02927bc280f8d498c5",
+      "publishedName": "Wave 4 · Jan 19–Feb 1: Sign-up page, messages out, two languages"
     },
     {
       "key": "W5",
@@ -235,7 +247,10 @@
           "id": "PS-Q85",
           "tandunaTaskId": "tsk_b6e22fc13886dcf5d2193cb04bd8b067"
         }
-      ]
+      ],
+      "publicationId": "tpub_9f3fa49fecca26055312e31b15c0682f",
+      "waveId": "wave_af48c12cb21c1885c4a91178b5ee92e5",
+      "publishedName": "Wave 5 · Feb 2–15: Coordinators at work, builder begins"
     },
     {
       "key": "W6",
@@ -320,7 +335,10 @@
           "id": "PS-Q100",
           "tandunaTaskId": "tsk_21824dcc0a7f402c9a56b68758cd1649"
         }
-      ]
+      ],
+      "publicationId": "tpub_9f3fa49fecca26055312e31b15c0682f",
+      "waveId": "wave_0fd48eae387739e07be910dfe8a4d19f",
+      "publishedName": "Wave 6 · Feb 16–Mar 1: Take your app home"
     },
     {
       "key": "Q2",
@@ -337,11 +355,15 @@
           "id": "PS-Q12",
           "tandunaTaskId": "tsk_282e9819a94cfdb855ded512dd651d58"
         }
-      ]
+      ],
+      "publicationId": "tpub_febef718ba57e255603b33d657c032ac",
+      "waveId": "wave_8cf61096b5caee28f460ff299456f24e",
+      "publishedName": "Q2 live-data safety"
     }
   ],
   "notes": [
     "Original planning and draft IDs remain in Git history at fd0b5aba. Never submit those drafts as replacements.",
-    "Use quests.json for criteria and dependencies. The proposed edges are documented in docs/quests.md."
+    "Use quests.json for criteria and dependencies. The proposed edges are documented in docs/quests.md.",
+    "publishedPlan identifies the original publication. Each wave carries its own publication ID and original name. Proposed demo names leave membership unchanged."
   ]
 }

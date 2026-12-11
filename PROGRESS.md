@@ -4,6 +4,11 @@ At [fd0b5aba](https://github.com/thepianistdirector/patchwork-studio/commit/fd0b
 
 [Draft #17](https://github.com/thepianistdirector/patchwork-studio/pull/17#issuecomment-7519786415) contains prior work on the replaced PS-Q02. Check unsupported events, long chains and missing URL hosts before reusing it. The current scope is [#21](https://github.com/thepianistdirector/patchwork-studio/issues/21). Check [open PRs](https://github.com/thepianistdirector/patchwork-studio/pulls) before claiming work.
 
+## Try the drafts separately
+
+- [#111](https://github.com/thepianistdirector/patchwork-studio/pull/111) adapts #17 for PS-Q13. The example and validation suite passed 70 local tests. A Tanduna claim remains unverified.
+- [#113](https://github.com/thepianistdirector/patchwork-studio/pull/113) is a separate [executable example](https://github.com/thepianistdirector/patchwork-studio/blob/b1a26f93eac958b075a4d5fac058ed81421e5403/examples/lending-desk/README.md) for [#112](https://github.com/thepianistdirector/patchwork-studio/issues/112). Two local browser tests exercise the single-tab handoff. It does not satisfy PS-Q92 or prove shared database behavior.
+
 ## Why the numbers differ
 
 The [public project](https://tanduna.com/projects/patchwork-studio) showed 0 of 58 current quests complete and nine replaced on December 11. No active quest showed a claimant. Q01 predates that counter. The story still describes eight waves and the old repository plan listed 52 tasks. The linked issues and individual public briefs agree on **56 tasks across six Q1 waves, plus two Q2 tasks**. Three displayed as available. Only Q13 has its prerequisites on main. See [the dependency repairs](docs/quests.md#proposed-dependency-repairs).

@@ -2,7 +2,9 @@
 
 **Build a small app your group can keep.** Imagine a library with one sewing machine and two borrowers. A volunteer picks the fields, tries the checkout form and takes home readable source. When the next volunteer wants a different label, they can edit the app without opening Studio.
 
-**Today on main** you can check the structure of an app design, find an invalid field and fix it. The visual editor, saved loans and standalone export are goals. There is no release. [Try the library exercise](docs/lending.md) · [Check progress](PROGRESS.md) · [Find work on Tanduna](https://tanduna.com/projects/patchwork-studio)
+**[Try the working lending desk](https://github.com/thepianistdirector/patchwork-studio/blob/b1a26f93eac958b075a4d5fac058ed81421e5403/examples/lending-desk/README.md)** in [draft #113](https://github.com/thepianistdirector/patchwork-studio/pull/113). Set the borrower label, include notes, correct a blank checkout and export a standalone HTML file. This single-tab example stores fictional loans in the browser. Shared records and the full editor are still ahead.
+
+**On main** you can check an app design and fix a structural error. There is no release. [Library exercise](docs/lending.md) · [Progress](PROGRESS.md) · [Tanduna](https://tanduna.com/projects/patchwork-studio)
 
 ## Try a broken checkout form
 
@@ -22,7 +24,7 @@ Expect an error at `/tables/0/fields/0/required` followed by `OK: Tool library`.
 
 Our first release target is a volunteer signup desk. The last seat and the last sewing machine share the same question. What happens when two people ask for the same thing?
 
-Start with [PS-Q13 · #21](https://github.com/thepianistdirector/patchwork-studio/issues/21). Compare the [parked validator](https://github.com/thepianistdirector/patchwork-studio/pull/17) with the latest open PRs before editing. Change one form field ID to a missing ID. A useful regression test checks the exact path, then restores the ID and expects no errors. Coordinate on the issue first.
+A useful first contribution is to reproduce [PS-Q13 · #21](https://github.com/thepianistdirector/patchwork-studio/issues/21) on [draft #111](https://github.com/thepianistdirector/patchwork-studio/pull/111). Change one form field ID to a missing ID. Check whether the diagnostic points to the exact field, then restore the ID. Report any confusing wording with the failing path. Coordinate on the issue before opening a competing implementation.
 
 [Contribution guide](CONTRIBUTING.md) · [Quest guide](docs/quests.md) · [Roadmap](ROADMAP.md) · [AGPL-3.0-only](LICENSE)
 
