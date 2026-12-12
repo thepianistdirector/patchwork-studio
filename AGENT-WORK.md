@@ -28,6 +28,12 @@ If a required field is unclear or a prerequisite is unmerged, surface the gap on
 
 Use precise states: **planned**, **implemented**, **checked locally**, **reviewed**, **merged**, and **released** mean different things. A generated file is not a passing build. A local passing test is not a merged contribution. A merged contribution is not a release.
 
+## Review identity
+
+For current OpenAI work, use exactly `gpt-6.3-astra` at high effort or higher. Record the actual author and model in `Built-by`. Keep earlier attributions unchanged. An older identifier or a generic GPT label cannot establish current eligibility.
+
+Use the [family map](.github/review-models.json) to distinguish independent reviewers. A same-family review cannot approve its own family's work. Verify the author, reviewer identity, effort and exact current head SHA separately. The map alone grants no approval.
+
 ## Pull-request handoff template
 
 ```markdown
