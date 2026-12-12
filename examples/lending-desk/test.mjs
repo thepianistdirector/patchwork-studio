@@ -191,3 +191,31 @@ test("invalid or unsaved designs cannot keep lending through the old preview", a
   await button(preview, "Check out").click();
   assert.match(await storage(), /Cordless drill.*Ash/);
 });
+
+test("keeps a damaged saved design byte-for-byte until a valid copy is restored", async t => {
+  const root = await mkdtemp(join(tmpdir(), "desk-"));
+  const file = join(root, "editor.html");
+  execFileSync(process.execPath, ["build.mjs", file], { cwd: import.meta.dirname });
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM });
+  t.after(() => browser.close());
+  const page = await browser.newPage();
+  page.setDefaultTimeout(3000);
+  await page.goto((await serve(t, file)).url);
+  const key = "patchwork:desk:design:1";
+  const good = { name: "Local", borrower: "Member", items: ["Saw"], notes: false, due: true };
+  for (const broken of [{items:["Saw"]}, null, {...good, name: 1}, {...good, borrower: ""},
+    {...good, items: [null]}, {...good, items: ["Saw", "saw"]}, {...good, items: []},
+    {...good, notes: "false"}, {...good, due: null}, {...good, items: ["Saw\nDrill"]}]) {
+    const raw = JSON.stringify(broken);
+    await page.evaluate(([k, v]) => localStorage.setItem(k, v), [key, raw]);
+    await page.reload();
+    assert.equal(await page.evaluate(k => localStorage.getItem(k), key), raw);
+    assert.match(await page.getByRole("alert").innerText(), /Cannot open/);
+    assert(await button(page, "Export HTML").isDisabled());
+    assert.equal(await page.locator("iframe").count(), 0);
+  }
+  await page.evaluate(([k, v]) => localStorage.setItem(k, v), [key, JSON.stringify(good)]);
+  await page.reload();
+  assert.equal(await label(page, "Desk name").inputValue(), "Local");
+  assert(await button(page, "Export HTML").isEnabled());
+});

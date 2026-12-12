@@ -64,7 +64,7 @@ function source(design, preview) {
   return template.replace("DESIGN_JSON", () => data);
 }
 
-function refresh() {
+function refresh(save = true) {
   const design = {
     name: byId("name").value.trim(),
     borrower: byId("borrower").value.trim(),
@@ -87,7 +87,7 @@ function refresh() {
     return;
   }
   try {
-    localStorage.setItem(key, JSON.stringify(design));
+    if (save) localStorage.setItem(key, JSON.stringify(design));
   } catch {
     error.textContent = "Cannot save the design. Allow local storage and try again.";
     return;
@@ -106,18 +106,34 @@ function refresh() {
   };
 }
 
+function savedDesign() {
+  const raw = localStorage.getItem(key);
+  if (raw === null) return initial;
+  const value = JSON.parse(raw);
+  const text = item => typeof item === "string" && item.trim() !== "" && !/[\r\n]/.test(item);
+  if (!value || !text(value.name) || value.name.length > 70 ||
+      !text(value.borrower) || value.borrower.length > 40 ||
+      typeof value.notes !== "boolean" || typeof value.due !== "boolean" ||
+      !Array.isArray(value.items) || !value.items.length || !value.items.every(text) ||
+      new Set(value.items.map(item => item.trim().toLowerCase())).size !== value.items.length) {
+    throw Error("Invalid saved design.");
+  }
+  return value;
+}
+
 try {
-  const design = JSON.parse(localStorage.getItem(key)) ?? initial;
+  const design = savedDesign();
   byId("name").value = design.name;
   byId("items").value = design.items.join("\n");
   byId("borrower").value = design.borrower;
   byId("notes").checked = design.notes;
   byId("due").checked = design.due;
-  document.querySelector("main").addEventListener("input", refresh);
-  refresh();
+  document.querySelector("main").addEventListener("input", () => refresh());
+  refresh(false);
 } catch {
   button.disabled = true;
-  error.textContent = "Cannot open the saved design. Check browser storage before continuing.";
+  frame.remove();
+  error.textContent = "Cannot open the saved design. Restore a valid copy in browser storage and reload.";
 }
 </script>
 </html>
