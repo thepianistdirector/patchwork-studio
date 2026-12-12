@@ -1,0 +1,13 @@
+{
+  "original": "shelf",
+  "donor": {
+    "format": "desk-design/1",
+    "target": "12345678-1234-4234-a234-000000000000",
+    "revision": 4,
+    "membersOnly": false,
+    "returnMode": "inspect"
+  },
+  "include": [
+    "returnMode"
+  ]
+}
