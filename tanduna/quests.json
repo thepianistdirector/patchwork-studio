@@ -785,14 +785,14 @@
       "work": [
         "Create `packages/import` with `planCsvImport(project, tableId, csvText, mapping)` returning the records to create and a list of problems (row, column, plain-language reason) using the core codecs and form rules.",
         "Support column mapping by header name, UTF-8 with or without BOM, comma and semicolon separators, and quoted fields.",
-        "Add `applyCsvImport(storage, plan)` that writes all records in one transaction or none.",
+        "Apply a confirmed plan with applyCsvImport(storage, plan) in one transaction. Block application until a separately approved storage contract provides atomic batch creation. Q27 exposes only individual creates. Keep preview read-only.",
         "Ship a sample volunteer CSV with deliberate errors in the test fixtures and tests for each kind of problem."
       ],
-      "exclusions": "No CSV download or live imports.",
+      "exclusions": "No CSV download, live imports or adapter changes. Block writes until storage supports atomic batches.",
       "acceptance_criteria": [
         "Importing the sample CSV creates the expected shifts and sign-ups.",
         "Invalid rows are reported with row number and plain-language reason, and nothing is saved until the organizer confirms.",
-        "Import is all-or-nothing: a failure leaves the database unchanged."
+        "Import is all-or-nothing. Fail the second write of a valid, confirmed batch during persistence. After reopening, compare all records and history with the original snapshot. Neither may have changed."
       ],
       "scope_paths": [
         "packages/import/**",
@@ -950,6 +950,7 @@
         "Send security headers on every response (Content-Security-Policy `default-src 'self'`, `X-Content-Type-Options`, `Referrer-Policy`).",
         "Serve each anonymous form at /f/<formId> with fields in form order. List shifts with places and show full shifts as unavailable. Only a full, open shift with waitlisting explicitly enabled can offer a separate queue action.",
         "On POST, run `validateSubmission`, save through `storage.create` with a request key from a hidden field, and show a thank-you page; on errors re-render with messages and kept values.",
+        "For a separate queue request, validate the submission and use Q65’s confirmSignup transition with a request key. Require one storage transaction for creation and queue placement. Return waitlisted without a seat. If the shift closes or a seat opens during submission, stop for a fresh choice. Keep this action disabled until the project flag and atomic operation are approved.",
         "Queue the `signup.created` webhook through the outbox."
       ],
       "exclusions": "No coordinator sessions or external exposure.",
@@ -959,7 +960,8 @@
         "Default binding is 127.0.0.1 (test included) and every response has the security headers.",
         "Tests submit a valid signup and find it in storage, and submit invalid data and get the field messages.",
         "A full shift cannot be chosen for a seat. A closed shift or a full shift without waitlisting offers no queue action. With waitlisting enabled on an open full shift, a separate action may request a waitlist place only.",
-        "The page passes an automated check that every input has a label (parse the HTML in the test)."
+        "The page passes an automated check that every input has a label (parse the HTML in the test).",
+        "Submit the same queue request twice for a full open shift. Verify one waitlisted signup and unchanged occupancy. Fail placement after creation and verify no partial signup or outbox entry."
       ],
       "scope_paths": [
         "packages/runtime-server/**",
@@ -970,7 +972,8 @@
         "PS-Q13",
         "PS-Q40",
         "PS-Q20",
-        "PS-Q30"
+        "PS-Q30",
+        "PS-Q65"
       ],
       "test_command": "pnpm install --frozen-lockfile && pnpm --filter @patchwork-studio/runtime-server... test",
       "expected_deliverable": "PR against main for #51 with tests, exact command output, assistance disclosure and size justification if over budget.",
@@ -1419,7 +1422,7 @@
       "objective": "An organizer can add coordinators who may only view, may confirm, or may change the app's settings.",
       "first_step": "Send a direct confirmation as a viewer and assert denial before any write.",
       "work": [
-        "Add coordinator roles viewer, confirmer and admin to the coordinator account store and the create-coordinator command.",
+        "Add viewer, confirmer and admin roles to the account store. Provide one role-aware create-coordinator operation in the runtime for the admin screen and the Q56 command. Keep the exporter entry point in Q56.",
         "Enforce roles on every server route with one central check; write a route-by-role matrix test.",
         "Add an admin screen to add, change and remove coordinators; removing one ends their sessions at once."
       ],
@@ -1427,7 +1430,8 @@
       "acceptance_criteria": [
         "Three roles (viewer, confirmer, admin) are enforced on every server route.",
         "A role matrix test covers every route and role.",
-        "Removing a coordinator ends their sessions immediately."
+        "Removing a coordinator ends their sessions immediately.",
+        "Create each supported role through the shared runtime operation. An unknown role leaves the account store unchanged."
       ],
       "scope_paths": [
         "packages/runtime-server/**",
@@ -1637,13 +1641,13 @@
       "first_step": "Advance a fake clock across a restart and inspect the durable send key and receiver log.",
       "work": [
         "Add reminder rules to the project file: event name, date field and offset (for example 24 hours before the shift).",
-        "Add a scheduler in the runtime that sends each reminder exactly once, recording sends in storage so restarts do not resend.",
+        "Persist one stable reminder ID per scheduled occurrence before dispatch. Reuse it on every attempt. A cooperating receiver must durably deduplicate that ID with its effect. Persist acknowledgement before marking the reminder complete.",
         "Send reminders through the same signing and private-network guard as other webhooks; test with a fake clock."
       ],
-      "exclusions": "No external scheduler. Document the crash window before asserting exactly-once delivery.",
+      "exclusions": "No external scheduler. Block completion pending agreement on receiver deduplication. Never promise one transport attempt across crashes.",
       "acceptance_criteria": [
         "Reminder rules are declared in the project file (offset before a date field).",
-        "Each reminder is sent once, even after restarts.",
+        "Verify exactly one visible reminder per occurrence at a deduplicating test receiver. Stop before dispatch and again after receiver acceptance but before local acknowledgement. Restart after each interruption and require one effect, eventual completion and the same ID across retries. Count transport attempts separately.",
         "Reminders use the same signing and private-network guard as other webhooks."
       ],
       "scope_paths": [
@@ -1715,12 +1719,12 @@
       "tanduna_id": "tsk_35537fd3f9c2d78400aca2752270eacb",
       "line_budget": 1500,
       "objective": "Organizers export their app as one folder that runs with plain Node on SQLite or Postgres and includes a plain-language guide to start, back up and stop it.",
-      "first_step": "Export twice to empty folders and compare manifests. Start one copy away from the workspace.",
+      "first_step": "Export twice and compare manifests. Confirm production refuses an empty coordinator file before provisioning a fictional admin.",
       "work": [
         "Create `packages/exporter` (`@patchwork-studio/exporter`) with `exportApp(project, outDir)`: refuse when `checkProject` fails; write `project.json`, a bundled `server.mjs` (runtime-server, core, storage and webhooks bundled with esbuild into one file), `package.json` (only `pg` as an optional dependency), `LICENSE`, `NOTICE` and `manifest.json` (file list with SHA-256 and the Patchwork version).",
         "Exporting the same project twice gives byte-identical files.",
         "Exported `server.mjs` reads `PATCHWORK_STORAGE` (`sqlite` default or `postgres`), `PATCHWORK_SQLITE_PATH` (default `./data/app.sqlite`), `PATCHWORK_POSTGRES_URL`, `PATCHWORK_HOST`, `PATCHWORK_PORT`, `PATCHWORK_COORDINATORS_FILE` and webhook secret variables, migrates storage and starts in production mode.",
-        "Add `node server.mjs create-coordinator <username>` that reads a password from stdin and writes the hash file.",
+        "Expose Q70’s runtime operation through node server.mjs create-coordinator <username> with role selection. Read the password from stdin and write the hash file. Permit local provisioning before production startup. Document the command in OPERATIONS.md.",
         "Generate `OPERATIONS.md` in the export from a template filled with the project's name, tables, forms and webhook list.",
         "Cover: start and stop, settings, where the SQLite file lives, backup by copying the file while stopped, using Postgres, adding a coordinator, and updating later."
       ],
@@ -1729,7 +1733,7 @@
         "A test exports the volunteer example and checks every file in the manifest with its hash.",
         "Two exports are byte-identical (test included).",
         "A broken project produces no folder and returns the diagnostics.",
-        "A test exports the example into a temp folder outside the workspace, runs `node server.mjs` and gets 200 from `/healthz` and the signup page.",
+        "Outside the workspace, node server.mjs must refuse empty coordinator configuration before listening. Use the documented create-coordinator command to provision a fictional admin. Then require HTTP 200 from /healthz and the signup page.",
         "The same test passes with Postgres when `PATCHWORK_TEST_POSTGRES_URL` is set.",
         "The exported folder runs without access to the workspace's `node_modules` (test runs it from a copied folder).",
         "A test checks the guide mentions every setting the server reads.",
@@ -1742,7 +1746,8 @@
       ],
       "depends_on": [
         "PS-Q47",
-        "PS-Q36"
+        "PS-Q36",
+        "PS-Q70"
       ],
       "test_command": "pnpm install --frozen-lockfile && pnpm --filter @patchwork-studio/exporter... test",
       "expected_deliverable": "PR against main for #64 with tests, exact command output, assistance disclosure and size justification if over budget.",
@@ -2413,16 +2418,16 @@
       "tanduna_id": "tsk_6fd0735b5e9ecd86acf32669b09a2a32",
       "line_budget": 1200,
       "objective": "Food banks track stock, expiry dates and distributions in an app they own.",
-      "first_step": "Import a near-expiry batch and verify low-stock and expiry lists against a fixed date.",
+      "first_step": "Compare quantities 4 and 5 and expiries today, in seven days and in eight days against a fixed local date.",
       "work": [
         "Create `templates/pantry-inventory` as a workspace package: items, stock movements, expiry dates and distributions.",
         "Include low-stock and expiring-soon lists and a sample stock CSV that imports cleanly.",
         "Add checker and parity tests and a one-page guide."
       ],
-      "exclusions": "No purchasing workflow or real stock records.",
+      "exclusions": "No purchasing or real stock. Block the lists until shared numeric thresholds and relative date filters exist.",
       "acceptance_criteria": [
         "The template passes the checker and the parity suite.",
-        "Low-stock and expiring-soon lists are included.",
+        "In preview and export, show quantities below five and expiry dates from today through day seven inclusive in the project time zone. Exclude quantity five, yesterday and day eight. Use the shared evaluator for both lists.",
         "CSV import of an existing stock sheet works with the sample file."
       ],
       "scope_paths": [

@@ -33,3 +33,13 @@ test("list benchmarks and privacy checks have their required contracts", () => {
   assert(needs("PS-Q71").includes("PS-Q33"));
   assert(needs("PS-Q71").includes("PS-Q68"));
 });
+
+test("public waitlisting follows the storage transition and role-aware exports follow the runtime", () => {
+  const guide = readFileSync("docs/quests.md", "utf8");
+  for (const [id, dep] of [["PS-Q43", "PS-Q65"], ["PS-Q56", "PS-Q70"]]) {
+    const quest = catalog.quests.find(q => q.id === id);
+    assert(quest.depends_on.includes(dep), id + " needs " + dep);
+    const row = guide.split("\n").find(line => line.startsWith("| [" + id.slice(3) + "]"));
+    assert.equal(row.split("|")[3].trim(), quest.depends_on.map(key => key.slice(3)).join(", "));
+  }
+});

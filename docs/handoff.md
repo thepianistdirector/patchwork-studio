@@ -6,10 +6,10 @@ A neighborhood library lends a sewing machine to members. A workshop across town
 
 Use Node 24 LTS, Corepack with the pinned pnpm version, Git, tar and Bash on a private machine. Use fictional data throughout. These examples have no user accounts. Both counters must use the same local database. You can stop after the first exercise. The others need neither an AI account nor MCP.
 
-Start in a new directory. This checks out only Patchwork Studio. The commands extract three specific revisions into separate folders. Review the drafts before running their code. Keep this shell open so the paths remain available. Stop on any error. The commands fetch explicit review refs and check that each pinned revision is still in its history.
+Use a dedicated Bash shell in a new directory. These commands exit that shell on failure. This checks out only Patchwork Studio. The commands extract three specific revisions into separate folders. Review the drafts before running their code. Keep this shell open so the paths remain available. Stop on any error. The commands fetch explicit review refs and check that each pinned revision is still in its history.
 
 ```bash
-set -o pipefail
+set -e -o pipefail
 git clone https://github.com/thepianistdirector/patchwork-studio.git studio
 cd studio
 lab=$(mktemp -d)
@@ -20,7 +20,7 @@ prepare() {
     git archive "$2" | tar -xf - -C "$lab/$1" &&
     (cd "$lab/$1" && corepack pnpm install --frozen-lockfile && corepack pnpm build)
 }
-prepare editor df8fed4be580398da9a07e84977dac0b00035415 117
+prepare editor ced4539783b2a21773db124ded5acd6246472423 117 || exit 1
 node "$lab/editor/packages/desk/dist/editor.js" "$lab/desk"
 ```
 
@@ -40,7 +40,7 @@ Open the new address twice. At **Library**, try checking out the sewing machine 
 ### 2. Share a rule and resolve a conflict
 
 ```bash
-prepare exchange fe8bf6cfb7d83453e3e289f839185c6b62c031d3 118
+prepare exchange 90378ec92432350cf6955408fea659cede709f98 118 || exit 1
 echo "$lab/exchange/packages/desk-tools/dist/review.html"
 node "$lab/desk/app.js"
 ```
@@ -59,7 +59,7 @@ Open [the review page · #118](https://github.com/thepianistdirector/patchwork-s
 Use a private filesystem that supports hard links. The [recovery tool · #119](https://github.com/thepianistdirector/patchwork-studio/pull/119) briefly stages plaintext and supports SQLite files up to 64 MiB. Use a unique test passphrase and keep it separately. Turn off shell tracing. Stop on any error and preserve the original.
 
 ```bash
-prepare recovery 54bc5452eec2273ff2631858c7e63a161d1a66b6 119
+prepare recovery 54bc5452eec2273ff2631858c7e63a161d1a66b6 119 || exit 1
 tool="$lab/recovery/packages/sqlite-rehearsal/dist/cli.js"
 cp -R "$lab/desk" "$lab/before-upgrade"
 node "$lab/desk/app.js" upgrade
@@ -115,6 +115,8 @@ node docs/check-handoff.mjs "$lab"
 Expect two confirmations. First, a restored copy with the same target and revision but a different rule refuses the old proposal at preview and application. Second, the offline replay agrees with the SQLite desk for all three return rules.
 
 ## Work that can be reviewed independently
+
+The editor and review page exchange desk-change/2 proposals. Test the pair together whenever either revision changes. Keep recovery checks tied to the desk that produced the database.
 
 The three issues below use the merged TypeScript workspace. They are separate from the published v1 milestones. Each issue limits its own paths and lists the checks to run. From the corresponding extracted repository root run `pnpm install --frozen-lockfile` before the focused check.
 

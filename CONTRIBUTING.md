@@ -19,7 +19,7 @@ Start with the [library exercise](docs/lending.md). Then try one failing case fr
    - Summarizes the problem and solution concisely.
    - Lists the exact commands run and observed pass/fail/not-run outcomes.
    - Discloses any coding-agent assistance and what you personally verified.
-6. Keep work in draft until the current head passes CI and receives independent Opus 5.5 and Gemini 4 Neon approvals. Maintainers check acceptance and approve before merge.
+6. Keep work in draft until CI and two independent approvals cover the exact current head. For OpenAI-authored work, require Opus 5.5 and Gemini 4 Neon. For other authors, verify the two eligible reviewer families under the trusted base policy before proceeding. Exclude the author’s family and count each reviewer family once. If identity, effort or eligibility cannot be verified, keep the draft blocked. Maintainers check acceptance and approve before merge.
 
 ## Working with Coding Agents
 
