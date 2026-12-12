@@ -18,11 +18,15 @@
 
 ## Check a field in a development checkout
 
-Use the documentation branch for this example. The file is absent from the current main branch. Use Node.js 24 LTS and Corepack for the pnpm version pinned in [package.json](package.json). CI also targets Node 22. From a new directory, run the following commands.
+Use Node.js 24 LTS and Corepack for the pnpm version pinned in [package.json](package.json). CI also targets Node 22. From a new directory, run the following commands.
 
 ```sh
-git clone --branch docs/ownership-roadmap https://github.com/thepianistdirector/patchwork-studio.git
+git clone --branch main https://github.com/thepianistdirector/patchwork-studio.git
 cd patchwork-studio
+# Before the documentation lands on main, use its review ref in this fresh clone.
+if [ ! -f docs/check-loan.mjs ]; then
+  git fetch --no-tags origin refs/pull/110/head && git switch --detach FETCH_HEAD
+fi
 corepack pnpm install --frozen-lockfile
 corepack pnpm build
 node docs/check-loan.mjs

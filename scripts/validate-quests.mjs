@@ -38,7 +38,19 @@ if (typeof data !== "object" || data === null || Array.isArray(data)) {
   const waveIds = new Set();
   const taskIds = new Set();
   const issues = new Set();
-  const plan = JSON.parse(readFileSync("tanduna/quarter-plan.json", "utf8"));
+  const planPath = resolve(process.cwd(), "tanduna/quarter-plan.json");
+  let plan;
+  try {
+    plan = JSON.parse(readFileSync(planPath, "utf8"));
+  } catch (error) {
+    errors.push(`Cannot read quarter-plan.json: ${error.message}`);
+  }
+  if (!Array.isArray(plan?.waves) || plan.waves.some(wave =>
+    typeof wave?.key !== "string" || !Array.isArray(wave.quests) ||
+    wave.quests.some(q => typeof q?.id !== "string" || typeof q.tandunaTaskId !== "string"))) {
+    errors.push("Quarter plan needs waves with keys and published quest lists.");
+    plan = { waves: [] };
+  }
   if (plan.project !== data.project || plan.waves.length !== data.waves?.length) {
     errors.push("The quarter plan and catalog must cover the same project and waves.");
   }
@@ -87,9 +99,10 @@ if (typeof data !== "object" || data === null || Array.isArray(data)) {
           errors.push(prefix + " needs a unique GitHub issue.");
         }
         issues.add(quest.issue);
-        if (!quest.first_step?.trim() || !quest.exclusions?.trim() ||
+        if (typeof quest.first_step !== "string" || !quest.first_step.trim() ||
+            typeof quest.exclusions !== "string" || !quest.exclusions.trim() ||
             !Number.isInteger(quest.line_budget) || quest.line_budget <= 0 ||
-            !quest.test_command?.startsWith("pnpm install --frozen-lockfile && ")) {
+            typeof quest.test_command !== "string" || !quest.test_command.startsWith("pnpm install --frozen-lockfile && ")) {
           errors.push(prefix + " needs a first step, exclusions, published budget and proof commands.");
         }
       }
@@ -166,7 +179,7 @@ if (typeof data !== "object" || data === null || Array.isArray(data)) {
     }
 
     for (const wave of plan.waves) {
-      const source = data.waves.find(w => w.id === wave.key);
+      const source = Array.isArray(data.waves) && data.waves.find(w => w?.id === wave.key);
       if (!source || source.name !== wave.name || source.done_when !== wave.goal ||
           wave.quests.some(q => !taskIds.has(q.tandunaTaskId))) {
         errors.push("Quarter plan drift in " + wave.key);

@@ -6,20 +6,20 @@ At [fd0b5aba](https://github.com/thepianistdirector/patchwork-studio/commit/fd0b
 
 ## Try the drafts separately
 
-- [#111](https://github.com/thepianistdirector/patchwork-studio/pull/111) adapts #17 for PS-Q13. The example and validation suite passed 70 local tests. Gauntlet reports `no_claim`. Leave this draft blocked and preserve its review history.
-- [#113](https://github.com/thepianistdirector/patchwork-studio/pull/113) is a separate [executable example](https://github.com/thepianistdirector/patchwork-studio/blob/b1a26f93eac958b075a4d5fac058ed81421e5403/examples/lending-desk/README.md) for [#112](https://github.com/thepianistdirector/patchwork-studio/issues/112). Two local browser tests exercise the single-tab handoff. It does not satisfy PS-Q92 or prove shared database behavior.
+- [#111](https://github.com/thepianistdirector/patchwork-studio/pull/111) adapts #17 for PS-Q13. The implementations overlap. Review the expanded Q13 work in #111 on its own. Preserve #17 and its authorship. Check Gauntlet and independent reviews on the current head.
+- [#113](https://github.com/thepianistdirector/patchwork-studio/pull/113) is a separate [executable example](https://github.com/thepianistdirector/patchwork-studio/blob/7a301a0262a195fd773b2900715b544384ba548f/examples/lending-desk/README.md) for [#112](https://github.com/thepianistdirector/patchwork-studio/issues/112). Two local browser tests exercise the single-tab handoff. It does not satisfy PS-Q92 or prove shared database behavior.
 - [#117](https://github.com/thepianistdirector/patchwork-studio/pull/117) imports a sheet and exports editable Node source. The two counters work on one SQLite file. Operators attest membership locally.
 - [#118](https://github.com/thepianistdirector/patchwork-studio/pull/118) compares two edited rules against a common baseline. It exports a selected rule and instructions without records. A local suggestion is optional.
 - [#119](https://github.com/thepianistdirector/patchwork-studio/pull/119) protects a small SQLite snapshot and compares the restored database with the original before use.
 
 ### Local rehearsal
 
-At the [three pinned revisions](docs/handoff.md), a temporary workspace passed 35 tests including the eight baseline checks. Two separate Chromium tests covered the desk and offline exchange. In a separate replay, two Node processes attempted the same loan. One succeeded. A stale rule patch failed. After the upgrade, a wrong passphrase left no database. The correct restore matched the original tables. The copied app started with a new heading, refused another checkout, accepted a return and rejected an older ticket after a new loan.
+The [pinned checks](docs/handoff.md#repeat-the-checks) cover the two-process race, replay and archive recovery. A separate local Chromium exercise used the editor, changed a heading, refused a duplicate checkout and rejected an old ticket after a new loan. Run the [operator walkthrough](docs/handoff.md) to repeat it. Browser exercises are separate from the repository CI job.
 
 This was one machine with fictional data. No draft is a release, evidence of user timing, a production migration or a demonstration of v1 parity. The checks do not complete any Tanduna quest.
 
 ## Why the numbers differ
 
-The [public project](https://tanduna.com/projects/patchwork-studio) showed 0 of 58 current quests complete and nine replaced on December 11. No active quest showed a claimant. Q01 predates that counter. The story still describes eight waves and the old repository plan listed 52 tasks. The linked issues and individual public briefs agree on **56 tasks across six Q1 waves, plus two Q2 tasks**. Three displayed as available. Only Q13 has its prerequisites on main. See [the dependency repairs](docs/quests.md#proposed-dependency-repairs).
+The [public project](https://tanduna.com/projects/patchwork-studio) lists 56 first-quarter quests across six waves and two second-quarter quests. Nine earlier tasks were replaced. Q01 predates that counter. The older repository plan listed 52 tasks. Check claims and availability on the current board. An available flag does not prove that required packages have merged. See the [proposed dependency repairs](docs/quests.md#proposed-dependency-repairs).
 
 Review requires CI and independent Opus 5.5 and Gemini 4 Neon approvals on the current commit, followed by maintainer approval. Keep unverified work in draft. Only record completion after merge and a check against every criterion. Release remains a separate owner decision.

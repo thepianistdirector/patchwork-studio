@@ -743,13 +743,13 @@
       "first_step": "Queue two signups for one seat, cancel its holder and assert just the oldest advances.",
       "work": [
         "Add a `waitlisted` sign-up state to the core lifecycle, with the transitions waitlisted -> confirmed and waitlisted -> cancelled.",
-        "Make `confirmSignup` place a sign-up on the waitlist when a shift is full (when the project enables waitlists) instead of failing with FULL.",
+        "With waitlisting enabled, a full open shift accepts a queue request through confirmSignup as waitlisted, without occupying a seat. Keep FULL when disabled. A closed shift cannot accept a queue request.",
         "On cancellation of a confirmed sign-up, promote the oldest waitlisted sign-up in the same transaction, write a history entry for both changes, and return the promotion in the cancel result so the runtime can send a `signup.promoted` webhook.",
         "Add the behaviour to the shared storage contract suite so SQLite and Postgres both run it, including a 50-way concurrent cancellation test."
       ],
       "exclusions": "No runtime delivery. Resolve any missing schema support before changing files.",
       "acceptance_criteria": [
-        "Joining a full shift creates a waitlisted sign-up instead of an error.",
+        "Joining the waitlist of an open full shift creates a waitlisted signup and never grants an extra seat. Disabled waitlists and closed shifts cannot accept queue requests.",
         "A cancellation promotes exactly one waitlisted sign-up in the same transaction, on SQLite and Postgres.",
         "A concurrency test with 50 parallel cancellations never promotes more people than seats freed."
       ],
@@ -840,7 +840,8 @@
       ],
       "depends_on": [
         "PS-Q30",
-        "PS-Q36"
+        "PS-Q36",
+        "PS-Q25"
       ],
       "test_command": "pnpm install --frozen-lockfile && pnpm --filter @patchwork-studio/bench... test",
       "expected_deliverable": "PR against main for #81 with tests, exact command output, assistance disclosure and size justification if over budget.",
@@ -947,7 +948,7 @@
         "Create `packages/runtime-server` (`@patchwork-studio/runtime-server`) with `createServer({ project, storage, mode })` on `node:http`, a tiny router, `GET /healthz`, and a 404 page.",
         "Bind to `127.0.0.1` unless `host` is set explicitly; refuse to start if `checkProject` reports problems.",
         "Send security headers on every response (Content-Security-Policy `default-src 'self'`, `X-Content-Type-Options`, `Referrer-Policy`).",
-        "Serve each anonymous form at `/f/<formId>` as HTML generated from the project (fields in form order, shift choice listing shifts with seats left).",
+        "Serve each anonymous form at /f/<formId> with fields in form order. List shifts with places and show full shifts as unavailable. Only a full, open shift with waitlisting explicitly enabled can offer a separate queue action.",
         "On POST, run `validateSubmission`, save through `storage.create` with a request key from a hidden field, and show a thank-you page; on errors re-render with messages and kept values.",
         "Queue the `signup.created` webhook through the outbox."
       ],
@@ -957,7 +958,7 @@
         "A broken project makes startup fail with the diagnostics.",
         "Default binding is 127.0.0.1 (test included) and every response has the security headers.",
         "Tests submit a valid signup and find it in storage, and submit invalid data and get the field messages.",
-        "Full shifts are shown as full and cannot be chosen.",
+        "A full shift cannot be chosen for a seat. A closed shift or a full shift without waitlisting offers no queue action. With waitlisting enabled on an open full shift, a separate action may request a waitlist place only.",
         "The page passes an automated check that every input has a label (parse the HTML in the test)."
       ],
       "scope_paths": [
@@ -1376,11 +1377,12 @@
       "tanduna_id": "tsk_b9874f5b9af10d7ca52cef7ca3c63494",
       "line_budget": 600,
       "objective": "Coordinators see the full history of every sign-up (created, confirmed, cancelled, edited) with who did it and when.",
-      "first_step": "Cancel a signup and verify actor, timestamp and previous state on the history page.",
+      "first_step": "Edit a fictional email. Verify that the event is immutable and personal values can be detached without editing it.",
       "work": [
         "Make every sign-up state change and coordinator edit write one append-only history entry (actor, time, before, after).",
         "Add a coordinator history screen per sign-up and per shift, newest first, with paging.",
-        "Ensure no route updates or deletes history entries (test)."
+        "Ensure no route updates or deletes history entries (test).",
+        "Keep personal values in separately erasable data referenced by the event. Preserve the append-only actor reference, timestamp and non-personal before/after state. Never embed a contact address or a copy of its edits in the immutable event."
       ],
       "exclusions": "No history mutation or erasure tooling.",
       "acceptance_criteria": [
@@ -1454,16 +1456,16 @@
       "tanduna_id": "tsk_a1f5594ce872272c2246267e64d519c6",
       "line_budget": 600,
       "objective": "When a volunteer asks, a coordinator can export or erase everything the app holds about them, and old sign-ups are deleted automatically after a period the organizer chooses.",
-      "first_step": "Erase a synthetic contact and search rows, history and export for its address.",
+      "first_step": "Erase a fictional contact after an email edit. Check both addresses in records, history and export, and verify the immutable erasure event.",
       "work": [
         "Add a coordinator (admin) action to export all records and history that match one email address as JSON.",
-        "Add an erase action that deletes or anonymises those records and history entries and records that an erasure happened, without the personal data.",
+        "An administrator can erase or anonymize the matching records and the personal data referenced by their history. Remove the association and old values, keep every immutable event and append an erasure event with no personal data.",
         "Add an optional retention rule in the project file (delete sign-ups N days after their shift) and a scheduled job that applies it; test with a fake clock."
       ],
-      "exclusions": "No live erasure or deletion of unrelated history.",
+      "exclusions": "No live erasure or event deletion. Block retention until a separately approved project-schema change supports the setting.",
       "acceptance_criteria": [
         "Export returns all records and history about one email address as JSON.",
-        "Erasure removes or anonymises them and records that an erasure happened, without the personal data.",
+        "Erasure removes or anonymizes the personal data in records and history, including earlier edits. Retain all events unchanged and append a non-identifying erasure event. An unrelated contact and its history remain intact.",
         "Retention runs on a schedule and is covered by a time-travel test."
       ],
       "scope_paths": [
@@ -1476,7 +1478,9 @@
       "depends_on": [
         "PS-Q27",
         "PS-Q47",
-        "PS-Q70"
+        "PS-Q70",
+        "PS-Q33",
+        "PS-Q68"
       ],
       "test_command": "pnpm install --frozen-lockfile && pnpm --filter @patchwork-studio/runtime-server... test && pnpm --filter @patchwork-studio/core... test && pnpm --filter @patchwork-studio/storage... test && pnpm --filter @patchwork-studio/storage-postgres... test",
       "expected_deliverable": "PR against main for #90 with tests, exact command output, assistance disclosure and size justification if over budget.",
@@ -2367,7 +2371,7 @@
       "tanduna_id": "tsk_ca480fbe79450f5565ef8e0729a16849",
       "line_budget": 1200,
       "objective": "Organizers publish workshops with limited places, waitlists and a calendar.",
-      "first_step": "Cancel a full workshop booking and inspect the promoted attendee and reminder intent.",
+      "first_step": "Fill the last seat, join the waitlist from the public form and cancel the holder. Check promotion and the reminder intent.",
       "work": [
         "Create `templates/workshop-booking` as a workspace package: workshops with limited places, waitlists, calendar view and reminders.",
         "Test waitlist promotion end to end through the parity suite.",
@@ -2376,7 +2380,7 @@
       "exclusions": "No live messaging or billing.",
       "acceptance_criteria": [
         "The template passes the checker and the parity suite.",
-        "Waitlist promotion works end to end.",
+        "In preview and export, fill a one-seat workshop. Join the queue through the separate public action. Verify one confirmed seat, cancel its holder and verify exactly one promotion. Closed and waitlist-disabled full shifts offer no queue action.",
         "Reminders before each workshop are configured."
       ],
       "scope_paths": [
