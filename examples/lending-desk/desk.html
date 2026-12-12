@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lending desk</title>
+<style>
+/* STYLE */
+main { max-width: 50rem; margin: auto; padding: clamp(.85rem, 4vw, 2rem) }
+h1 { font-size: clamp(1.55rem, 5vw, 2.25rem); flex: 1 }
+#count { background: var(--mint); color: #235844; padding: .35rem .8rem; border-radius: 2rem }
+ul { margin: 0; padding: 0; list-style: none }
+li { background: #fffefa; padding: 1rem; border-left: 4px solid #c78a24; border-radius: .4rem }
+li div { flex: 1; min-width: 9rem }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; min-width: 0 }
+@media(max-width:500px) { .pair { grid-template-columns: 1fr } }
+</style>
+<main class="stack">
+  <div class="row"><span class="quilt"></span><h1></h1></div>
+  <form class="stack card" novalidate>
+    <div class="row between"><h2>New loan</h2><span id="count"></span></div>
+    <label>Item<select id="item"></select></label>
+    <div class="pair">
+      <label><span id="who"></span><input id="member" maxlength="80" required></label>
+      <label>Due date<input id="date" type="date" required></label>
+    </div>
+    <label>Notes<input id="note" maxlength="200"></label>
+    <p id="error" role="alert"></p>
+    <button class="primary">Check out</button>
+  </form>
+  <p role="status"></p>
+  <h2>On loan</h2>
+  <p id="empty" class="hint">Nothing out yet. Checked-out items will appear here.</p>
+  <ul class="stack"></ul>
+  <small>Single-browser example. Records stay in this browser at this local address. Use fictional data.</small>
+</main>
+<!-- Change the name or borrower label here. Keep the JSON valid. -->
+<script type="application/json" id="design">
+DESIGN_JSON
+</script>
+<script>
+"use strict";
+const byId = id => document.getElementById(id);
+const design = JSON.parse(byId("design").textContent);
+const key = design.preview ? "patchwork:desk:preview:1" : "patchwork:desk:loans:1";
+const form = document.querySelector("form");
+const message = document.querySelector("[role=status]");
+const list = document.querySelector("ul");
+const item = byId("item");
+const member = byId("member");
+const date = byId("date");
+const note = byId("note");
+const error = byId("error");
+document.title = document.querySelector("h1").textContent = design.name;
+byId("who").textContent = design.borrower;
+date.parentElement.hidden = date.disabled = !design.due;
+note.parentElement.hidden = note.disabled = !design.notes;
+for (const name of design.items) item.add(new Option(name, name));
+
+function clearError() {
+  error.textContent = message.textContent = "";
+  for (const field of form.elements) {
+    field.removeAttribute("aria-invalid");
+    field.removeAttribute("aria-describedby");
+  }
+}
+
+function reject(field, text) {
+  error.textContent = text;
+  field.setAttribute("aria-invalid", "true");
+  field.setAttribute("aria-describedby", "error");
+  field.focus();
+}
+
+function readLoans() {
+  try {
+    const rows = JSON.parse(localStorage.getItem(key) ?? "[]");
+    if (Array.isArray(rows) && rows.every(row => row &&
+        ["item","member","date","note"].every(k => typeof row[k] === "string"))) return rows;
+  } catch { /* Leave blocked or corrupt data untouched. */ }
+  error.textContent = "Cannot read saved loans. Check browser storage before continuing.";
+  return null;
+}
+
+function render(rows) {
+  list.replaceChildren();
+  byId("empty").hidden = rows.length > 0;
+  const names = new Set(rows.map(row => row.item.toLowerCase()));
+  const free = design.items.filter(name => !names.has(name.toLowerCase()));
+  byId("count").textContent = free.length + " of " + design.items.length + " available";
+  for (const loan of rows) {
+    const li = document.createElement("li");
+    li.className = "row between";
+    const info = document.createElement("div");
+    const title = document.createElement("strong");
+    title.textContent = loan.item + " · " + loan.member;
+    const details = document.createElement("p");
+    details.className = "hint";
+    details.textContent = [loan.date && "Due " + loan.date, loan.note].filter(Boolean).join(" · ");
+    info.append(title, details);
+    const button = document.createElement("button");
+    button.textContent = "Return";
+    button.setAttribute("aria-label", "Return " + loan.item);
+    button.onclick = () => {
+      clearError();
+      const current = readLoans();
+      if (!current) return;
+      if (JSON.stringify(current) !== JSON.stringify(rows)) {
+        render(current);
+        error.textContent = "Saved loans changed. Check the refreshed list before returning an item.";
+        return;
+      }
+      if (save(current.filter((_, index) => index !== rows.indexOf(loan)), loan.item + " returned.")) item.focus();
+    };
+    li.append(info, button);
+    list.append(li);
+  }
+}
+
+function save(rows, text) {
+  try {
+    localStorage.setItem(key, JSON.stringify(rows));
+  } catch {
+    error.textContent = "Could not save. Check available browser storage and try again.";
+    return false;
+  }
+  render(rows);
+  message.textContent = text;
+  return true;
+}
+
+form.onsubmit = event => {
+  event.preventDefault();
+  clearError();
+  const rows = readLoans();
+  if (!rows) return;
+  if (!member.value.trim()) return reject(member, "Enter who is borrowing this item.");
+  if (design.due && !date.validity.valid) return reject(date, "Choose a due date.");
+  if (rows.some(row => row.item.toLowerCase() === item.value.toLowerCase())) {
+    return reject(item, "This item is already out. Return it first or choose another.");
+  }
+  const loan = {
+    item: item.value, member: member.value.trim(),
+    date: design.due ? date.value : "", note: design.notes ? note.value.trim() : ""
+  };
+  if (save([...rows, loan], loan.item + " checked out.")) {
+    form.reset();
+    item.focus();
+  }
+};
+
+window.addEventListener("storage", event => {
+  if (event.key !== key && event.key !== null) return;
+  clearError();
+  const current = readLoans();
+  if (current) render(current);
+});
+
+const initial = readLoans();
+if (initial) render(initial);
+</script>
+</html>
