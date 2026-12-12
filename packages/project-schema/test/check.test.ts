@@ -244,3 +244,21 @@ it.each(["Authorization: Bearer abc", "Bearer x9-y", "Bearer abcdefghijklmnopqrs
       path: "/tables/0/fields/0/label", code: "EMBEDDED_SECRET"
     }));
   });
+
+it.each([
+  ["/name", "Bearer of good news"],
+  ["/actions/0/confirmationText", "Bearer of the volunteer badge may proceed"],
+  ["/tables/0/fields/0/label", "Bearer e-mail"],
+  ["/tables/1/fields/4/options/3", "Bearer of keys"]
+])("distinguishes display text from authorization at %s", (path, text) => {
+  const p = load();
+  const keys = path!.slice(1).split("/");
+  const key = keys.pop()!;
+  const parent = keys.reduce((obj, k) => Reflect.get(obj, k), p as object);
+  Reflect.set(parent, key, text);
+  expect(checkProject(p)).toEqual({ok: true, diagnostics: []});
+  for (const value of ["Authorization: Bearer abc", "Bearer demo-5", "Bearer abcdefghijklmnopqrst"]) {
+    Reflect.set(parent, key, value);
+    expect(checkProject(p).diagnostics).toContainEqual(expect.objectContaining({path, code:"EMBEDDED_SECRET"}));
+  }
+});

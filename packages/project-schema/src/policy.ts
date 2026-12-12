@@ -80,8 +80,9 @@ function embeddedCredential(value: string, path: string) {
   if (/-----BEGIN|\bauthorization\s*[:=]\s*bearer\s+\S|\bbearer\s+[a-z0-9._~+\/-]{20,}/i.test(value)) {
     return true;
   }
-  if (!/\/(label|helpText)$/.test(path)) return /(?:^|[:=]\s*)bearer\s+\S/i.test(value);
-  return /[:=]\s*bearer\s+\S+\s*$|(?:^|[:=]\s*)bearer\s+[a-z]*[0-9._~+\/=\-]/i.test(value);
+  const display = path === "/name" || /\/(label|helpText|confirmationText|options\/\d+)$/.test(path);
+  if (!display) return /(?:^|[:=]\s*)bearer\s+\S/i.test(value);
+  return /[:=]\s*bearer\s+\S+\s*$|(?:^|[:=]\s*)bearer\s+[a-z-]*[0-9._~+\/=]/i.test(value);
 }
 
 export function checkSecrets(input: unknown): Issues {
