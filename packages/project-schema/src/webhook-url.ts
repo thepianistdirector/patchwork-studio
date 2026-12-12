@@ -6,10 +6,10 @@ export type WebhookUrlProblem = "malformed" | "protocol" | "hostname" | "credent
  * Returns null when the URL is acceptable.
  */
 export function webhookUrlProblem(value: string): WebhookUrlProblem | null {
-  if (/\s/.test(value)) return "malformed";
+  if (/\s/.test(value) || value.includes("\\")) return "malformed";
   const authority = /^https?:\/\/([^/?#]*)/.exec(value)?.[1];
   if (authority?.includes("@")) return "credentials";
-  if (authority === "" || value.includes("\\\\")) return "hostname";
+  if (authority === "") return "hostname";
   let parsed: URL;
   try {
     parsed = new URL(value);

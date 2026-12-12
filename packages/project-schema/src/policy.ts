@@ -1,4 +1,3 @@
-import { BlockList, isIP } from "node:net";
 import type { FieldDef, SchemaDiagnostic, WebhookDef } from "./types.js";
 
 type Issues = SchemaDiagnostic[];
@@ -29,19 +28,32 @@ export function checkOptions(field: FieldDef, base: string, issues: Issues) {
 }
 
 // Only literal addresses are known at design time. Delivery must also check DNS.
-const blocked = new BlockList();
-blocked.addSubnet("0.0.0.0", 8);
-blocked.addSubnet("10.0.0.0", 8);
-blocked.addSubnet("127.0.0.0", 8);
-blocked.addSubnet("169.254.0.0", 16);
-blocked.addSubnet("172.16.0.0", 12);
-blocked.addSubnet("192.168.0.0", 16);
-blocked.addAddress("::", "ipv6");
-blocked.addAddress("::1", "ipv6");
-blocked.addSubnet("fc00::", 7, "ipv6");
-blocked.addSubnet("fe80::", 10, "ipv6");
+// The URL parser canonicalizes IPv4 (including shortened forms) and IPv6.
+// Use the same address checks in the browser and on the server.
+function blockedV4(a: number, b: number) {
+  return a === 0 || a === 10 || a === 127 || a >= 224 ||
+    (a === 100 && b >= 64 && b <= 127) || (a === 169 && b === 254) ||
+    (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168);
+}
 
-export function checkHook(hook: WebhookDef, base: string, issues: Issues) {
+function blockedLiteral(host: string) {
+  if (/^\d+([.]\d+){3}$/.test(host)) {
+    const [a, b] = host.split(".").map(Number);
+    return blockedV4(a!, b!);
+  }
+  if (!host.startsWith("[")) return false;
+  const ip = host.slice(1, -1);
+  const mapped = /^::ffff:([0-9a-f]+):[0-9a-f]+$/.exec(ip);
+  if (mapped) {
+    const high = parseInt(mapped[1]!, 16);
+    return blockedV4(high >> 8, high & 255);
+  }
+  // Unspecified, loopback, IPv4-compatible, translation, unique local,
+  // link local, multicast and 6to4 prefixes.
+  return /^(::|64:ff9b:(:|1:)|f[cd]|fe[89ab]|ff|2002:)/.test(ip);
+}
+
+export function checkHook(hook: WebhookDef, base: string, issues: Issues, validUrl: boolean) {
   if (!["signup.created", "signup.confirmed"].includes(hook.event)) {
     issues.push({ code: "WEBHOOK_EVENT", path: base + "/event", message: "Choose signup.created or signup.confirmed." });
   }
@@ -49,19 +61,22 @@ export function checkHook(hook: WebhookDef, base: string, issues: Issues) {
     issues.push({ code: "INVALID_ENV_NAME", path: base + "/secretEnvVar",
       message: "Use 3 to 64 uppercase letters, digits or underscores, starting with a letter." });
   }
-  if (!URL.canParse(hook.url)) return;
+  if (!validUrl) return;
   const url = new URL(hook.url);
   const path = base + "/url";
   if (url.protocol !== "https:" && !(url.protocol === "http:" && url.hostname === "localhost" && !hook.enabled)) {
     issues.push({ code: "WEBHOOK_HTTPS", path, message: "Use HTTPS or disable a localhost test hook." });
   }
-  const host = url.hostname.replace(/^\[|\]$/g, "");
-  const family = isIP(host);
-  const loopback = host === "localhost" || host === "localhost.";
-  if ((loopback && hook.enabled) || (family && blocked.check(host, family === 6 ? "ipv6" : "ipv4"))) {
+  const host = url.hostname.replace(/[.]$/, "");
+  const loopback = host === "localhost" || host.endsWith(".localhost");
+  if ((loopback && hook.enabled) || blockedLiteral(host)) {
     issues.push({ code: "WEBHOOK_ADDRESS", path, message: "Choose a public address for this webhook." });
   }
 }
+
+// Keep short explicit authorization values and token-shaped strings in prose.
+// A plain sentence about a flag bearer is ordinary help text.
+const credential = /(?:^|[:=]\s*)bearer\s+\S|\bbearer\s+[a-z0-9._~+\/-]{20,}|-----BEGIN/i;
 
 export function checkSecrets(input: unknown): Issues {
   const issues: Issues = [];
@@ -69,7 +84,7 @@ export function checkSecrets(input: unknown): Issues {
   const pending = [{ value: input, path: "" }];
   while (pending.length) {
     const { value, path } = pending.pop()!;
-    if (typeof value === "string" && /\bbearer\s+\S|-----BEGIN/i.test(value)) {
+    if (typeof value === "string" && credential.test(value)) {
       issues.push({ code: "EMBEDDED_SECRET", path: path || "/",
         message: "Remove the embedded credential. Reference an environment variable instead." });
     } else if (value && typeof value === "object" && !seen.has(value)) {

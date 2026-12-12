@@ -297,8 +297,8 @@ export function validateProjectSemantics(project: PatchworkProject): SchemaDiagn
 
   for (const [wIdx, webhook] of project.webhooks.entries()) {
     checkUniqueId(seenIds, webhook.id, `/webhooks/${wIdx}/id`, diagnostics);
-    checkHook(webhook, `/webhooks/${wIdx}`, diagnostics);
     const problem = webhookUrlProblem(webhook.url);
+    checkHook(webhook, `/webhooks/${wIdx}`, diagnostics, problem === null);
     if (problem !== null) {
       diagnostics.push({
         code: problem === "credentials" ? "WEBHOOK_EMBEDDED_CREDENTIALS" : "INVALID_WEBHOOK_URL",
@@ -314,19 +314,12 @@ export function validateProjectSemantics(project: PatchworkProject): SchemaDiagn
 export function validateProject(input: unknown): SchemaValidationResult {
   const schemaResult = validateProjectSchema(input);
   const secrets = checkSecrets(input);
-  if (secrets.length) return { ok: false, diagnostics: secrets };
   if (!schemaResult.ok) {
-    return schemaResult;
+    return { ok: false, diagnostics: [...secrets, ...schemaResult.diagnostics] };
   }
 
-  const semanticDiagnostics = validateProjectSemantics(schemaResult.project);
-  if (semanticDiagnostics.length > 0) {
-    return {
-      ok: false,
-      diagnostics: semanticDiagnostics
-    };
-  }
-
+  const diagnostics = [...secrets, ...validateProjectSemantics(schemaResult.project)];
+  if (diagnostics.length) return { ok: false, diagnostics };
   return schemaResult;
 }
 

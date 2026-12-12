@@ -156,3 +156,72 @@ it("distinguishes a duplicate option from an empty one even when caught by the s
     }));
   }
 });
+
+it("distinguishes ordinary prose from a token and preserves independent diagnostics", () => {
+  const p = load();
+  const field = p.tables[0]!.fields[0]!;
+  field.helpText = "Ask the flag bearer for keys";
+  expect(checkProject(p).ok).toBe(true);
+  const marker = "invented-credential-marker";
+  field.helpText = "Authorization: Bearer " + marker;
+  p.forms[0]!.fieldIds[0] = "missing";
+  const result = checkProject(p);
+  expect(result.diagnostics).toEqual(expect.arrayContaining([
+    expect.objectContaining({code:"FORM_FIELD", path:"/forms/0/fieldIds/0"}),
+    expect.objectContaining({code:"EMBEDDED_SECRET", path:"/tables/0/fields/0/helpText"})
+  ]));
+  expect(JSON.stringify(result)).not.toContain(marker);
+  const malformed = checkProject({ value:field.helpText });
+  expect(malformed.diagnostics.some(d => d.code.startsWith("SCHEMA_"))).toBe(true);
+  expect(JSON.stringify(malformed)).not.toContain(marker);
+});
+
+it.each(["https://\\example.org", "https://example.org/a\\b"])("refuses a backslash in %s before normalization", url => {
+  const p = load();
+  p.webhooks[0]!.url = url;
+  expect(webhookUrlProblem(url)).toBe("malformed");
+  for (const result of [validateProjectSchema(p),checkProject(p)]) {
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.diagnostics).toContainEqual(
+      expect.objectContaining({code:"SCHEMA_FORMAT", path:"/webhooks/0/url"}));
+  }
+});
+
+it("reports one actionable URL error for a malformed scheme", () => {
+  const p = load();
+  p.webhooks[0]!.url = "ftp://example.org";
+  expect(validateProjectSemantics(p)).toEqual([
+    expect.objectContaining({code:"INVALID_WEBHOOK_URL",path:"/webhooks/0/url"})
+  ]);
+});
+
+it.each(["100.64.0.1", "100.127.255.255", "224.0.1.1", "255.255.255.255", "[ff02::1]",
+  "[64:ff9b::7f00:1]", "[64:ff9b:1::1]", "[::ffff:10.0.0.1]", "test.localhost."])(
+  "rejects non-public destination %s before delivery", host => {
+    const p = load();
+    Object.assign(p.webhooks[0]!, {url:"https://" + host, enabled:true});
+    expect(checkProject(p).diagnostics).toEqual([
+      expect.objectContaining({code:"WEBHOOK_ADDRESS",path:"/webhooks/0/url"})
+    ]);
+  });
+
+it.each(["100.128.0.1","[2606:4700:4700::1111]","example.org"])("keeps public host %s", host => {
+  const p = load();
+  p.webhooks[0]!.url = "https://" + host;
+  expect(checkProject(p).ok).toBe(true);
+});
+
+it.each([
+  ["FORM_RELATION_SOURCE", "/forms/0/relationIds/0"],
+  ["GROUP_RELATION_SOURCE", "/views/0/groupByRelationId"],
+  ["GROUP_RELATION_SOURCE", "/views/1/groupByRelationId"],
+  ["ACTION_RELATION_SOURCE", "/actions/0/shiftRelationId"]
+])("isolates %s at %s", (code, path) => {
+  const p = load();
+  p.tables.push({id:"other",label:"Other",fields:[{id:"other_name",label:"Name",type:"text",required:true}]});
+  p.relations.push({...p.relations[0]!, id:"wrong_source", fromTableId:"other"});
+  const keys = path.split("/").slice(1);
+  const key = keys.pop()!;
+  Reflect.set(keys.reduce((obj, k) => Reflect.get(obj, k), p as object), key, "wrong_source");
+  expect(checkProject(p).diagnostics).toEqual([expect.objectContaining({code,path})]);
+});
