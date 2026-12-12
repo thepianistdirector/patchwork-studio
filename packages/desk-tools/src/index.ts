@@ -74,26 +74,40 @@ function otherCounter(mode: Mode) {
 
 // A dry run on one fictional item. This has no access to the operational database.
 function replay(local: ReturnType<typeof readDesign>, proposed: Mode) {
-  let active: number | null = null;
-  function lend(id: number, member: boolean) {
-    if (active !== null || (local.membersOnly && !member)) return "refuse";
-    active = id;
-    return "allow";
+  function play(mode: Mode) {
+    let active: number | null = null;
+    let held = false;
+    function lend(id: number, member: boolean) {
+      if (held || active !== null || (local.membersOnly && !member)) return "refuse";
+      active = id;
+      return "allow";
+    }
+    function takeBack(id: number, origin: boolean) {
+      if (id !== active || (!origin && mode === "quarantine")) return "refuse";
+      active = null;
+      held = mode !== "shelf";
+      return "allow";
+    }
+    function clear(origin: boolean) {
+      if (!held || !origin) return "refuse";
+      held = false;
+      return "allow";
+    }
+    const guest = lend(1, false);
+    if (guest === "refuse") lend(1, true);
+    const doubleLoan = lend(2, true);
+    const otherReturn = takeBack(1, false);
+    if (otherReturn === "refuse") takeBack(1, true);
+    const immediateRelend = lend(2, true);
+    const otherClear = held ? clear(false) : null;
+    const originClear = held ? clear(true) : null;
+    const relend = immediateRelend === "allow" ? immediateRelend : lend(2, true);
+    const lateReturn = takeBack(1, false);
+    return { guest, doubleLoan, otherReturn, immediateRelend, otherClear, originClear, relend, lateReturn };
   }
-  function takeBack(id: number) {
-    if (id !== active) return "refuse";
-    active = null;
-    return "accept";
-  }
-  const guest = lend(1, false);
-  if (guest === "refuse") lend(1, true);
-  const doubleLoan = lend(2, true);
-  takeBack(1);
-  lend(2, true);
-  const lateReturn = takeBack(1);
-  return { guest, doubleLoan, lateReturn, otherCounter: {
-    before: otherCounter(local.mode), after: otherCounter(proposed)
-  } };
+  const before = play(local.mode), after = play(proposed);
+  return { guest: before.guest, doubleLoan: before.doubleLoan, lateReturn: before.lateReturn,
+    before, after, otherCounter: { before: otherCounter(local.mode), after: otherCounter(proposed) } };
 }
 
 // Nearest example by cosine similarity on binary word vectors. No learning from user inputs.
@@ -144,7 +158,8 @@ export function invoke(name: string, data: unknown): Dict {
   if (decision === "keep") return { outcome: "kept", diff, patch: null };
   if (base !== local.mode && decision !== "adopt") return { outcome: "conflict", diff, patch: null };
   return { outcome: "proposed", diff, patch: {
-    format: "desk-change/1", target: local.target, baseRevision: local.revision, changes: { returnMode: proposed }
+    format: "desk-change/2", target: local.target, baseRevision: local.revision,
+    baseReturnMode: local.mode, changes: { returnMode: proposed }
   } };
 }
 

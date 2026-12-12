@@ -25,9 +25,9 @@ The page works without network requests. It embeds the compiled registry. Keep d
 ### Exchange files
 
 1. **Donor.** Replace the fictional donor in [share.json](samples/share.json) with a counter design and confirm the original rule. Only the selected return mode and its baseline cross the boundary. Save the Markdown or feature output and review it before sharing. Never send a SQLite file, spreadsheet, inventory, backup, target-specific patch or full example folder.
-2. **Recipient.** Paste the feature into [replay.json](samples/replay.json) beside your local design. The simulation uses synthetic loan numbers. Compare a walk-in, duplicate checkout, late return and return at another counter. A replay is a prediction, not a database test.
+2. **Recipient.** Paste the feature into [replay.json](samples/replay.json) beside your local design. The simulation uses synthetic loan numbers. Compare a walk-in, duplicate checkout, late return and return at another counter. Compare immediate reuse with reuse after inspection. A refused return is retried at the lending counter. The simulation uses no database.
 3. **Review.** Use [review.json](samples/review.json). The shared baseline is shelf, the donor suggests inspect and the recipient already requires quarantine. The result is a conflict with no patch. Preserve the local rule with `"resolution": "keep"`. Choosing `"resolution": "adopt"` in the request explicitly asks for a proposal to change the return rule. Membership is never editable here. Always use the current local design and the revision you originally reviewed.
-4. **Operator.** For a deliberate adoption, run the command below. Take only the resulting patch to a compatible desk. Check the diff and decide whether to apply it there. An older target or revision must be refused by the receiving desk. Changing the input file alone cannot update an app.
+4. **Operator.** For a deliberate adoption, run the command below. Take only the resulting patch to a compatible desk. Check the diff and decide whether to apply it there. The receiving desk checks the target, revision and reviewed return mode in `desk-change/2`. After a restore, regenerate any older proposal. The same revision can describe a different rule. Changing the input file alone cannot update an app.
 
 ```sh
 node dist/cli.js desk_review --patch < samples/adopt.json

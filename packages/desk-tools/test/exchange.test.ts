@@ -31,7 +31,7 @@ it("merges on an unchanged base, surfaces a divergent rule, and never silently a
   expect(invoke("desk_review", { ...args, resolution: "keep" })).toMatchObject({ outcome: "kept", patch: null });
   const adopted = invoke("desk_review", { ...args, resolution: "adopt" });
   expect(adopted.patch).toEqual({
-    format: "desk-change/1", baseRevision: 4, target: local.target, changes: { returnMode: "inspect" }
+    format: "desk-change/2", baseRevision: 4, baseReturnMode: "quarantine", target: local.target, changes: { returnMode: "inspect" }
   });
   expect(JSON.stringify(adopted.patch)).not.toContain("membersOnly");
   expect(local.returnMode).toBe("quarantine");
@@ -90,4 +90,17 @@ it("suggests a return rule locally, abstains on ambiguity and never exports free
   expect(invoke("desk_suggest", { goal: "Add colors" }).suggestion).toBeNull();
   expect(invoke("desk_suggest", { goal: "Solo en el mostrador original" }).suggestion).toBe("quarantine");
   expect(JSON.parse(cli("desk_suggest", input).stdout)).toEqual(result);
+});
+
+it("binds proposals to the reviewed mode and replays the actual holds before and after", () => {
+  const patch = invoke("desk_review", { ...args, resolution: "adopt" }).patch;
+  expect(patch).toMatchObject({format:"desk-change/2", baseReturnMode:"quarantine"});
+  const result = invoke("desk_replay", {local, feature});
+  expect(result).toMatchObject({
+    before:{ otherReturn:"refuse", immediateRelend:"refuse", otherClear:"refuse", originClear:"allow", relend:"allow" },
+    after:{ otherReturn:"allow", immediateRelend:"refuse", otherClear:"refuse", originClear:"allow", relend:"allow" }
+  });
+  expect(invoke("desk_replay", {local:base, feature})).toMatchObject({
+    before:{ otherReturn:"allow", immediateRelend:"allow", otherClear:null, originClear:null }
+  });
 });
