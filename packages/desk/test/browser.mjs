@@ -67,8 +67,37 @@ test("correct a suggested column, stop Studio and reconcile two desks", async t 
   await button(page, "Check out").click();
   await page.getByText(/requires a verified member/).waitFor();
   await label(page, "I verified membership").check();
-  await button(page, "Check out").click();
+  // Intercept the response, after the server has already taken its snapshot.
+  async function delayResponse(action) {
+    await page.evaluate(() => {
+      const fetchOnce = window.fetch;
+      window.fetch = async (...args) => {
+        window.fetch = fetchOnce;
+        const response = await fetchOnce(...args);
+        await new Promise(resolve => { window.releaseResponse = resolve; });
+        return response;
+      };
+    });
+    await action();
+    await page.waitForFunction(() => !!window.releaseResponse);
+    const release = await page.evaluateHandle(() => {
+      const release = window.releaseResponse;
+      delete window.releaseResponse;
+      return release;
+    });
+    return () => release.evaluate(resume => {
+      resume();
+      return new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    });
+  }
+  const refresh = await delayResponse(() => button(page, "Refresh inventory").click());
+  const checkout = await delayResponse(() => button(page, "Check out").click());
+  await label(page, "Borrower").fill("Next volunteer");
+  await checkout();
   await page.getByText(/Out to River/).waitFor();
+  await refresh();
+  assert.deepEqual([await label(page, "Borrower").inputValue(), await page.getByText(/Out to River/).count()],
+    ["Next volunteer", 1]);
 
   const second = await context.newPage();
   second.on("pageerror", err => errors.push(err.message));

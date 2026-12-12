@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { pathToFileURL } from "node:url";
 import { DatabaseSync } from "node:sqlite";
 import type { Item } from "./sheet.js";
 
@@ -28,8 +29,29 @@ function proposedMode(rule: Rule, patch: unknown): Mode {
   return mode;
 }
 
-export function openLedger(file: string, inventory: Item[]) {
-  const db = new DatabaseSync(file);
+const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/;
+const counter = (value: unknown) => value === "library" || value === "workshop";
+
+function validItem({ loan, borrower, owner, hold, holdLoan }: Row) {
+  if (loan !== null) {
+    return uuid.test(loan) && counter(owner) && borrower !== null &&
+      borrower.trim().length > 0 && borrower.length <= 80 && hold === null && holdLoan === null;
+  }
+  if (borrower !== null || owner !== null) return false;
+  if (hold === null) return holdLoan === null;
+  return counter(hold) && holdLoan !== null && uuid.test(holdLoan);
+}
+
+export function openLedger(file: string, inventory: Item[], mode: "start" | "upgrade" = "start") {
+  // SQLite's rw mode cannot create a file in a clean restore destination.
+  const missing = "Upgrade requires an existing initialized desk. Restore the database first.";
+  let db: DatabaseSync;
+  try {
+    db = new DatabaseSync(mode === "upgrade" ? pathToFileURL(file).href + "?mode=rw" : file);
+  } catch (error) {
+    if (mode === "upgrade") throw Error(missing, { cause: error });
+    throw error;
+  }
   db.exec("PRAGMA busy_timeout=3000");
 
   function transaction<T>(work: () => T, readOnly = false): T {
@@ -54,13 +76,15 @@ export function openLedger(file: string, inventory: Item[]) {
             rule("library").target === rule("workshop").target) {
           throw Error("Expected two distinct counter rules.");
         }
-        const saved = db.prepare("SELECT id,name FROM items ORDER BY rowid").all();
+        const saved = db.prepare("SELECT * FROM items ORDER BY rowid").all() as Row[];
         if (saved.length !== inventory.length ||
             saved.some((row, i) => row.id !== inventory[i]?.id || row.name !== inventory[i]?.name)) {
           throw Error("This database belongs to a different inventory. Restore the matching source folder.");
         }
+        if (!saved.every(validItem)) throw Error("Invalid loan or inspection. Restore an intact copy.");
         return;
       }
+      if (mode === "upgrade") throw Error(missing);
       if (db.prepare("SELECT 1 FROM sqlite_master LIMIT 1").get()) throw Error("Expected an empty database.");
       db.exec(`
         CREATE TABLE items(id TEXT PRIMARY KEY, name TEXT NOT NULL,
@@ -105,7 +129,7 @@ export function openLedger(file: string, inventory: Item[]) {
     const row = db.prepare("SELECT * FROM rules WHERE desk=?").get(desk);
     if (!row || row.membersOnly !== (desk === "library" ? 1 : 0) ||
         typeof row.target !== "string" ||
-        !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(row.target) ||
+        !uuid.test(row.target) ||
         typeof row.revision !== "number" || !Number.isSafeInteger(row.revision) || row.revision < 1 ||
         (row.returnMode !== "shelf" && row.returnMode !== "inspect" && row.returnMode !== "quarantine")) {
       throw Error("Invalid counter rule. Restore an intact copy.");

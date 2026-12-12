@@ -163,3 +163,51 @@ it("keeps physical row numbers and rejects explicit empty CSV records", () => {
   expect(() => preview('ID,Item\n\nA1,"Blue\nsaw"\nA1,B',0,1)).toThrow(/Row 5.*row 3/);
   expect(preview('ID,Item\na, "Blue, saw"',0,1)[0]?.name).toBe("Blue, saw");
 });
+
+it.each([
+  "loan=NULL", "owner=NULL", "owner='other'", "borrower=NULL", "borrower='  '", "loan=''",
+  "hold='library',holdLoan=loan", "loan=NULL,borrower=NULL,owner=NULL,hold='library'",
+  "holdLoan=loan,loan=NULL,borrower=NULL,owner=NULL",
+  "holdLoan=loan,loan=NULL,borrower=NULL,owner=NULL,hold='other'",
+  "holdLoan='',loan=NULL,borrower=NULL,owner=NULL,hold='library'"
+])("rejects an inconsistent restored item without changing the file: %s", change => {
+  const file = join(temp(), "copy.sqlite");
+  const ledger = openLedger(file, items);
+  ledger.run(first);
+  ledger.close();
+  const copy = new DatabaseSync(file);
+  copy.exec("UPDATE items SET " + change + " WHERE id='A1'");
+  copy.close();
+  const before = readFileSync(file);
+  expect(() => openLedger(file, items).close()).toThrow(/loan or inspection/);
+  expect(readFileSync(file).equals(before)).toBe(true);
+});
+
+it("reopens a legitimate inspection and clears it at the lending counter", () => {
+  const file = join(temp(), "copy.sqlite");
+  const db = openLedger(file, items);
+  const { target } = db.state().desks.library;
+  db.run({ op: "apply", desk: "library", patch: {
+    format: "desk-change/2", target, baseRevision: 1, baseReturnMode: "shelf", changes: { returnMode: "inspect" }
+  } });
+  const loan = db.run(first).items[0]!.loan;
+  db.run({ op: "return", item: first.item, desk: "workshop", loan });
+  db.close();
+  const copy = openLedger(file, items);
+  expect(() => copy.run(second)).toThrow(/inspection/);
+  copy.run({ op: "clear", item: first.item, desk: "library", loan });
+  expect(copy.run(second).items[0]?.borrower).toBe("Ash");
+  copy.close();
+});
+
+it("rolls back the event if SQLite skips the checkout update after the initial read", () => {
+  const file = join(temp(), "race.sqlite");
+  const db = openLedger(file, items);
+  const other = new DatabaseSync(file);
+  other.exec("CREATE TRIGGER skip BEFORE UPDATE ON items BEGIN SELECT RAISE(IGNORE); END");
+  other.close();
+  expect(() => db.run(first)).toThrow(/Refresh/);
+  expect(db.state().history).toBe(0);
+  expect(db.state().items[0]?.loan).toBeNull();
+  db.close();
+});

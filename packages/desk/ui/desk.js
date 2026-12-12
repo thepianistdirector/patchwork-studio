@@ -1,4 +1,7 @@
 let state;
+let generation = 0;
+let saving = false;
+let borrowerEdit = 0;
 const desk = () => el("counter").value;
 const policy = () => state.desks[desk()];
 
@@ -43,34 +46,54 @@ function draw() {
   if (selected) el("item").value = selected;
 }
 async function act(input, message) {
+  if (saving) return;
+  const current = ++generation;
+  const edit = borrowerEdit;
+  saving = input.op !== "state";
+  if (saving) {
+    clearReview();
+    el("reload").disabled = true;
+    document.querySelector("form button").disabled = true;
+    for (const button of el("list").querySelectorAll("button")) button.disabled = true;
+  }
   el("message").textContent = el("error").textContent = "";
   try {
-    state = await request(input);
-    if (input.op === "lend") {
+    const result = await request(input);
+    if (current !== generation) return;
+    state = result;
+    if (input.op === "lend" && edit === borrowerEdit) {
       el("borrower").value = "";
       el("member").checked = false;
     }
-    draw();
     el("message").textContent = message;
   } catch (e) {
+    if (current !== generation) return;
     el("error").textContent = e.message;
     if (!el("borrower").value.trim() && input.op === "lend") el("borrower").focus();
-    clearReview();
+  } finally {
+    if (current === generation) {
+      saving = false;
+      el("reload").disabled = false;
+      document.querySelector("form button").disabled = false;
+      if (state) draw();
+    }
   }
 }
-el("borrower").oninput = () => { el("member").checked = false; };
+el("borrower").oninput = () => { borrowerEdit++; el("member").checked = false; };
 document.querySelector("form").onsubmit = event => {
   event.preventDefault();
   act({ op: "lend", desk: desk(), item: el("item").value, borrower: el("borrower").value,
     member: el("member").checked }, "Loan saved.");
 };
 el("counter").onchange = () => {
+  borrowerEdit++;
   el("member").checked = false;
   el("patch").value = "";
-  if (state) draw();
+  if (state && !saving) draw();
 };
 el("reload").onclick = () => act({ op: "state" }, "Inventory refreshed.");
 el("sample").onclick = () => {
+  if (!state || saving) return;
   clearReview();
   el("patch").value = JSON.stringify({ format: "desk-change/2", target: policy().target,
     baseRevision: policy().revision, baseReturnMode: policy().returnMode, changes: { returnMode: "inspect" } }, null, 2);
@@ -78,16 +101,22 @@ el("sample").onclick = () => {
 el("patch").oninput = clearReview;
 el("review").onclick = async () => {
   clearReview();
+  if (saving) return;
+  const current = generation;
   const source = el("patch").value;
   const counter = desk();
   try {
     const patch = JSON.parse(source);
     const result = await request({ op: "review", desk: counter, patch });
-    if (source !== el("patch").value || counter !== desk()) return;
+    if (current !== generation || source !== el("patch").value || counter !== desk()) return;
     el("diff").textContent = counter + " · " + result.before.returnMode + " → " + result.after +
       ". Membership requirements stay unchanged.";
     el("apply").disabled = false;
     el("apply").onclick = () => act({ op: "apply", desk: counter, patch }, "Updated the return rule.");
-  } catch (e) { el("diff").textContent = e.message; }
+  } catch (e) {
+    if (current === generation && source === el("patch").value && counter === desk()) {
+      el("diff").textContent = e.message;
+    }
+  }
 };
 act({ op: "state" }, "");

@@ -7,8 +7,8 @@ if (major! < 22 || (major === 22 && minor! < 13)) throw Error("Use Node 22.13 or
 const { openLedger } = await import("./ledger.js");
 const dir = import.meta.dirname;
 const inventory = JSON.parse(readFileSync(join(dir, "inventory.json"), "utf8"));
-const db = openLedger(join(dir, "desk.sqlite"), inventory);
 const arg = process.argv[2];
+const db = openLedger(join(dir, "desk.sqlite"), inventory, arg === "upgrade" ? "upgrade" : "start");
 if (arg === "upgrade") {
   db.upgrade();
   db.close();
