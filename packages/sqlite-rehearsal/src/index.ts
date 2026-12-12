@@ -1,7 +1,12 @@
 import { createCipheriv, createDecipheriv, randomBytes, scryptSync } from "node:crypto";
 import { existsSync, linkSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { backup, DatabaseSync } from "node:sqlite";
+const [major, minor] = process.versions.node.split(".").map(Number);
+if (major! < 22 || (major === 22 && minor! < 16)) {
+  throw Error("SQLite backup requires Node 22.16 or later. Use Node 24 LTS.");
+}
+const { backup, DatabaseSync } = await import("node:sqlite");
+if (!backup) throw Error("This Node build lacks SQLite backup. Use Node 24 LTS.");
 
 // v1 has fixed KDF parameters. No cost or length fields come from an archive.
 const magic = Buffer.from("PWSQ01");
@@ -100,6 +105,18 @@ export async function compareSnapshots(original: string, restored: string) {
   } finally { rmSync(staging, { recursive: true, force: true }); }
 }
 
+function publish(source: string, destination: string) {
+  try { linkSync(source, destination); }
+  catch (error) {
+    const code = (error as NodeJS.ErrnoException).code;
+    if (code === "EEXIST") throw Error("Destination already exists.");
+    if (["ENOTSUP", "EOPNOTSUPP", "EPERM", "EXDEV", "ENOSYS"].includes(code ?? "")) {
+      throw Error("Choose a private destination where hard links are supported and permitted.");
+    }
+    throw error;
+  }
+}
+
 // An exclusive hard link publishes a complete file and fails if someone won the race.
 // Staging is private, on the target volume and never supplied by the caller.
 export async function createBackup(source: string, destination: string, passphrase: string) {
@@ -111,7 +128,7 @@ export async function createBackup(source: string, destination: string, passphra
     const version = await snapshot(source, copy);
     const file = join(staging, "sealed");
     writeFileSync(file, seal(readFileSync(copy), version, passphrase), { flag: "wx", mode: 0o600, flush: true });
-    linkSync(file, destination);
+    publish(file, destination);
     return version;
   } finally { rmSync(staging, { recursive: true, force: true }); }
 }
@@ -126,7 +143,7 @@ export function restoreBackup(source: string, destination: string, passphrase: s
     writeFileSync(file, database, { flag: "wx", mode: 0o600, flush: true });
     if (inspect(file) !== version) throw Error("Unexpected SQLite schema version.");
     fresh(destination);
-    linkSync(file, destination);
+    publish(file, destination);
     return version;
   } finally { rmSync(staging, { recursive: true, force: true }); }
 }

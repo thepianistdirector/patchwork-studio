@@ -135,3 +135,10 @@ it("compares independent snapshots and catches a changed borrower with the same 
   expect(changed.stdout + changed.stderr).not.toMatch(/River|Ash|A1|Sewing/);
   expect([file, target].map(path => readFileSync(path))).toEqual(before);
 });
+
+it("explains the backup API minimum on an older Node", () => {
+  const result = spawnSync(process.execPath, ["--input-type=module", "-e",
+    "Object.defineProperty(process.versions,'node',{value:'22.15.0'});await import('./dist/cli.js')"], {encoding:"utf8"});
+  expect(result.status).not.toBe(0);
+  expect(result.stderr).toContain("22.16");
+});

@@ -1,6 +1,6 @@
 # Rehearse a SQLite restore
 
-Prove that an upgraded database can survive a move. Use a small local **test copy** on a private filesystem with hard link support. Use Node 24 LTS. This standalone utility covers one SQLite file up to 64 MiB. Keep the matching source and application version separately. It cannot restore a Postgres service, runtime settings or external files.
+Prove that an upgraded database can survive a move. Use a small local **test copy** on a private filesystem with hard link support. Use Node 24 LTS. The SQLite backup API requires at least Node 22.16. This standalone utility covers one SQLite file up to 64 MiB. Keep the matching source and application version separately. It cannot restore a Postgres service, runtime settings or external files.
 
 ## First prove the exercise
 

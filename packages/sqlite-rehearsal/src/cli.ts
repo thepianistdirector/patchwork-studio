@@ -1,6 +1,5 @@
-import { compareSnapshots, createBackup, restoreBackup } from "./index.js";
-
 async function main() {
+  const { compareSnapshots, createBackup, restoreBackup } = await import("./index.js");
   const [command, from, to, ...rest] = process.argv.slice(2);
   if (command === "compare" && from && to && !rest.length) {
     const version = await compareSnapshots(from, to);
