@@ -48,9 +48,13 @@ test("review a change without a service, correct a guess and preserve a local ed
   await page.getByText(/Both desks changed/).waitFor();
   assert.equal(await field("Patch for the operator").inputValue(), "");
   await click("Keep local rule");
+  const report = await page.locator("#report").innerText();
+  assert.match(report, /Kept your local rule.*take to origin/);
+  assert.doesNotMatch(report, /would change|hold for inspection/);
   assert.equal(await field("Patch for the operator").inputValue(), "");
   await click("Compare rules");
   await click("Propose incoming rule");
+  assert.match(await page.locator("#report").innerText(), /take to origin.*hold for inspection/);
   const patch = JSON.parse(await field("Patch for the operator").inputValue());
   assert.deepEqual(patch.changes, { returnMode: "inspect" });
   await field("Local design").fill("{}");

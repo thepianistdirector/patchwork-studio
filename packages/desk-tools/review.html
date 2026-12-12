@@ -154,9 +154,12 @@ function compare(resolution) {
     const replay = invoke("desk_replay", { local, feature });
     const intro = { conflict:"Both desks changed the rule. Choose which to keep.",
       proposed:"Proposal ready for review.", unchanged:"Already in use.", kept:"Kept your local rule." };
+    const { before, after } = replay.otherCounter;
+    const effect = result.outcome === "kept" || result.outcome === "unchanged"
+      ? "Return at the other counter stays “" + before + "”."
+      : "Return at the other counter would change from “" + before + "” to “" + after + "”.";
     el("report").textContent = intro[result.outcome] + " Guest checkout remains " +
-      (replay.guest === "allow" ? "allowed" : "blocked") + ". Return at the other counter would change from “" +
-      replay.otherCounter.before + "” to “" + replay.otherCounter.after + "”.";
+      (replay.guest === "allow" ? "allowed" : "blocked") + ". " + effect;
     el("choices").hidden = result.outcome !== "conflict";
     if (result.patch) el("patch").value = stringify(result.patch);
   });
