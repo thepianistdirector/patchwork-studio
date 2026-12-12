@@ -225,3 +225,22 @@ it.each([
   Reflect.set(keys.reduce((obj, k) => Reflect.get(obj, k), p as object), key, "wrong_source");
   expect(checkProject(p).diagnostics).toEqual([expect.objectContaining({code,path})]);
 });
+
+it.each(["Bearer of good news", "Bearer of the volunteer badge", "Role: bearer of the keys"])(
+  "accepts ordinary directions in a help field: %s", text => {
+    const p = load();
+    const field = p.tables[0]!.fields[0]!;
+    field.helpText = text;
+    expect(checkProject(p).ok).toBe(true);
+    field.label = "Bearer name";
+    expect(checkProject(p).ok).toBe(true);
+  });
+
+it.each(["Authorization: Bearer abc", "Bearer x9-y", "Bearer abcdefghijklmnopqrst"])(
+  "still reports explicit and token-shaped values in display text", text => {
+    const p = load();
+    p.tables[0]!.fields[0]!.label = text;
+    expect(checkProject(p).diagnostics).toContainEqual(expect.objectContaining({
+      path: "/tables/0/fields/0/label", code: "EMBEDDED_SECRET"
+    }));
+  });
