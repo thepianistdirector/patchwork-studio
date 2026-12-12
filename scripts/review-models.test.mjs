@@ -22,7 +22,13 @@ test("family comparisons cannot count a second Astra or a Neon variant as indepe
     assert.equal(models[name], "google");
     assert.equal(models[name], models["gemini-4-neon"]);
   }
-  const families = names => new Set(names.map(name => models[name])).size;
+  const families = names => new Set(names.map(name => {
+    if (!Object.hasOwn(models, name)) throw Error("Unknown model");
+    return models[name];
+  })).size;
+  for (const name of ["gpt-6.2-astra", "gpt", "unknown", "constructor"]) {
+    assert.throws(() => families([name, "claude-opus-5-5"]), /Unknown model/);
+  }
   assert.equal(families(["gpt-6.3-astra", "gpt-6.3-astra", "claude-opus-5-5"]), 2);
   assert.equal(families(["gemini-4-neon-high", "gemini-4-neon", "claude-opus-5-5"]), 2);
   assert.equal(new Set([astra, models["claude-opus-5-5"], models["gemini-4-neon"]]).size, 3);
