@@ -1,0 +1,15 @@
+{
+  "local": {
+    "format": "desk-design/1",
+    "target": "12345678-1234-4234-a234-123456789abc",
+    "revision": 4,
+    "membersOnly": true,
+    "returnMode": "quarantine"
+  },
+  "feature": {
+    "format": "desk-feature/1",
+    "base": "shelf",
+    "proposed": "inspect"
+  },
+  "expectedRevision": 4
+}
