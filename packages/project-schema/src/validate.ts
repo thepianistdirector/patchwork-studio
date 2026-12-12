@@ -1,5 +1,6 @@
 import Ajv2020Import, { type ErrorObject } from "ajv/dist/2020.js";
 import { projectJsonSchema } from "./schema.js";
+import { webhookUrlProblem } from "./webhook-url.js";
 import type { PatchworkProject, SchemaDiagnostic, SchemaValidationResult } from "./types.js";
 
 type Ajv2020Constructor = typeof Ajv2020Import.default;
@@ -14,25 +15,22 @@ const ajv = new Ajv2020({
   strict: true
 });
 
-ajv.addFormat("webhook-http-url", (value: string): boolean => {
-  if (/\s/.test(value)) return false;
-  if (!/^https?:\/\/[^/?#@]/.test(value)) return false;
-  let parsed: URL;
-  try {
-    parsed = new URL(value);
-  } catch {
-    return false;
-  }
-  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return false;
-  if (!parsed.hostname) return false;
-  if (parsed.username !== "" || parsed.password !== "") return false;
-  return true;
-});
+ajv.addFormat("webhook-http-url", (value: string): boolean => webhookUrlProblem(value) === null);
 
 const validateFn = ajv.compile<PatchworkProject>(projectJsonSchema);
 
 function mapAjvError(error: ErrorObject): SchemaDiagnostic {
   const path = error.instancePath === "" ? "/" : error.instancePath;
+  if (path.endsWith("/options") && error.keyword === "uniqueItems") {
+    const index = Math.max(error.params.i, error.params.j);
+    return { code: "DUPLICATE_OPTION", path: path + "/" + index, message: "Choose a distinct option name." };
+  }
+  if (/\/options\/\d+$/.test(path) && error.keyword === "minLength") {
+    return { code: "EMPTY_OPTION", path, message: "Give this option a name." };
+  }
+  if (path.endsWith("/secretEnvVar") && error.keyword === "pattern") {
+    return { code: "INVALID_ENV_NAME", path, message: "Use the name of an environment variable." };
+  }
   return {
     code: `SCHEMA_${error.keyword.toUpperCase()}`,
     path,

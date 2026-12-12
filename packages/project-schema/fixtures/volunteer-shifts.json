@@ -1,0 +1,203 @@
+{
+  "schemaVersion": 1,
+  "projectId": "proj_volunteer_shifts_demo",
+  "name": "Neighborhood Pantry Volunteer Shifts (Fictional Template)",
+  "revision": 1,
+  "storage": {
+    "adapter": "sqlite",
+    "sqlite": {
+      "filename": "data/volunteer-shifts.sqlite"
+    }
+  },
+  "tables": [
+    {
+      "id": "tbl_shifts",
+      "label": "Shifts",
+      "fields": [
+        {
+          "id": "fld_shift_title",
+          "label": "Shift Title",
+          "type": "text",
+          "required": true,
+          "helpText": "Example: Saturday Morning Sorting"
+        },
+        {
+          "id": "fld_shift_date",
+          "label": "Shift Date",
+          "type": "date",
+          "required": true
+        },
+        {
+          "id": "fld_shift_capacity",
+          "label": "Max Volunteers",
+          "type": "integer",
+          "required": true,
+          "helpText": "Confirmed signups cannot exceed this capacity."
+        },
+        {
+          "id": "fld_shift_start",
+          "label": "Start time",
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "fld_shift_location",
+          "label": "Location",
+          "type": "text",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "tbl_signups",
+      "label": "Signups",
+      "fields": [
+        {
+          "id": "fld_signup_name",
+          "label": "Full Name",
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "fld_signup_email",
+          "label": "Email Address",
+          "type": "email",
+          "required": true
+        },
+        {
+          "id": "fld_signup_notes",
+          "label": "Availability Notes",
+          "type": "text",
+          "required": false
+        },
+        {
+          "id": "fld_signup_guests",
+          "label": "Informational Group Size",
+          "type": "integer",
+          "required": false,
+          "helpText": "Informational only; one confirmed signup consumes one seat in v1."
+        },
+        {
+          "id": "fld_signup_status",
+          "label": "Status",
+          "type": "enum",
+          "required": true,
+          "options": [
+            "pending",
+            "confirmed",
+            "cancelled"
+          ]
+        },
+        {
+          "id": "fld_signup_phone",
+          "label": "Phone",
+          "type": "text",
+          "required": false
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "rel_signup_shift",
+      "label": "Selected Shift",
+      "fromTableId": "tbl_signups",
+      "toTableId": "tbl_shifts",
+      "cardinality": "many-to-one",
+      "required": true
+    }
+  ],
+  "forms": [
+    {
+      "id": "frm_volunteer_signup",
+      "label": "Sign Up for a Volunteer Shift",
+      "tableId": "tbl_signups",
+      "access": "anonymous",
+      "fieldIds": [
+        "fld_signup_name",
+        "fld_signup_email",
+        "fld_signup_phone",
+        "fld_signup_notes",
+        "fld_signup_guests"
+      ],
+      "relationIds": [
+        "rel_signup_shift"
+      ]
+    }
+  ],
+  "views": [
+    {
+      "id": "vw_pending_signups",
+      "label": "Pending by shift",
+      "tableId": "tbl_signups",
+      "access": "coordinator",
+      "visibleFieldIds": [
+        "fld_signup_name",
+        "fld_signup_email",
+        "fld_signup_status",
+        "fld_signup_notes"
+      ],
+      "filters": [
+        {
+          "fieldId": "fld_signup_status",
+          "op": "eq",
+          "value": "pending"
+        }
+      ],
+      "sort": {
+        "fieldId": "fld_signup_name",
+        "direction": "asc"
+      },
+      "groupByRelationId": "rel_signup_shift"
+    },
+    {
+      "id": "vw_confirmed_roster",
+      "label": "Confirmed by shift",
+      "tableId": "tbl_signups",
+      "access": "coordinator",
+      "visibleFieldIds": [
+        "fld_signup_name",
+        "fld_signup_email",
+        "fld_signup_status"
+      ],
+      "filters": [
+        {
+          "fieldId": "fld_signup_status",
+          "op": "eq",
+          "value": "confirmed"
+        }
+      ],
+      "groupByRelationId": "rel_signup_shift"
+    }
+  ],
+  "actions": [
+    {
+      "id": "act_confirm_signup",
+      "label": "Confirm Volunteer Signup",
+      "kind": "confirm-signup",
+      "targetTableId": "tbl_signups",
+      "shiftRelationId": "rel_signup_shift",
+      "statusFieldId": "fld_signup_status",
+      "capacityFieldId": "fld_shift_capacity",
+      "confirmationText": "Confirm this pending volunteer signup if shift capacity allows?"
+    }
+  ],
+  "webhooks": [
+    {
+      "id": "wh_notify_confirmed",
+      "label": "Signup confirmed",
+      "event": "signup.confirmed",
+      "url": "https://example.org/confirmed",
+      "enabled": false,
+      "secretEnvVar": "PATCHWORK_WEBHOOK_SECRET"
+    },
+    {
+      "id": "wh_notify_created",
+      "label": "Signup created",
+      "event": "signup.created",
+      "url": "https://example.org/created",
+      "enabled": false,
+      "secretEnvVar": "PATCHWORK_WEBHOOK_SECRET"
+    }
+  ]
+}
