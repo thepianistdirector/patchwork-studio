@@ -1,7 +1,12 @@
-import { createBackup, restoreBackup } from "./index.js";
+import { compareSnapshots, createBackup, restoreBackup } from "./index.js";
 
 async function main() {
   const [command, from, to, ...rest] = process.argv.slice(2);
+  if (command === "compare" && from && to && !rest.length) {
+    const version = await compareSnapshots(from, to);
+    console.log("Snapshots match. Schema version", version);
+    return;
+  }
   if ((command !== "create" && command !== "restore") || !from || !to || rest.length || process.stdin.isTTY) {
     throw Error("Pipe one passphrase on stdin. Usage: node dist/cli.js create|restore SOURCE NEW_FILE");
   }

@@ -68,6 +68,38 @@ function checkSize(file: string, maximum: number) {
   if (!stat.isFile() || !stat.size || stat.size > maximum) throw Error("Expected a small, nonempty local file.");
 }
 
+async function snapshot(source: string, copy: string) {
+  const db = new DatabaseSync(source, { readOnly: true });
+  try {
+    if (Number(db.prepare("PRAGMA page_count").get()!.page_count) *
+        Number(db.prepare("PRAGMA page_size").get()!.page_size) > limit) throw Error("Database too large.");
+    await backup(db, copy);
+  } finally { db.close(); }
+  checkSize(copy, limit);
+  const version = inspect(copy);
+  return version;
+}
+
+// Compare SQLite's own fresh snapshots. Never emit row values or fingerprints.
+// This is deliberately stricter than comparing counts or a logical dump.
+export async function compareSnapshots(original: string, restored: string) {
+  checkSize(original, limit);
+  checkSize(restored, limit);
+  const from = statSync(original, { bigint: true });
+  const to = statSync(restored, { bigint: true });
+  if (from.dev === to.dev && from.ino === to.ino) throw Error("Choose two independent databases.");
+  const staging = mkdtempSync(join(dirname(restored), ".compare-"));
+  try {
+    const a = join(staging, "original.sqlite");
+    const b = join(staging, "restored.sqlite");
+    const version = await snapshot(original, a);
+    if (await snapshot(restored, b) !== version || !readFileSync(a).equals(readFileSync(b))) {
+      throw Error("Snapshots differ. Keep the original and check the archive and source versions.");
+    }
+    return version;
+  } finally { rmSync(staging, { recursive: true, force: true }); }
+}
+
 // An exclusive hard link publishes a complete file and fails if someone won the race.
 // Staging is private, on the target volume and never supplied by the caller.
 export async function createBackup(source: string, destination: string, passphrase: string) {
@@ -76,14 +108,7 @@ export async function createBackup(source: string, destination: string, passphra
   const staging = mkdtempSync(join(dirname(destination), ".snapshot-"));
   try {
     const copy = join(staging, "copy.sqlite");
-    const db = new DatabaseSync(source, { readOnly: true });
-    try {
-      if (Number(db.prepare("PRAGMA page_count").get()!.page_count) *
-          Number(db.prepare("PRAGMA page_size").get()!.page_size) > limit) throw Error("Database too large.");
-      await backup(db, copy);
-    } finally { db.close(); }
-    checkSize(copy, limit);
-    const version = inspect(copy);
+    const version = await snapshot(source, copy);
     const file = join(staging, "sealed");
     writeFileSync(file, seal(readFileSync(copy), version, passphrase), { flag: "wx", mode: 0o600, flush: true });
     linkSync(file, destination);

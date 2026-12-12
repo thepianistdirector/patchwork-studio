@@ -103,6 +103,7 @@ it("includes committed WAL pages and omits an uncommitted change", async () => {
   const reopened = new DatabaseSync(target);
   expect(reopened.prepare("SELECT count(*) AS n FROM history").get()?.n).toBe(2);
   expect(reopened.prepare("SELECT borrower FROM loans").get()?.borrower).toBe("River");
+  expect(spawnSync(process.execPath, ["dist/cli.js", "compare", file, target]).status).toBe(0);
   reopened.close();
 });
 
@@ -113,4 +114,24 @@ it("refuses a snapshot with broken foreign keys and leaves no staging directory"
   db.close();
   await expect(createBackup(file, pack, pass)).rejects.toThrow(/integrity/);
   expect(readdirSync(root)).toEqual(["stock.sqlite"]);
+});
+
+it("compares independent snapshots and catches a changed borrower with the same row count", async () => {
+  const { file, pack, pass, target } = fixture();
+  await createBackup(file, pack, pass);
+  restoreBackup(pack, target, pass);
+  const compare = (copy: string) => spawnSync(process.execPath, ["dist/cli.js", "compare", file, copy], { encoding: "utf8" });
+  const good = compare(target);
+  expect(good.status).toBe(0);
+  expect(good.stdout).toMatch(/Snapshots match/);
+  expect(compare(file).status).not.toBe(0);
+  const db = new DatabaseSync(target);
+  db.exec("UPDATE loans SET borrower='Ash'");
+  db.close();
+  const before = [file, target].map(path => readFileSync(path));
+  const changed = compare(target);
+  expect(changed.status).not.toBe(0);
+  expect(changed.stderr).toMatch(/differ/);
+  expect(changed.stdout + changed.stderr).not.toMatch(/River|Ash|A1|Sewing/);
+  expect([file, target].map(path => readFileSync(path))).toEqual(before);
 });

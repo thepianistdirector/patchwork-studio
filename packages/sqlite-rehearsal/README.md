@@ -36,7 +36,15 @@ printf '%s' "$pass" | node "$tool" restore "$HOME/desk-backup.pw" "$HOME/restore
 unset pass
 ```
 
-Compare the reported SQLite user version with the backup. Run the copied app independently. Compare item IDs, membership rules, active loans and history. Refuse a duplicate loan and confirm a valid return. Keep the original until all checks pass. A successful decryption alone cannot prove the application still works.
+With both apps stopped, compare the restored copy against the unchanged original before doing any new work.
+
+```bash
+node "$tool" compare "$HOME/desk/desk.sqlite" "$HOME/restored-desk/desk.sqlite"
+```
+
+Expect **Snapshots match** and the same schema version. Two distinct files are required. The tool compares two fresh SQLite snapshots locally, including history and rules, without printing row values or digests. Equal row counts alone could hide a different borrower. This check is intentionally strict. A vacuum, a later transaction or a different page layout can cause a mismatch even if visible rows agree. On a mismatch, keep both copies, check which archive you restored and repeat with an unchanged source. Never replace the original.
+
+Run the copied app independently. Compare item IDs, membership rules, active loans and history. Refuse a duplicate loan and confirm a valid return. Keep the original until all checks pass. A successful decryption alone cannot prove the application still works.
 
 ## Boundaries
 
