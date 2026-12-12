@@ -40,6 +40,20 @@ second.close();
 await assert.rejects(compareSnapshots(file, copy), /differ/);
 console.log("Same target and revision, divergent rules. Both stale operations refused.");
 
+function outcome(attempt, refusal) {
+  try {
+    attempt();
+    return "allow";
+  } catch (error) {
+    if (!refusal || !(error instanceof Error) || error.message !== refusal) throw error;
+    return "refuse";
+  }
+}
+
+const duplicate = "Already on loan. Refresh the list before trying again.";
+const storageFailure = new Error("Unexpected storage fault.");
+assert.throws(() => outcome(() => { throw storageFailure; }, duplicate), error => error === storageFailure);
+
 for (const mode of ["shelf","inspect","quarantine"]) {
   const db = openLedger(":memory:", items);
   const rule = db.state().desks.library;
@@ -48,23 +62,21 @@ for (const mode of ["shelf","inspect","quarantine"]) {
   const feature = { format:"desk-feature/1", base:mode, proposed:mode === "inspect" ? "shelf" : "inspect" };
   const prediction = invoke("desk_replay", { local, feature }).before;
   const lend = { op:"lend", desk:"library", item:"A1", borrower:"River", member:true };
-  function run(input) {
-    try { db.run(input); return "allow"; }
-    catch { return "refuse"; }
-  }
-  const guest = run({ ...lend, member:false });
+  const run = (input, refusal) => outcome(() => db.run(input), refusal);
+  const guest = run({ ...lend, member:false }, "This desk requires a verified member.");
   if (guest === "refuse") db.run(lend);
   const loan = db.state().items[0].loan;
   const ticket = {op:"return", desk:"workshop", item:"A1", loan};
-  const doubleLoan = run(lend);
-  const otherReturn = run(ticket);
+  const doubleLoan = run(lend, duplicate);
+  const otherReturn = run(ticket, "Take this return to the original lending counter for inspection.");
   if (otherReturn === "refuse") db.run({...ticket, desk:"library"});
-  const immediateRelend = run(lend);
+  const immediateRelend = run(lend, "Awaiting inspection by library.");
   const held = Boolean(db.state().items[0].hold);
-  const otherClear = held ? run({...ticket, op:"clear"}) : null;
+  const otherClear = held
+    ? run({...ticket, op:"clear"}, "Only the lending desk can clear this inspection.") : null;
   const originClear = held ? run({...ticket, op:"clear", desk:"library"}) : null;
   const relend = immediateRelend === "allow" ? "allow" : run(lend);
-  const lateReturn = run(ticket);
+  const lateReturn = run(ticket, "This return refers to an older loan. Keep the current loan.");
   assert.deepEqual(prediction, {guest, doubleLoan, otherReturn, immediateRelend, otherClear, originClear, relend, lateReturn});
   db.close();
 }

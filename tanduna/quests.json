@@ -1339,18 +1339,20 @@
       "tanduna_id": "tsk_9d75ace36087e69120460e9fa9a59789",
       "line_budget": 600,
       "objective": "Coordinators download any table as CSV and print a clean day sheet of who is coming to each shift.",
-      "first_step": "Export a quoted comma and newline, re-import and compare values byte for byte.",
+      "first_step": "Export a confirmed signup with a quoted newline and literal formula-like text. Verify status and field values after authorized re-import.",
       "work": [
         "Add a coordinator-only CSV download for every table, with stable column order and headers from field labels.",
         "Add a printable day sheet route: for a chosen date, one section per shift with time, location and confirmed volunteers, using print CSS for A4 and Letter.",
         "Ensure the CSV round-trips through the PS-Q66 importer without loss (test).",
-        "Escape values that spreadsheets would treat as formulas (=, +, -, @)."
+        "Escape values that spreadsheets would treat as formulas (=, +, -, @).",
+        "Block lossless re-import until Q66 has a separately approved coordinator import contract for protected values and relations. Keep Q20 public submission restrictions. An import must never allow a public caller to assign a confirmed status."
       ],
       "exclusions": "No encrypted backup or anonymous downloads.",
       "acceptance_criteria": [
         "Every table exports to CSV that re-imports with PS-Q66 without loss.",
         "The day sheet prints on A4 and Letter with one shift per section.",
-        "Exports are available to signed-in coordinators only (test included)."
+        "Exports are available to signed-in coordinators only (test included).",
+        "Compare the confirmed status, shift reference, quoted comma, newline and literal formula-like text (=1+1) after an authorized round trip. Preserve the text without evaluating it. Send the protected fields through the public form and require rejection with no writes."
       ],
       "scope_paths": [
         "packages/runtime-server/**",
@@ -1460,17 +1462,19 @@
       "tanduna_id": "tsk_a1f5594ce872272c2246267e64d519c6",
       "line_budget": 600,
       "objective": "When a volunteer asks, a coordinator can export or erase everything the app holds about them, and old sign-ups are deleted automatically after a period the organizer chooses.",
-      "first_step": "Erase a fictional contact after an email edit. Check both addresses in records, history and export, and verify the immutable erasure event.",
+      "first_step": "Create a signup with a request key, edit its email, erase the contact and replay the original request on both adapters.",
       "work": [
         "Add a coordinator (admin) action to export all records and history that match one email address as JSON.",
         "An administrator can erase or anonymize the matching records and the personal data referenced by their history. Remove the association and old values, keep every immutable event and append an erasure event with no personal data.",
-        "Add an optional retention rule in the project file (delete sign-ups N days after their shift) and a scheduled job that applies it; test with a fake clock."
+        "Add an optional retention rule in the project file (delete sign-ups N days after their shift) and a scheduled job that applies it; test with a fake clock.",
+        "Block cross-adapter erasure until a separately approved Postgres implementation matches Q68’s erasable history representation. In SQLite and Postgres, erase personal values and links in cached request results as part of erasure and retention. Preserve a non-personal duplicate marker. Block replay changes until a privacy-safe form of the Q30/Q36 contract is agreed."
       ],
       "exclusions": "No live erasure or event deletion. Block retention until a separately approved project-schema change supports the setting.",
       "acceptance_criteria": [
         "Export returns all records and history about one email address as JSON.",
         "Erasure removes or anonymizes the personal data in records and history, including earlier edits. Retain all events unchanged and append a non-identifying erasure event. An unrelated contact and its history remain intact.",
-        "Retention runs on a schedule and is covered by a time-travel test."
+        "Retention runs on a schedule and is covered by a time-travel test.",
+        "On SQLite and Postgres create a signup with a request key, edit its email, erase it and restart. Replay the original request. Require a sanitized result without a new signup or event. A different payload under the same key must still return DUPLICATE_REQUEST. Neither address may remain in records, history values, replay data, responses or exports. Check the immutable event sequence and an unrelated signup."
       ],
       "scope_paths": [
         "packages/runtime-server/**",
@@ -1767,12 +1771,13 @@
       "tanduna_id": "tsk_3c3b2b9ffa3d1e3e339dffe1b1b5ae9a",
       "line_budget": 900,
       "objective": "Organizers can trust that what they tried in preview is what they take home: one parity suite runs the same journey against both and compares every result.",
-      "first_step": "Drive the same over-capacity request against preview and export and compare rows and response codes.",
+      "first_step": "Start preview and export empty. Create the same fictional shift independently in each test store before the first signup.",
       "work": [
         "Add a parity test that runs one scripted browser-free scenario through HTTP (sign up 8 volunteers, log in, confirm until full, cancel one, confirm again, try a forged request) against the preview server and against the exported app.",
         "Enable the scenario's webhooks. Compare normalized storage contents, HTTP status codes, and webhook payloads: preview's recorded (unsent) delivery intents against the deliveries the exported app sends to a local test receiver. Separately assert that preview made zero outgoing requests.",
         "Reuse the SQLite parity scenario above with the exported app on Postgres (fresh schema) and compare with the preview run.",
-        "Skip with a clear message only when `PATCHWORK_TEST_POSTGRES_URL` is unset outside CI."
+        "Skip with a clear message only when `PATCHWORK_TEST_POSTGRES_URL` is unset outside CI.",
+        "Use the storage adapter in the test setup to create a fictional shift with five seats independently in fresh preview SQLite and each clean exported test database. Use the same title, date, time and location. Provision the exported coordinator per Q56. Never copy preview records into the bundle."
       ],
       "exclusions": "No real outbound delivery or performance targets.",
       "acceptance_criteria": [
@@ -1781,7 +1786,8 @@
         "The test runs in CI in under 2 minutes.",
         "The Postgres run matches the preview run in CI.",
         "The comparison ignores only generated IDs and timestamps (listed in the test).",
-        "No schema is left behind after the test."
+        "No schema is left behind after the test.",
+        "Check that the export starts without shift or signup records. After independent setup, select the shift by its displayed values in each run. Use each store’s own shift ID. Require five confirmed seats and the same refusal for the sixth attempt before cancellation."
       ],
       "scope_paths": [
         "packages/exporter/**",
@@ -1851,17 +1857,19 @@
       "tanduna_id": "tsk_36dcef9e6de8975ee2c4f303c818eb35",
       "line_budget": 1200,
       "objective": "Every v0.1 promise is checked end to end in a real browser, from building the app to a volunteer signing up, with no serious accessibility violations on any main screen.",
-      "first_step": "Complete signup and confirmation by keyboard in a fresh browser context.",
+      "first_step": "Seed one fictional shift in the temporary preview store and complete signup and confirmation by keyboard.",
       "work": [
         "Add Playwright (chromium) to `apps/studio` with an `e2e` script, and a CI step that installs the browser (`pnpm --filter @patchwork-studio/studio exec playwright install --with-deps chromium`) and runs it.",
         "Specs: template -> edit tables -> form -> list -> confirm action -> preview -> volunteer signs up -> coordinator confirms -> export.",
-        "Run axe-core (`@axe-core/playwright`) on the builder screens, the signup page and the coordinator list; fail on serious or critical violations."
+        "Run axe-core (`@axe-core/playwright`) on the builder screens, the signup page and the coordinator list; fail on serious or critical violations.",
+        "For this test only, create the fictional shift through the storage adapter after the fresh preview starts and before opening the form. Use the Q59 example with five seats. The volunteer project defines the relation and has no records. Block the journey if the harness cannot initialize preview within its approved scope."
       ],
       "exclusions": "No release announcement or fabricated manual checks.",
       "acceptance_criteria": [
         "The journey spec passes in CI.",
         "Axe reports no serious or critical violations on the listed pages.",
-        "Every builder screen in the journey is reached using the keyboard only in one spec."
+        "Every builder screen in the journey is reached using the keyboard only in one spec.",
+        "Verify a selectable shift in preview and a successful keyboard signup. Check the clean exported exercise contains no preview records. Create the equivalent shift independently using the Q59 test setup before repeating signup."
       ],
       "scope_paths": [
         "apps/studio/**",
@@ -2459,17 +2467,19 @@
       "tanduna_id": "tsk_21824dcc0a7f402c9a56b68758cd1649",
       "line_budget": 1200,
       "objective": "Contributors can add a new field type (for example a phone number with country) as a reviewed build-time package that the builder and runtime pick up.",
-      "first_step": "Register one reviewed field and compare its invalid value in preview and export.",
+      "first_step": "Check for a shared build-time registration interface before trying the phone field in the builder and runtime.",
       "work": [
         "Create `packages/extensions` with a documented build-time interface for a field type: schema fragment, codec, validation and form widget.",
         "Implement one example extension (phone number with country code) and run it through the parity suite.",
-        "Document the review rules in `docs/extensions.md`; extensions are build-time packages only and no code is loaded from project files at runtime."
+        "Document the review rules in `docs/extensions.md`; extensions are build-time packages only and no code is loaded from project files at runtime.",
+        "End-to-end acceptance stays blocked until a separately approved build-time registration contract connects the schema, core codec, builder, runtime, exporter and parity harness. Keep consumer changes outside Q100. Never load executable code from the project."
       ],
       "exclusions": "No dynamically loaded code or marketplace.",
       "acceptance_criteria": [
         "A documented extension interface covers schema, codec, validation and form widget.",
         "One example field type is implemented and passes the parity suite.",
-        "Extensions are build-time only; no code is loaded at runtime from project files."
+        "Extensions are build-time only; no code is loaded at runtime from project files.",
+        "Once registration is supported, render the reviewed phone field in the builder. Compare valid and invalid input, diagnostics and saved values in preview and the clean export through the parity suite."
       ],
       "scope_paths": [
         "packages/extensions/**",

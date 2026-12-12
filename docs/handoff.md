@@ -6,13 +6,15 @@ A neighborhood library lends a sewing machine to members. A workshop across town
 
 Use Node 24 LTS, Corepack with the pinned pnpm version, Git, tar and Bash on a private machine. Use fictional data throughout. These examples have no user accounts. Both counters must use the same local database. You can stop after the first exercise. The others need neither an AI account nor MCP.
 
-Use a dedicated Bash shell in a new directory. These commands exit that shell on failure. This checks out only Patchwork Studio. The commands extract three specific revisions into separate folders. Review the drafts before running their code. Keep this shell open so the paths remain available. Stop on any error. The commands fetch explicit review refs and check that each pinned revision is still in its history.
+Open a fresh Bash shell in an empty directory. Review the drafts before running their code. The setup checks that each pinned revision belongs to its PR and extracts it separately. Keep this shell open and save the printed workspace path. Ctrl+C stops a running app so you can continue in the same shell. If setup fails, the shell exits. Stop on any unexpected error.
 
 ```bash
-set -e -o pipefail
-git clone https://github.com/thepianistdirector/patchwork-studio.git studio
-cd studio
-lab=$(mktemp -d)
+set -o pipefail
+set +e
+git clone https://github.com/thepianistdirector/patchwork-studio.git studio || exit 1
+cd studio || exit 1
+lab=$(mktemp -d) || exit 1
+printf 'Workspace %s\n' "$lab"
 prepare() {
   git fetch --no-tags origin "refs/pull/$3/head" &&
     git merge-base --is-ancestor "$2" FETCH_HEAD &&
@@ -20,7 +22,7 @@ prepare() {
     git archive "$2" | tar -xf - -C "$lab/$1" &&
     (cd "$lab/$1" && corepack pnpm install --frozen-lockfile && corepack pnpm build)
 }
-prepare editor ced4539783b2a21773db124ded5acd6246472423 117 || exit 1
+prepare editor 82a137031e208d389bab6be4d22b4936472d1ba2 117 || exit 1
 node "$lab/editor/packages/desk/dist/editor.js" "$lab/desk"
 ```
 
@@ -31,7 +33,7 @@ Open the address printed by [the editor · #117](https://github.com/thepianistdi
 Select **Export independent app**, then stop the editor with Ctrl+C. Before the first launch, save a clean copy of the source and sample inventory for the restore. Keep both copies private.
 
 ```bash
-cp -R "$lab/desk" "$lab/restored"
+cp -R "$lab/desk" "$lab/restored" || exit 1
 node "$lab/desk/app.js"
 ```
 
@@ -61,14 +63,14 @@ Use a private filesystem that supports hard links. The [recovery tool · #119](h
 ```bash
 prepare recovery 54bc5452eec2273ff2631858c7e63a161d1a66b6 119 || exit 1
 tool="$lab/recovery/packages/sqlite-rehearsal/dist/cli.js"
-cp -R "$lab/desk" "$lab/before-upgrade"
-node "$lab/desk/app.js" upgrade
-read -rs -p 'Test passphrase (12 or more characters) ' pass
+cp -R "$lab/desk" "$lab/before-upgrade" || exit 1
+node "$lab/desk/app.js" upgrade || exit 1
+read -rs -p 'Test passphrase (12 or more characters) ' pass || exit 1
 printf '\n'
-printf '%s' "$pass" | node "$tool" create "$lab/desk/desk.sqlite" "$lab/sealed.pw"
-printf '%s' "$pass" | node "$tool" restore "$lab/sealed.pw" "$lab/restored/desk.sqlite"
+printf '%s' "$pass" | node "$tool" create "$lab/desk/desk.sqlite" "$lab/sealed.pw" || exit 1
+printf '%s' "$pass" | node "$tool" restore "$lab/sealed.pw" "$lab/restored/desk.sqlite" || exit 1
 unset pass
-node "$tool" compare "$lab/desk/desk.sqlite" "$lab/restored/desk.sqlite"
+node "$tool" compare "$lab/desk/desk.sqlite" "$lab/restored/desk.sqlite" || exit 1
 echo "$lab/restored/desk.html"
 ```
 
@@ -98,9 +100,9 @@ NODE
 Run these commands after all three builds. The first test suite starts two independent Node processes and submits competing loans against one SQLite file. Exactly one checkout should succeed. The second suite checks replay and selective exchange. The third checks archive integrity and restoration.
 
 ```bash
-(cd "$lab/editor" && corepack pnpm --filter @patchwork-studio/desk test)
-(cd "$lab/exchange" && corepack pnpm --filter @patchwork-studio/desk-tools test)
-(cd "$lab/recovery" && corepack pnpm --filter @patchwork-studio/sqlite-rehearsal test)
+(cd "$lab/editor" && corepack pnpm --filter @patchwork-studio/desk test) || exit 1
+(cd "$lab/exchange" && corepack pnpm --filter @patchwork-studio/desk-tools test) || exit 1
+(cd "$lab/recovery" && corepack pnpm --filter @patchwork-studio/sqlite-rehearsal test) || exit 1
 ```
 
 From the same clone, use the documentation check below. If it has not reached main, fetch the documentation PR first. Read [the script](check-handoff.mjs) before running it. It imports the three builds above and uses a new temporary folder with fictional records.
@@ -112,7 +114,7 @@ fi
 node docs/check-handoff.mjs "$lab"
 ```
 
-Expect two confirmations. First, a restored copy with the same target and revision but a different rule refuses the old proposal at preview and application. Second, the offline replay agrees with the SQLite desk for all three return rules.
+Expect two confirmations. First, a restored copy with the same target and revision but a different rule refuses the old proposal at preview and application. Second, the offline replay agrees with the SQLite desk for all three return rules. Each refusal must have the expected cause. An unexpected storage error fails the exercise.
 
 ## Work that can be reviewed independently
 

@@ -6,11 +6,11 @@ For a CSV, two counters and a SQLite restore, start with the [two-desk rehearsal
 
 ## Try the browser example in draft #113
 
-[Follow the browser walkthrough](https://github.com/thepianistdirector/patchwork-studio/blob/78f93c97aa6cef2cf62e48b55686cec46ab6d5fc/examples/lending-desk/README.md) at the tested revision. In a fresh clone, fetch the draft explicitly.
+[Follow the browser walkthrough](https://github.com/thepianistdirector/patchwork-studio/blob/d636a7fe6805ec2affca7e4e36ff37f02314b0f9/examples/lending-desk/README.md) at the tested revision. In a fresh clone, fetch the draft explicitly.
 
 ```sh
 git fetch --no-tags origin refs/pull/113/head
-git switch --detach 78f93c97aa6cef2cf62e48b55686cec46ab6d5fc
+git switch --detach d636a7fe6805ec2affca7e4e36ff37f02314b0f9
 ```
 
 Build the editor, open the local page and check out the sewing machine. Close the editor and run the exported file on a different local port. Rename the desk in the HTML and verify the loan survives. The example uses browser storage. Use the README quickstart in a separate directory for the structural exercise.
