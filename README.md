@@ -1,61 +1,47 @@
 # Patchwork Studio
 
-> Build a useful small app visually, export it, and run it on your own machine.
+**Turn a spreadsheet into an app your group can keep.** Imagine two libraries sharing a better way to handle returns. Each keeps its own lending rules and borrower records. Each can run and change the app after the original volunteer leaves.
 
-![Two organizers building an app on a laptop, drawn as a stitched paper quilt](docs/assets/cover.png)
+**[Try two lending counters](docs/handoff.md)** with the fictional spreadsheet in [draft #117](https://github.com/thepianistdirector/patchwork-studio/pull/117). Correct a repeated ID, export the app and close Studio. When both counters try to lend the sewing machine, one borrower gets it. You can edit the source yourself.
 
-*Illustration made with an image model, not a screenshot. See [docs/assets/IMAGES.md](docs/assets/IMAGES.md).*
+- [Share a return rule offline · #118](https://github.com/thepianistdirector/patchwork-studio/pull/118) without sending borrower names or changing who can borrow.
+- [Restore a loan after an upgrade · #119](https://github.com/thepianistdirector/patchwork-studio/pull/119) and refuse a second checkout.
+- **First contribution** — try the wrong ID in the sample. Can you find the right column without help? Describe the first confusing step on [#114](https://github.com/thepianistdirector/patchwork-studio/issues/114).
 
-## What it changes
+**On main** you can check the structure of an app design. The drafts above use a fixed example and a local SQLite file. They have no login or remote sync. The general editor and the volunteer signup release are ahead.
 
-Community groups and small teams (food banks, mutual-aid crews, clinics, sports leagues, tenant unions) run their daily work on spreadsheets and shared forms, or rent online app builders that charge per person, change without warning and keep the group's records on someone else's servers. When the money or the volunteer who set it up goes away, the group loses its tool.
+[Run the example](docs/handoff.md) · [Progress](PROGRESS.md) · [2036 goal](ROADMAP.md) · [Tanduna](https://tanduna.com/projects/patchwork-studio)
 
-Patchwork Studio lets an organizer build the small app their group needs, such as a volunteer sign-up sheet with a seat limit and a confirm button, by clicking instead of coding. Then they take it home: one folder that runs on an old laptop, a small single-board computer or the group's own server, with the data in a file they own. Nothing depends on this project or any online account.
+![Barcode and Item selected in the editor, with three fictional items ready to export](docs/assets/desk-preview.png)
 
-**Who it is for:** organizers of community groups and small teams, starting with volunteer shift sign-ups. Developers who know TypeScript, React, SQLite or Postgres are our first contributors.
+*Local Chromium run of draft #117. The Contact column stays behind.*
 
-## What works today, and what does not exist yet
+## Check a field in a development checkout
 
-- **Works today:** the project file format (the plain text file that describes an app's tables, forms, lists, confirm button and messages) and a checker that rejects malformed files with exact error locations. That is all.
-- **Does not exist yet:** the visual builder, the running app, the export, and any release. Version 0.1, planned for March 1, 2027, is the first complete app. See [PROGRESS.md](PROGRESS.md) for what is merged.
+Use Node.js 24 LTS and Corepack for the pnpm version pinned in [package.json](package.json). CI also targets Node 22. From a new directory, run the following commands.
 
-## Roadmap
-
-![A builder screen drawn as quilt patches: a table, a form and a confirm button stitched together](docs/assets/builder.png)
-
-- **Next 3 months (December 8, 2026 to March 1, 2027):** version 0.1. An organizer builds a volunteer sign-up app in the browser, tries it with test data, exports it and runs it on SQLite or Postgres, and tests prove the export behaves exactly like the preview. Six two-week waves: project files and rules you can trust; data safe on your own computer; your own Postgres and trusted messages; messages out, sign-up page in; coordinators at work and the builder begins; take your app home.
-- **12 months (to November 2027):** safe upgrades of apps that already hold data, encrypted backups, waitlists and coordinator roles (Q2); calendars, Spanish and automatic accessibility checks (Q3); ten ready-made apps and version 1.0 tested with 100,000 records (Q4).
-- **3 years:** the usual way a community group gets its software without renting it: more than a hundred ready-made apps, offline use, four languages, and apps from 2027 that still upgrade without losing a record.
-- **5 years:** the project file becomes an open standard with independent implementations, and networks of groups share app designs and data with no central service.
-
-The full roadmap, month by month and wave by wave, is in [ROADMAP.md](ROADMAP.md), and as data in [`tanduna/roadmap.json`](tanduna/roadmap.json).
-
-![The app being packed into a fabric parcel and unpacked on a small home computer next to its data](docs/assets/export.png)
-
-## How to help
-
-The work is split into small quests, each with a goal, concrete steps, checkable acceptance criteria and one command that proves it. Browse them on **[Tanduna](https://tanduna.com/projects/patchwork-studio)**, in [`tanduna/quests.json`](tanduna/quests.json), or as GitHub issues labeled [`quest`](https://github.com/thepianistdirector/patchwork-studio/issues?q=is%3Aissue+is%3Aopen+label%3Aquest) (start with [`good first issue`](https://github.com/thepianistdirector/patchwork-studio/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)).
-
-1. Pick an open quest whose dependencies are merged, and comment on its GitHub issue to claim it.
-2. Read [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md).
-3. Work test-first on a branch and run the quest's command.
-4. Open a pull request that links the issue, lists the commands you ran and what you saw, and says whether a coding agent helped.
-
-Code, tests, accessibility fixes, documentation, translations and ready-made app templates with compatible licenses are all welcome.
-
-![Volunteers at a food bank; one signs up for a shift on a phone next to a wall board of shift slots](docs/assets/volunteers.png)
-
-## Running the checks
-
-Prerequisites: Node.js 22 or newer and `pnpm`.
-
-```bash
-node scripts/validate-quests.mjs   # check the quest catalog
-pnpm install --frozen-lockfile
-pnpm typecheck
-pnpm test
+```sh
+git clone --branch main https://github.com/thepianistdirector/patchwork-studio.git
+cd patchwork-studio
+# Before the documentation lands on main, use its review ref in this fresh clone.
+if [ ! -f docs/check-loan.mjs ]; then
+  git fetch --no-tags origin refs/pull/110/head && git switch --detach FETCH_HEAD
+fi
+corepack pnpm install --frozen-lockfile
+corepack pnpm build
+node docs/check-loan.mjs
 ```
 
-## License
+Expect an error at `/tables/0/fields/0/required` followed by `OK: Tool library`. Open [the example](docs/check-loan.mjs) and rename “Item” to “Equipment”. Keep the field ID so the form still points to it. The example checks JSON structure only. It cannot tell you whether a machine is already on loan.
 
-Code and documentation are licensed under **`AGPL-3.0-only`**. See [LICENSE](LICENSE).
+## Help with the first real app
+
+Our first release target is a volunteer signup desk. The last seat and the last sewing machine share the same question. What happens when two people ask for the same thing?
+
+A useful first contribution is to reproduce [PS-Q13 · #21](https://github.com/thepianistdirector/patchwork-studio/issues/21) on [draft #111](https://github.com/thepianistdirector/patchwork-studio/pull/111). Change one form field ID to a missing ID. Check whether the diagnostic points to the exact field, then restore the ID. Report any confusing wording with the failing path. Coordinate on the issue before opening a competing implementation.
+
+[Contribution guide](CONTRIBUTING.md) · [Quest guide](docs/quests.md) · [Roadmap](ROADMAP.md) · [AGPL-3.0-only](LICENSE)
+
+![Two organizers planning a tool together in a quilt illustration](docs/assets/cover.png)
+
+[Screenshot and illustration credits](docs/assets/IMAGES.md)

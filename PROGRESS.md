@@ -1,27 +1,25 @@
-# Progress
+# What you can run
 
-Honest snapshot of what is merged, in progress and ready for contributors.
+At [fd0b5aba](https://github.com/thepianistdirector/patchwork-studio/commit/fd0b5aba9ad0f6974d710fab56af99243e842c85) on December 11, 2026, main has one workspace package. [#16](https://github.com/thepianistdirector/patchwork-studio/pull/16) delivered PS-Q01, the versioned JSON schema and structural diagnostics. The baseline suite has eight tests. There is no released builder, database adapter, runtime or exporter.
 
-## Current State (2026-12-08)
+[Draft #17](https://github.com/thepianistdirector/patchwork-studio/pull/17#issuecomment-7519786415) contains prior work on the replaced PS-Q02. Check unsupported events, long chains and missing URL hosts before reusing it. The current scope is [#21](https://github.com/thepianistdirector/patchwork-studio/issues/21). Check [open PRs](https://github.com/thepianistdirector/patchwork-studio/pulls) before claiming work.
 
-- **Merged:** launch foundation (PR #12), the `pnpm` TypeScript workspace and `@patchwork-studio/project-schema` (project file format as JSON Schema 2020-12 plus a validator with structured diagnostics, `PS-Q01`, PR #16). CI `validate` on `ubuntu-latest` runs the quest catalog check, `pnpm typecheck` and `pnpm test`.
-- **Not built yet:** the visual builder, the running app, the exporter and any release.
-- **License:** `LICENSE` is the verbatim GNU AGPL-3.0-only text.
-- **Plan:** the next quarter (December 8, 2026 to March 1, 2027) is planned as 6 two-week waves and 52 quests (`PS-Q13` to `PS-Q64`) leading to version 0.1. See [ROADMAP.md](ROADMAP.md) and [`tanduna/quests.json`](tanduna/quests.json).
+## Try the drafts separately
 
-## Waves for v0.1
+- [#111](https://github.com/thepianistdirector/patchwork-studio/pull/111) adapts #17 for PS-Q13. The implementations overlap. Review the expanded Q13 work in #111 on its own. Preserve #17 and its authorship. Check Gauntlet and independent reviews on the current head.
+- [#113](https://github.com/thepianistdirector/patchwork-studio/pull/113) is a separate [executable example](https://github.com/thepianistdirector/patchwork-studio/blob/d636a7fe6805ec2affca7e4e36ff37f02314b0f9/examples/lending-desk/README.md) for [#112](https://github.com/thepianistdirector/patchwork-studio/issues/112). Local browser tests cover invalid previews, stale returns and the standalone handoff. It does not satisfy PS-Q92 or prove shared database behavior.
+- [#117](https://github.com/thepianistdirector/patchwork-studio/pull/117) imports a sheet and exports editable Node source. The two counters work on one SQLite file. Operators attest membership locally.
+- [#118](https://github.com/thepianistdirector/patchwork-studio/pull/118) compares two edited rules against a common baseline. It exports a selected rule and instructions without records. A local suggestion is optional.
+- [#119](https://github.com/thepianistdirector/patchwork-studio/pull/119) protects a small SQLite snapshot and compares the restored database with the original before use.
 
-| Wave | Done when | Quests | Status |
-| --- | --- | --- | --- |
-| Wave 1 · Dec 8–21: Project files and rules you can trust | Project files are checked for broken links, unsafe settings and old versions with plain messages, and field values, seats and sign-up states follow one shared set of rules. | PS-Q13, PS-Q14, PS-Q15, PS-Q16, PS-Q17, PS-Q18, PS-Q19, PS-Q20, PS-Q23, PS-Q24 | Open |
-| Wave 2 · Dec 22–Jan 4: Data safe on your own computer | Sign-ups are validated, coordinator lists are computed, and records live in one SQLite file where confirming can never overbook a shift. | PS-Q21, PS-Q22, PS-Q25, PS-Q26, PS-Q27, PS-Q28, PS-Q29, PS-Q30 | Open |
-| Wave 3 · Jan 5–18: Your own Postgres and trusted messages | Repeated clicks are harmless, the no-overbooking promise holds under load, the same app runs on Postgres with identical results, and outgoing messages are signed. | PS-Q31 to PS-Q38 | Open |
-| Wave 4 · Jan 19–Feb 1: Messages out, sign-up page in | Messages reach the group's other tools safely without ever losing a sign-up, volunteers can sign up on a public page, and coordinators can log in securely. | PS-Q39 to PS-Q46 | Open |
-| Wave 5 · Feb 2–15: Coordinators at work, builder begins | Coordinators see their lists and confirm people, organizers can try the app in preview mode, and the browser builder edits tables, forms, lists, actions and webhooks. | PS-Q47 to PS-Q55 | Open |
-| Wave 6 · Feb 16–Mar 1: Take your app home | One click exports a standalone app that runs with plain Node on SQLite or Postgres, tests prove it matches the preview, and the whole journey is tested in a real browser. | PS-Q56 to PS-Q64 | Open |
+### Local rehearsal
 
-## Ready to Pick Up
+The [pinned checks](docs/handoff.md#repeat-the-checks) cover the two-process race, replay and archive recovery. A separate local Chromium exercise used the editor, changed a heading, refused a duplicate checkout and rejected an old ticket after a new loan. Run the [operator walkthrough](docs/handoff.md) to repeat it. Browser exercises are separate from the repository CI job.
 
-- Wave 1 quests that depend only on merged work: `PS-Q13` (volunteer example project) and `PS-Q19` (automatic upgrades of old project files). `PS-Q14` and `PS-Q20` follow `PS-Q13`.
-- Draft PR #17 holds a first implementation of the reference checks (now `PS-Q13` and `PS-Q14`) with three open review findings; a contributor can finish it or start fresh.
-- `PS-Q02` to `PS-Q10` were split into the smaller quests above and are marked `superseded`. `PS-Q11` and `PS-Q12` stay planned for Q2 2027.
+This was one machine with fictional data. No draft is a release, evidence of user timing, a production migration or a demonstration of v1 parity. The checks do not complete any Tanduna quest.
+
+## Why the numbers differ
+
+The [public project](https://tanduna.com/projects/patchwork-studio) lists 56 first-quarter quests across six waves and two second-quarter quests. Nine earlier tasks were replaced. Q01 predates that counter. The older repository plan listed 52 tasks. Check claims and availability on the current board. An available flag does not prove that required packages have merged. See the [proposed dependency repairs](docs/quests.md#proposed-dependency-repairs).
+
+Follow the [review rules](CONTRIBUTING.md#pull-request-flow) for the actual author family. These OpenAI drafts require CI and independent Opus 5.5 and Gemini 4 Neon approvals on the exact current commit, followed by maintainer approval. Keep unverified work in draft. Only record completion after merge and a check against every criterion. Release remains a separate owner decision.

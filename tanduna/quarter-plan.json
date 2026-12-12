@@ -1,392 +1,376 @@
 {
   "schemaVersion": 1,
   "project": "patchwork-studio",
-  "purpose": "Six two-week waves for Dec 8, 2026 to Mar 1, 2027. Apply with Tanduna re-plan when it ships; until then no published quest is copied.",
+  "purpose": "Read-only map of published IDs to proposed demos. Preserve all existing tasks, claims and review history.",
   "publishedPlan": {
     "id": "tpub_febef718ba57e255603b33d657c032ac",
-    "retireOnReplan": [
+    "historical_tasks": [
       {
         "id": "PS-Q02",
-        "tandunaTaskId": "tsk_8ad4d9a8f6e5f10e2585d0036b5711d3",
-        "supersededBy": [
-          "PS-Q13",
-          "PS-Q14",
-          "PS-Q15",
-          "PS-Q16"
-        ]
+        "tandunaTaskId": "tsk_8ad4d9a8f6e5f10e2585d0036b5711d3"
       },
       {
         "id": "PS-Q03",
-        "tandunaTaskId": "tsk_254325e3b13b789d1a5bb73025c797a3",
-        "supersededBy": [
-          "PS-Q20",
-          "PS-Q21",
-          "PS-Q22",
-          "PS-Q23",
-          "PS-Q24"
-        ]
+        "tandunaTaskId": "tsk_254325e3b13b789d1a5bb73025c797a3"
       },
       {
         "id": "PS-Q04",
-        "tandunaTaskId": "tsk_bf0bf1866bad97aec6f8dbd9eaddb0b0",
-        "supersededBy": [
-          "PS-Q25",
-          "PS-Q26"
-        ]
+        "tandunaTaskId": "tsk_bf0bf1866bad97aec6f8dbd9eaddb0b0"
       },
       {
         "id": "PS-Q05",
-        "tandunaTaskId": "tsk_d6f3bea89dbe4ee52a5eff7a43dc7cb0",
-        "supersededBy": [
-          "PS-Q27",
-          "PS-Q28",
-          "PS-Q29",
-          "PS-Q30",
-          "PS-Q31",
-          "PS-Q32"
-        ]
+        "tandunaTaskId": "tsk_d6f3bea89dbe4ee52a5eff7a43dc7cb0"
       },
       {
         "id": "PS-Q06",
-        "tandunaTaskId": "tsk_6ab82c3ac722069d668d2ce3caf7fb1a",
-        "supersededBy": [
-          "PS-Q33",
-          "PS-Q34",
-          "PS-Q35",
-          "PS-Q36",
-          "PS-Q37"
-        ]
+        "tandunaTaskId": "tsk_6ab82c3ac722069d668d2ce3caf7fb1a"
       },
       {
         "id": "PS-Q07",
-        "tandunaTaskId": "tsk_c23b517e00e87a6138bfc02ff975533c",
-        "supersededBy": [
-          "PS-Q38",
-          "PS-Q39",
-          "PS-Q40",
-          "PS-Q41",
-          "PS-Q42"
-        ]
+        "tandunaTaskId": "tsk_c23b517e00e87a6138bfc02ff975533c"
       },
       {
         "id": "PS-Q08",
-        "tandunaTaskId": "tsk_5cffddefc56d061fc4d0f4964e1331d0",
-        "supersededBy": [
-          "PS-Q43",
-          "PS-Q44",
-          "PS-Q45",
-          "PS-Q46",
-          "PS-Q47",
-          "PS-Q48",
-          "PS-Q49"
-        ]
+        "tandunaTaskId": "tsk_5cffddefc56d061fc4d0f4964e1331d0"
       },
       {
         "id": "PS-Q09",
-        "tandunaTaskId": "tsk_46f9a376349509897ee76c297bc9e434",
-        "supersededBy": [
-          "PS-Q56",
-          "PS-Q57",
-          "PS-Q58",
-          "PS-Q59",
-          "PS-Q60"
-        ]
+        "tandunaTaskId": "tsk_46f9a376349509897ee76c297bc9e434"
       },
       {
         "id": "PS-Q10",
-        "tandunaTaskId": "tsk_bcf653d47bce77dd9623b20e4b4d9cc9",
-        "supersededBy": [
-          "PS-Q50",
-          "PS-Q51",
-          "PS-Q52",
-          "PS-Q53",
-          "PS-Q54",
-          "PS-Q55",
-          "PS-Q61",
-          "PS-Q62",
-          "PS-Q63"
-        ]
-      }
-    ],
-    "keepForLater": [
-      {
-        "id": "PS-Q11",
-        "tandunaTaskId": "tsk_f5d9ecd1e60a55f5aac56b18316c7a32",
-        "note": "Stays planned for Q2 2027 (after this quarter)."
-      },
-      {
-        "id": "PS-Q12",
-        "tandunaTaskId": "tsk_282e9819a94cfdb855ded512dd651d58",
-        "note": "Stays planned for Q2 2027 (after this quarter)."
+        "tandunaTaskId": "tsk_bcf653d47bce77dd9623b20e4b4d9cc9"
       }
     ]
   },
   "waves": [
     {
       "key": "W1",
-      "name": "Wave 1 · Dec 8–21: Project files and rules you can trust",
+      "name": "Repair the signup sheet",
       "start": "2026-12-08",
       "end": "2026-12-21",
-      "goal": "Project files are checked for broken links, unsafe settings and old versions with plain messages, and field values, seats and sign-up states follow one shared set of rules.",
+      "goal": "Break a field link, follow its diagnostic, fix the file and reject a forged status before saving.",
       "quests": [
         {
           "id": "PS-Q13",
-          "tandunaDraftTaskId": "tsk_7bdb5105eaedfbb926b66bd756671baf"
-        },
-        {
-          "id": "PS-Q14",
-          "tandunaDraftTaskId": "tsk_cf56503dbbd9e3e017d267b76db30e1f"
-        },
-        {
-          "id": "PS-Q15",
-          "tandunaDraftTaskId": "tsk_5123c4ed82152e4d0425342160686611"
-        },
-        {
-          "id": "PS-Q16",
-          "tandunaDraftTaskId": "tsk_b6b40453ffaba43ce44215d3186adde8"
+          "tandunaTaskId": "tsk_ba95a0689d22941fcc48f5593d5c9e4f"
         },
         {
           "id": "PS-Q17",
-          "tandunaDraftTaskId": "tsk_bd5515309cd0ee816c6137a25c92c80f"
-        },
-        {
-          "id": "PS-Q18",
-          "tandunaDraftTaskId": "tsk_8037ac4ae770515fd18f4898e1705436"
-        },
-        {
-          "id": "PS-Q19",
-          "tandunaDraftTaskId": "tsk_e6e284c428a91c88eb014c96af147a4d"
+          "tandunaTaskId": "tsk_7cea959883630e556456bd631cd6c598"
         },
         {
           "id": "PS-Q20",
-          "tandunaDraftTaskId": "tsk_7408108613418f3ef95f4e1f823a414f"
+          "tandunaTaskId": "tsk_cc0f45907f0c86fe5cd07cd8ecec1318"
         },
         {
-          "id": "PS-Q23",
-          "tandunaDraftTaskId": "tsk_71782d2ec4b2e091b1ed7aea2f1e4452"
-        },
-        {
-          "id": "PS-Q24",
-          "tandunaDraftTaskId": "tsk_75e3ca62a9448bafc92cfda2ba383238"
+          "id": "PS-Q98",
+          "tandunaTaskId": "tsk_498ed95a3e3a1f88d80b50167dcb6a9b"
         }
-      ]
+      ],
+      "publicationId": "tpub_9f3fa49fecca26055312e31b15c0682f",
+      "waveId": "wave_5a9cbe97183e5cd6ee1fe0952b0281b7",
+      "publishedName": "Wave 1 · Dec 8–21: Project files and rules you can trust",
+      "deskDemo": "Ask the assistant to map one item and two applicants. Correct a wrong ID before saving."
     },
     {
       "key": "W2",
-      "name": "Wave 2 · Dec 22–Jan 4: Data safe on your own computer",
+      "name": "Protect the last seat",
       "start": "2026-12-22",
       "end": "2027-01-04",
-      "goal": "Sign-ups are validated, coordinator lists are computed, and records live in one SQLite file where confirming can never overbook a shift.",
+      "goal": "Race two confirmations in SQLite, refresh the grouped list and find one winner and one history entry.",
       "quests": [
         {
-          "id": "PS-Q21",
-          "tandunaDraftTaskId": "tsk_904cd96cee33ea4a32646d222cfa462d"
-        },
-        {
-          "id": "PS-Q22",
-          "tandunaDraftTaskId": "tsk_fa01439aaa7430651c8befb68597b31d"
-        },
-        {
           "id": "PS-Q25",
-          "tandunaDraftTaskId": "tsk_9e2f48a3aefca6e32b98fff9bb8eca1a"
-        },
-        {
-          "id": "PS-Q26",
-          "tandunaDraftTaskId": "tsk_5e8225571171e261453672a828655033"
+          "tandunaTaskId": "tsk_5efa62131abf2d0f80c5aec8cbf8a5fa"
         },
         {
           "id": "PS-Q27",
-          "tandunaDraftTaskId": "tsk_2b253d667142ce6564fadf2e8dc87948"
-        },
-        {
-          "id": "PS-Q28",
-          "tandunaDraftTaskId": "tsk_8ec4839a481b0ab0289feb3bf89370f3"
-        },
-        {
-          "id": "PS-Q29",
-          "tandunaDraftTaskId": "tsk_ea5973ee6fb244775c96df63c81df46e"
+          "tandunaTaskId": "tsk_c08530d21d2131625459d5bfbe513bff"
         },
         {
           "id": "PS-Q30",
-          "tandunaDraftTaskId": "tsk_5def9cb95884724c830159ca27eed79d"
+          "tandunaTaskId": "tsk_b630797e8570385159de94466dd23a7c"
+        },
+        {
+          "id": "PS-Q73",
+          "tandunaTaskId": "tsk_06d0b6bdb1f9a0033e53d7df82b7945f"
+        },
+        {
+          "id": "PS-Q74",
+          "tandunaTaskId": "tsk_ed8d6585a9168e1efa05803aa8863859"
+        },
+        {
+          "id": "PS-Q96",
+          "tandunaTaskId": "tsk_c17dda60b06647e3226841144d38d7fb"
+        },
+        {
+          "id": "PS-Q99",
+          "tandunaTaskId": "tsk_39984a5156e697b3edadf088ad0235bd"
         }
-      ]
+      ],
+      "publicationId": "tpub_9f3fa49fecca26055312e31b15c0682f",
+      "waveId": "wave_a146f833b987a452333ccc65e99c475a",
+      "publishedName": "Wave 2 · Dec 22–Jan 4: Data safe on your own computer",
+      "deskDemo": "Have two desks request one item. Explain the refusal and replay a valid return."
     },
     {
       "key": "W3",
-      "name": "Wave 3 · Jan 5–18: Your own Postgres and trusted messages",
+      "name": "Move the desk to Postgres",
       "start": "2027-01-05",
       "end": "2027-01-18",
-      "goal": "Repeated clicks are harmless, the no-overbooking promise holds under load, the same app runs on Postgres with identical results, and outgoing messages are signed.",
+      "goal": "Replay the race on Postgres, compare committed rows and promote the oldest waiting volunteer after cancellation.",
       "quests": [
         {
-          "id": "PS-Q31",
-          "tandunaDraftTaskId": "tsk_b753b673f4e991764ab52cff24726d7b"
-        },
-        {
-          "id": "PS-Q32",
-          "tandunaDraftTaskId": "tsk_6770dab14d1264f8f14597ad4b2f2690"
-        },
-        {
           "id": "PS-Q33",
-          "tandunaDraftTaskId": "tsk_add27a897ca48e31397f5cb0eeb070ab"
-        },
-        {
-          "id": "PS-Q34",
-          "tandunaDraftTaskId": "tsk_b8d244ff323223253c4e4ae4a7804c6e"
-        },
-        {
-          "id": "PS-Q35",
-          "tandunaDraftTaskId": "tsk_bd3dccc6bea66551e8a8117a76ef4191"
+          "tandunaTaskId": "tsk_c4576fb0b475d3e2c7ec1fc7d8d810e2"
         },
         {
           "id": "PS-Q36",
-          "tandunaDraftTaskId": "tsk_894ed59f0b326f373364e5ebf3c61545"
-        },
-        {
-          "id": "PS-Q37",
-          "tandunaDraftTaskId": "tsk_bb6e15fed85c09db6e367ea2d913190e"
+          "tandunaTaskId": "tsk_1f6d80d2e8eeaa49b926c4a89fb89249"
         },
         {
           "id": "PS-Q38",
-          "tandunaDraftTaskId": "tsk_89b5dd9edcb2c5f4b1e0a46635022eba"
+          "tandunaTaskId": "tsk_c692e10a564048f9d6293ce016410b97"
+        },
+        {
+          "id": "PS-Q65",
+          "tandunaTaskId": "tsk_f467e5a7cfdc33c4e2df256f7f95de07"
+        },
+        {
+          "id": "PS-Q66",
+          "tandunaTaskId": "tsk_aec1bb34e13e2f5136fe052122bb315c"
+        },
+        {
+          "id": "PS-Q95",
+          "tandunaTaskId": "tsk_ebde07b8a54816bcac7fc629966865b5"
+        },
+        {
+          "id": "PS-Q97",
+          "tandunaTaskId": "tsk_10bacc011d6537ffe45ea3f5ccfef50a"
         }
-      ]
+      ],
+      "publicationId": "tpub_9f3fa49fecca26055312e31b15c0682f",
+      "waveId": "wave_e8608f80bb15f37bc3a2e1e2eade517a",
+      "publishedName": "Wave 3 · Jan 5–18: Your own Postgres, waitlists and imports",
+      "deskDemo": "Preview a volunteer spreadsheet locally. Correct a duplicate ID and confirm that rejected rows wrote nothing."
     },
     {
       "key": "W4",
-      "name": "Wave 4 · Jan 19–Feb 1: Messages out, sign-up page in",
+      "name": "Accept a signup from a browser",
       "start": "2027-01-19",
       "end": "2027-02-01",
-      "goal": "Messages reach the group's other tools safely without ever losing a sign-up, volunteers can sign up on a public page, and coordinators can log in securely.",
+      "goal": "Correct a bad email, save once and inspect a signed delivery attempt after commit. A timeout must leave the row intact.",
       "quests": [
         {
-          "id": "PS-Q39",
-          "tandunaDraftTaskId": "tsk_90c5ae4de593420f0a0398d6a916c438"
-        },
-        {
           "id": "PS-Q40",
-          "tandunaDraftTaskId": "tsk_c99cbba356ad8fd041cfaee04c29206a"
-        },
-        {
-          "id": "PS-Q41",
-          "tandunaDraftTaskId": "tsk_992751a6e066467ec3d3b12fe2f39de9"
-        },
-        {
-          "id": "PS-Q42",
-          "tandunaDraftTaskId": "tsk_991fd86fff7c63f94a6fb717ca22e70c"
+          "tandunaTaskId": "tsk_b6a415b4f10c98f22d901ec0b50902ee"
         },
         {
           "id": "PS-Q43",
-          "tandunaDraftTaskId": "tsk_0fd22b3e105f1300b4ed3632df59b0f7"
-        },
-        {
-          "id": "PS-Q44",
-          "tandunaDraftTaskId": "tsk_1a529bcbd1c2d848567a6bf762029c72"
+          "tandunaTaskId": "tsk_f538f12db73632a69e7f56cecb8a7641"
         },
         {
           "id": "PS-Q45",
-          "tandunaDraftTaskId": null
+          "tandunaTaskId": "tsk_cb6900d19ef25f01cb1ea699532b0cb7"
         },
         {
-          "id": "PS-Q46",
-          "tandunaDraftTaskId": null
+          "id": "PS-Q69",
+          "tandunaTaskId": "tsk_7c209b96e60dddabb7bb6513f4da509c"
+        },
+        {
+          "id": "PS-Q72",
+          "tandunaTaskId": "tsk_2b482c01ec533a44c9639fdf5908cfb1"
+        },
+        {
+          "id": "PS-Q81",
+          "tandunaTaskId": "tsk_8aee28a9fd68084987022f2714b2f2a8"
+        },
+        {
+          "id": "PS-Q82",
+          "tandunaTaskId": "tsk_8e7248e5d95acdb834efa8a3874fae78"
         }
-      ]
+      ],
+      "publicationId": "tpub_9f3fa49fecca26055312e31b15c0682f",
+      "waveId": "wave_0a67e4c39cf5bd02927bc280f8d498c5",
+      "publishedName": "Wave 4 · Jan 19–Feb 1: Sign-up page, messages out, two languages",
+      "deskDemo": "Show why a proposed return conflicts with a desk role. Keep the local restriction."
     },
     {
       "key": "W5",
-      "name": "Wave 5 · Feb 2–15: Coordinators at work, builder begins",
+      "name": "Hand the list to a coordinator",
       "start": "2027-02-02",
       "end": "2027-02-15",
-      "goal": "Coordinators see their lists and confirm people, organizers can try the app in preview mode, and the browser builder edits tables, forms, lists, actions and webhooks.",
+      "goal": "Reorder fields visually, sign in, confirm the last seat and reload. A viewer must still be unable to confirm.",
       "quests": [
         {
           "id": "PS-Q47",
-          "tandunaDraftTaskId": null
-        },
-        {
-          "id": "PS-Q48",
-          "tandunaDraftTaskId": "tsk_e8eb6183feb83820674109b43aa34b06"
-        },
-        {
-          "id": "PS-Q49",
-          "tandunaDraftTaskId": null
+          "tandunaTaskId": "tsk_c28e8597236d2a639aed7a0d29b6e4fe"
         },
         {
           "id": "PS-Q50",
-          "tandunaDraftTaskId": null
-        },
-        {
-          "id": "PS-Q51",
-          "tandunaDraftTaskId": null
+          "tandunaTaskId": "tsk_e96a7b7179f989847351fb8fe8cd0b33"
         },
         {
           "id": "PS-Q52",
-          "tandunaDraftTaskId": null
+          "tandunaTaskId": "tsk_3a90f5b3d033c884d37ef00cc7a4c0e7"
         },
         {
-          "id": "PS-Q53",
-          "tandunaDraftTaskId": null
+          "id": "PS-Q67",
+          "tandunaTaskId": "tsk_9d75ace36087e69120460e9fa9a59789"
         },
         {
-          "id": "PS-Q54",
-          "tandunaDraftTaskId": null
+          "id": "PS-Q68",
+          "tandunaTaskId": "tsk_b9874f5b9af10d7ca52cef7ca3c63494"
         },
         {
-          "id": "PS-Q55",
-          "tandunaDraftTaskId": null
+          "id": "PS-Q70",
+          "tandunaTaskId": "tsk_82b6c3a8711c138f67a1b882f648c63f"
+        },
+        {
+          "id": "PS-Q71",
+          "tandunaTaskId": "tsk_a1f5594ce872272c2246267e64d519c6"
+        },
+        {
+          "id": "PS-Q75",
+          "tandunaTaskId": "tsk_a3737bde91cb99893a1d129b25968dc2"
+        },
+        {
+          "id": "PS-Q76",
+          "tandunaTaskId": "tsk_677f11fbed5bfc8d8010d0724df7baab"
+        },
+        {
+          "id": "PS-Q78",
+          "tandunaTaskId": "tsk_6877c8f254f35b7065a8924dfc5fbeb0"
+        },
+        {
+          "id": "PS-Q79",
+          "tandunaTaskId": "tsk_fbe13e763fe495a792951b973d82804e"
+        },
+        {
+          "id": "PS-Q85",
+          "tandunaTaskId": "tsk_b6e22fc13886dcf5d2193cb04bd8b067"
         }
-      ]
+      ],
+      "publicationId": "tpub_9f3fa49fecca26055312e31b15c0682f",
+      "waveId": "wave_af48c12cb21c1885c4a91178b5ee92e5",
+      "publishedName": "Wave 5 · Feb 2–15: Coordinators at work, builder begins",
+      "deskDemo": "Run an early desk export with Studio stopped. Let another client inspect a record-free design."
     },
     {
       "key": "W6",
-      "name": "Wave 6 · Feb 16–Mar 1: Take your app home",
+      "name": "Leave Studio behind",
       "start": "2027-02-16",
       "end": "2027-03-01",
-      "goal": "One click exports a standalone app that runs with plain Node on SQLite or Postgres, tests prove it matches the preview, and the whole journey is tested in a real browser.",
+      "goal": "Run a clean export without the builder, change a label and compare both databases with preview. Try lending the same item twice once the template is ready.",
       "quests": [
         {
           "id": "PS-Q56",
-          "tandunaDraftTaskId": null
-        },
-        {
-          "id": "PS-Q57",
-          "tandunaDraftTaskId": null
-        },
-        {
-          "id": "PS-Q58",
-          "tandunaDraftTaskId": null
+          "tandunaTaskId": "tsk_35537fd3f9c2d78400aca2752270eacb"
         },
         {
           "id": "PS-Q59",
-          "tandunaDraftTaskId": "tsk_263735f2e8af97a7007add856c3abb32"
-        },
-        {
-          "id": "PS-Q60",
-          "tandunaDraftTaskId": "tsk_705ce61570c9e1d1f8e8d4d42759cf83"
+          "tandunaTaskId": "tsk_3c3b2b9ffa3d1e3e339dffe1b1b5ae9a"
         },
         {
           "id": "PS-Q61",
-          "tandunaDraftTaskId": null
-        },
-        {
-          "id": "PS-Q62",
-          "tandunaDraftTaskId": null
+          "tandunaTaskId": "tsk_ad7bf8dfc3ad8e1228098a546e852c14"
         },
         {
           "id": "PS-Q63",
-          "tandunaDraftTaskId": null
+          "tandunaTaskId": "tsk_36dcef9e6de8975ee2c4f303c818eb35"
         },
         {
           "id": "PS-Q64",
-          "tandunaDraftTaskId": null
+          "tandunaTaskId": "tsk_d5242f5af58b674ed2d29cc16acdb8ad"
+        },
+        {
+          "id": "PS-Q77",
+          "tandunaTaskId": "tsk_d4763b645f5a8c5819da1de30b40f197"
+        },
+        {
+          "id": "PS-Q80",
+          "tandunaTaskId": "tsk_2f68bd11c4af63a32d45e01b3ae7aa6d"
+        },
+        {
+          "id": "PS-Q83",
+          "tandunaTaskId": "tsk_db44ada8af5dfd43f2736710f3675ed6"
+        },
+        {
+          "id": "PS-Q84",
+          "tandunaTaskId": "tsk_c1f9f476400e4ca28dbe673ba7aaccbf"
+        },
+        {
+          "id": "PS-Q86",
+          "tandunaTaskId": "tsk_f4a29948f5266a88e743948d01cae75f"
+        },
+        {
+          "id": "PS-Q87",
+          "tandunaTaskId": "tsk_aa65ad17e2e3705fc9ca9687a53e5d27"
+        },
+        {
+          "id": "PS-Q88",
+          "tandunaTaskId": "tsk_d281b851bcbd3ba86e19614cc2d51226"
+        },
+        {
+          "id": "PS-Q89",
+          "tandunaTaskId": "tsk_97bbdd636b2a0a52235a139e41103d6a"
+        },
+        {
+          "id": "PS-Q90",
+          "tandunaTaskId": "tsk_be56dfa8b0cb650550f32272b5614bed"
+        },
+        {
+          "id": "PS-Q91",
+          "tandunaTaskId": "tsk_72bd4abd3251561df4eedaa45f6b98b6"
+        },
+        {
+          "id": "PS-Q92",
+          "tandunaTaskId": "tsk_85d76563a693787367c0aeb2e34999b2"
+        },
+        {
+          "id": "PS-Q93",
+          "tandunaTaskId": "tsk_ca480fbe79450f5565ef8e0729a16849"
+        },
+        {
+          "id": "PS-Q94",
+          "tandunaTaskId": "tsk_6fd0735b5e9ecd86acf32669b09a2a32"
+        },
+        {
+          "id": "PS-Q100",
+          "tandunaTaskId": "tsk_21824dcc0a7f402c9a56b68758cd1649"
         }
-      ]
+      ],
+      "publicationId": "tpub_9f3fa49fecca26055312e31b15c0682f",
+      "waveId": "wave_0fd48eae387739e07be910dfe8a4d19f",
+      "publishedName": "Wave 6 · Feb 16–Mar 1: Take your app home",
+      "deskDemo": "Rehearse an upgrade and restore on a populated example. Check the loan after a restart."
+    },
+    {
+      "key": "Q2",
+      "start": "2027-03-02",
+      "end": "2027-05-31",
+      "name": "Recover after a mistake",
+      "goal": "Rehearse an upgrade, reject a damaged backup, then restore a clean archive into an empty database and compare every row and history entry.",
+      "quests": [
+        {
+          "id": "PS-Q11",
+          "tandunaTaskId": "tsk_f5d9ecd1e60a55f5aac56b18316c7a32"
+        },
+        {
+          "id": "PS-Q12",
+          "tandunaTaskId": "tsk_282e9819a94cfdb855ded512dd651d58"
+        }
+      ],
+      "publicationId": "tpub_febef718ba57e255603b33d657c032ac",
+      "waveId": "wave_8cf61096b5caee28f460ff299456f24e",
+      "publishedName": "Q2 live-data safety",
+      "deskDemo": "Repeat on a second machine with the production storage contract and a different client."
     }
   ],
   "notes": [
-    "Quest ids, text, acceptance criteria and dependencies live in tanduna/quests.json.",
-    "tandunaDraftTaskId is an unsubmitted, unclaimed Tanduna draft created for this plan, or null where no draft exists yet."
+    "Original planning and draft IDs remain in Git history at fd0b5aba. Never submit those drafts as replacements.",
+    "Use quests.json for criteria and dependencies. The proposed edges are documented in docs/quests.md.",
+    "publishedPlan identifies the original publication. Each wave carries its own publication ID and original name. Proposed demo names leave membership unchanged."
   ]
 }

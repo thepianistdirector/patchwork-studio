@@ -10,7 +10,7 @@
     "validate:quests": "node scripts/validate-quests.mjs",
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck",
-    "test": "pnpm -r test"
+    "test": "pnpm -r test && node --test scripts/*.test.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.15.0",
