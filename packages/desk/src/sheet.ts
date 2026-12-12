@@ -3,11 +3,13 @@ export type Item = { id: string; name: string };
 // Strict comma-separated input. A quoted field may contain commas and newlines.
 function parse(text: string) {
   if (typeof text !== "string" || text.length > 500_000) throw Error("Use a CSV under 500,000 characters.");
-  const rows: string[][] = [];
+  const rows: { cells: string[]; line: number }[] = [];
+  let line = 1, start = 1, explicit = false;
   let row: string[] = [], field = "", quoted = false, closed = false;
   const csv = text.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
   for (let i = 0; i <= csv.length; i++) {
     const ch = csv[i] ?? "\n";
+    if (ch === "\n") line++;
     if (quoted) {
       if (ch !== '"') field += ch;
       else if (csv[i + 1] === '"') { field += '"'; i++; }
@@ -18,16 +20,23 @@ function parse(text: string) {
       field = "";
       closed = false;
       if (ch === "\n") {
-        if (row.length !== 1 || row[0]) rows.push(row);
+        if (explicit || row.length !== 1 || row[0]) rows.push({ cells: row, line: start });
+        start = line;
+        explicit = false;
         row = [];
       }
-    } else if (closed || (ch === '"' && field)) {
-      throw Error("Check the quotes in row " + (rows.length + 1) + ".");
-    } else if (ch === '"') quoted = true;
+    } else if (closed && /[ \t]/.test(ch)) {
+      continue;
+    } else if (closed || (ch === '"' && field.trim())) {
+      throw Error("Check the quotes in row " + start + ".");
+    } else if (ch === '"') {
+      explicit = quoted = true;
+      field = "";
+    }
     else field += ch;
   }
-  if (quoted) throw Error("Close the quoted field in row " + (rows.length + 1) + ".");
-  const headers = rows.shift();
+  if (quoted) throw Error("Close the quoted field in row " + start + ".");
+  const headers = rows.shift()?.cells;
   if (!headers || headers.length < 2 || !rows.length || rows.length > 2000) {
     throw Error("Use a header, at least two columns and 1–2,000 item rows.");
   }
@@ -72,17 +81,17 @@ export function preview(csv: string, id: number, name: number): Item[] {
     throw Error("Choose different columns for item number and name.");
   }
   const seen = new Map<string, number>();
-  return rows.map((row, i) => {
+  return rows.map(({ cells: row, line }) => {
     const number = row[id], label = row[name];
     if (row.length !== headers.length || !number || !label || number.length > 80 ||
         label.length > 160 || /[\0\r\n]/.test(number) || label.includes("\0")) {
-      throw Error(`Row ${i+2} needs the same columns and a short item number and name.`);
+      throw Error(`Row ${line} needs the same columns and a short item number and name.`);
     }
     const key = number.normalize("NFKC").toLowerCase();
     if (seen.has(key)) {
-      throw Error(`Row ${i+2} repeats the number in row ${seen.get(key)}. Try Barcode or give each copy a unique ID.`);
+      throw Error(`Row ${line} repeats the number in row ${seen.get(key)}. Try Barcode or give each copy a unique ID.`);
     }
-    seen.set(key, i + 2);
+    seen.set(key, line);
     return { id: number, name: label };
   });
 }

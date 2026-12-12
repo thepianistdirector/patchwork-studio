@@ -41,7 +41,13 @@ test("correct a suggested column, stop Studio and reconcile two desks", async t 
   await page.getByText(/Row 3 repeats/).waitFor();
   await page.getByRole("combobox", { name: "Item number" }).selectOption({ index: 1 });
   await page.getByText("A01 · Sewing machine").waitFor();
+  let resume;
+  const paused = new Promise(resolve => { resume = resolve; });
+  await page.route("**/run", async route => { await paused; await route.continue(); }, { times: 1 });
   await button(page, "Export independent app").click();
+  const frozen = await page.locator("#file,#number,#name,#csv,#infer").evaluateAll(nodes => nodes.every(n => n.disabled));
+  resume();
+  assert(frozen);
   await page.getByText(/App saved/).waitFor();
   await editor.stop();
 

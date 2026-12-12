@@ -20,7 +20,7 @@ node packages/desk/dist/editor.js ./my-desk
 
 ## Adopt an improvement
 
-Under **Review a return rule**, copy the design for the intended counter. Only the opaque target, version and policies appear. Use **Suggest inspection after return**, preview the change and confirm it. A second suggestion based on the old revision must fail. In inspection mode, even a return at the workshop must be cleared by the lending desk. Quarantine requires both steps at the original desk. Shelf allows immediate reuse. The lending desk’s current policy applies at return time.
+Under **Review a return rule**, copy the design for the intended counter. Only the opaque target, version and policies appear. Use **Suggest inspection after return**, preview the change and confirm it. The desk checks the target, revision and reviewed return mode. A stale proposal must fail even when a restored database has reused the revision. Regenerate older proposals with the current review tool. In inspection mode, even a return at the workshop must be cleared by the lending desk. Quarantine requires both steps at the original desk. Shelf allows immediate reuse. The lending desk’s current policy applies at return time.
 
 Keep the source and SQLite file together. Reopening checks that the IDs and names match the exported inventory in order. Identical inventories can belong to different desks, so also verify the restored data against the original. Stop the app before copying it or running `node app.js upgrade`. The additive upgrade preserves item IDs, rules and outstanding loans. A real backup needs protection and a restore test. Never share the live folder as a design.
 

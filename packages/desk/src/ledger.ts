@@ -14,11 +14,12 @@ function exact(value: unknown, keys: string[]): value is Input {
 }
 
 function proposedMode(rule: Rule, patch: unknown): Mode {
-  if (!exact(patch, ["format", "target", "baseRevision", "changes"]) ||
-      patch.format !== "desk-change/1" || !exact(patch.changes, ["returnMode"])) {
+  if (!exact(patch, ["format", "target", "baseRevision", "baseReturnMode", "changes"]) ||
+      patch.format !== "desk-change/2" || !exact(patch.changes, ["returnMode"])) {
     throw Error("Only the return rule can change. Keep local membership and records private.");
   }
-  if (rule.target !== patch.target || rule.revision !== patch.baseRevision) {
+  if (rule.target !== patch.target || rule.revision !== patch.baseRevision ||
+      rule.returnMode !== patch.baseReturnMode) {
     throw Error("This proposal is stale or for another desk. Review a fresh copy.");
   }
   const mode = patch.changes.returnMode;
@@ -48,12 +49,16 @@ export function openLedger(file: string, inventory: Item[]) {
     transaction(() => {
       if (version() > 2) throw Error("Newer desk format. Keep the original database.");
       if (version()) {
+        verifySchema();
+        if (db.prepare("SELECT count(*) AS n FROM rules").get()!.n !== 2 ||
+            rule("library").target === rule("workshop").target) {
+          throw Error("Expected two distinct counter rules.");
+        }
         const saved = db.prepare("SELECT id,name FROM items ORDER BY rowid").all();
         if (saved.length !== inventory.length ||
             saved.some((row, i) => row.id !== inventory[i]?.id || row.name !== inventory[i]?.name)) {
           throw Error("This database belongs to a different inventory. Restore the matching source folder.");
         }
-        db.prepare("SELECT target,revision FROM rules").all();
         return;
       }
       if (db.prepare("SELECT 1 FROM sqlite_master LIMIT 1").get()) throw Error("Expected an empty database.");
@@ -67,16 +72,46 @@ export function openLedger(file: string, inventory: Item[]) {
       `);
       const add = db.prepare("INSERT INTO items(id,name) VALUES (?,?)");
       for (const item of inventory) add.run(item.id, item.name);
-      const rule = db.prepare("INSERT INTO rules VALUES (?,?,1,?,'shelf')");
-      rule.run("library", randomUUID(), 1);
-      rule.run("workshop", randomUUID(), 0);
+      const addRule = db.prepare("INSERT INTO rules VALUES (?,?,1,?,'shelf')");
+      addRule.run("library", randomUUID(), 1);
+      addRule.run("workshop", randomUUID(), 0);
     });
   } catch (e) { db.close(); throw e; }
 
+  function verifySchema() {
+    const v = version();
+    const required = {
+      items: "id name loan borrower owner hold holdLoan",
+      rules: "desk target revision membersOnly returnMode",
+      events: "seq desk item action loan" + (v === 2 ? " recordedAt" : "")
+    };
+    const tables = db.prepare("PRAGMA main.table_list").all();
+    for (const [name, expected] of Object.entries(required)) {
+      const columns = db.prepare("PRAGMA main.table_info(" + name + ")").all();
+      if ((v !== 1 && v !== 2) ||
+          !tables.some(t => t.name === name && t.type === "table" && t.strict === 1) ||
+          columns[0]?.pk !== 1 || columns.map(c => c.name).join(" ") !== expected ||
+          columns.some(c => c.type !== (["seq","membersOnly","revision"].includes(String(c.name)) ? "INTEGER" : "TEXT"))) {
+        throw Error("Unsupported desk schema. Restore an intact copy.");
+      }
+    }
+    if (v === 2 && db.prepare(`SELECT count(*) AS n FROM sqlite_schema WHERE tbl_name='events'
+        AND ((type='trigger' AND name='event_time') OR (type='index' AND name='item_history'))`).get()!.n !== 2) {
+      throw Error("Incomplete desk upgrade.");
+    }
+  }
+
   function rule(desk: Counter): Rule {
-    const row = db.prepare("SELECT * FROM rules WHERE desk=?").get(desk)!;
-    return { format: "desk-design/1", target: String(row.target), revision: Number(row.revision),
-      membersOnly: !!row.membersOnly, returnMode: row.returnMode as Mode };
+    const row = db.prepare("SELECT * FROM rules WHERE desk=?").get(desk);
+    if (!row || row.membersOnly !== (desk === "library" ? 1 : 0) ||
+        typeof row.target !== "string" ||
+        !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(row.target) ||
+        typeof row.revision !== "number" || !Number.isSafeInteger(row.revision) || row.revision < 1 ||
+        (row.returnMode !== "shelf" && row.returnMode !== "inspect" && row.returnMode !== "quarantine")) {
+      throw Error("Invalid counter rule. Restore an intact copy.");
+    }
+    return { format: "desk-design/1", target: row.target, revision: row.revision,
+      membersOnly: row.membersOnly === 1, returnMode: row.returnMode };
   }
 
   function state() {
@@ -107,8 +142,9 @@ export function openLedger(file: string, inventory: Item[]) {
       }
       if (policy.membersOnly && input.member !== true) throw Error("This desk requires a verified member.");
       loan = randomUUID();
-      db.prepare("UPDATE items SET loan=?,borrower=?,owner=? WHERE id=?")
+      const result = db.prepare("UPDATE items SET loan=?,borrower=?,owner=? WHERE id=? AND loan IS NULL AND hold IS NULL")
         .run(loan, input.borrower.trim(), desk, item);
+      if (result.changes !== 1) throw Error("Already on loan or awaiting inspection. Refresh the list.");
     } else if (op === "return") {
       if (!row.owner || !loan || loan !== input.loan) throw Error("This return refers to an older loan. Keep the current loan.");
       const mode = rule(row.owner).returnMode;

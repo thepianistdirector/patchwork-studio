@@ -72,8 +72,8 @@ el("counter").onchange = () => {
 el("reload").onclick = () => act({ op: "state" }, "Inventory refreshed.");
 el("sample").onclick = () => {
   clearReview();
-  el("patch").value = JSON.stringify({ format: "desk-change/1", target: policy().target,
-    baseRevision: policy().revision, changes: { returnMode: "inspect" } }, null, 2);
+  el("patch").value = JSON.stringify({ format: "desk-change/2", target: policy().target,
+    baseRevision: policy().revision, baseReturnMode: policy().returnMode, changes: { returnMode: "inspect" } }, null, 2);
 };
 el("patch").oninput = clearReview;
 el("review").onclick = async () => {

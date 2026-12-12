@@ -1,8 +1,8 @@
 # Run your lending desk
 
-Use Node 24 LTS. In this folder, run `node app.js` and open the loopback address it prints. Only local, trusted operators should use this exercise. Use fictional data. Counter selection is a staff decision and supplies no authentication. Keep the server off shared networks. Stop with Ctrl+C.
+Use Node 24 LTS (minimum 22.13). In this folder, run `node app.js` and open the loopback address it prints. Only local, trusted operators should use this exercise. Use fictional data. Counter selection is a staff decision and supplies no authentication. Keep the server off shared networks. Stop with Ctrl+C.
 
-Open two tabs to operate the same inventory. The Library requires a membership check. The Workshop accepts walk-ins. A stale return is refused. Refresh before retrying. Select Review a return rule to try an inspection hold. Only the lending counter can release that hold.
+Open two tabs to operate the same inventory. Reload both tabs after any restart. Regenerate old proposals with the current review tool. Each desk-change/2 proposal includes the reviewed return mode as well as the revision. The Library requires a membership check. The Workshop accepts walk-ins. A stale return is refused. Refresh before retrying. Select Review a return rule to try an inspection hold. Only the lending counter can release that hold.
 
 The first start reads inventory.json. Later starts keep the records in desk.sqlite. Edit the heading in desk.html and restart. To upgrade a copy, stop the app, back up the database, run `node app.js upgrade` and start again. Format 2 indexes item history and timestamps new events. Never overwrite a live database.
 

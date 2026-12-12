@@ -13,7 +13,7 @@ export function exportDesk(folder: string, csv: string, id: number, name: number
     files.set(file, readFileSync(join(root, "ui", file), "utf8"));
   }
   files.set("LICENSE", readFileSync(join(root, "../../LICENSE"), "utf8"));
-  files.set("package.json", JSON.stringify({ type: "module", private: true, license: "AGPL-3.0-only" }));
+  files.set("package.json", JSON.stringify({ type: "module", private: true, engines: { node: ">=22.13.0" }, license: "AGPL-3.0-only" }));
   files.set("inventory.json", JSON.stringify(items, null, 2) + "\n");
   mkdirSync(folder, { mode: 0o700 });
   for (const [file, contents] of files) {

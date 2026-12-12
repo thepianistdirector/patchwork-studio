@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { DatabaseSync } from "node:sqlite";
 import { mkdtempSync, readFileSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -61,7 +62,7 @@ describe("one inventory at two counters", () => {
   it("keeps membership local and requires the lending desk to clear a hold", () => {
     const db = openLedger(":memory:", items);
     const rule = db.state().desks.library;
-    const patch = { format: "desk-change/1", target: rule.target, baseRevision: 1,
+    const patch = { format: "desk-change/2", target: rule.target, baseRevision: 1, baseReturnMode: "shelf",
       changes: { returnMode: "inspect" } };
     const apply = { op: "apply", desk: "library", patch };
     expect(() => db.run({ ...apply, patch: { ...patch, changes: { membersOnly: false } } })).toThrow();
@@ -85,7 +86,7 @@ it("cannot clear a different inspection using a stale screen", () => {
   const db = openLedger(":memory:", items);
   const { target } = db.state().desks.library;
   db.run({ op: "apply", desk: "library", patch: {
-    format: "desk-change/1", target, baseRevision: 1, changes: { returnMode: "inspect" }
+    format: "desk-change/2", target, baseRevision: 1, baseReturnMode: "shelf", changes: { returnMode: "inspect" }
   } });
   const turn = () => {
     const loan = db.run(first).items[0]!.loan;
@@ -103,7 +104,7 @@ it("keeps a restricted return at its original counter", () => {
   const db = openLedger(":memory:", items);
   const { target } = db.state().desks.library;
   db.run({ op: "apply", desk: "library", patch: {
-    format: "desk-change/1", target, baseRevision: 1, changes: { returnMode: "quarantine" }
+    format: "desk-change/2", target, baseRevision: 1, baseReturnMode: "shelf", changes: { returnMode: "quarantine" }
   } });
   const loan = db.run(first).items[0]!.loan;
   expect(() => db.run({ op: "return", desk: "workshop", item: "A1", loan })).toThrow(/original/);
@@ -125,4 +126,40 @@ it("refuses to pair a restored database with a different inventory", () => {
   const same = openLedger(file, items);
   expect(same.state().items[0]?.borrower).toBe("River");
   same.close();
+});
+
+it.each([
+  "UPDATE rules SET membersOnly=NULL WHERE desk='library'",
+  "UPDATE rules SET membersOnly=0 WHERE desk='library'",
+  "UPDATE rules SET revision=0", "UPDATE rules SET returnMode='unknown'",
+  "UPDATE rules SET target=NULL", "DELETE FROM rules WHERE desk='workshop'",
+  "INSERT INTO rules VALUES('other',NULL,1,0,'shelf')",
+  "ALTER TABLE items DROP COLUMN holdLoan", "DROP TABLE events", "PRAGMA user_version=2"
+])("refuses an incomplete restored ledger before use: %s", sql => {
+  const file = join(temp(), "restored.sqlite");
+  openLedger(file, items).close();
+  const db = new DatabaseSync(file);
+  db.exec(sql);
+  db.close();
+  expect(() => openLedger(file, items).close()).toThrow();
+});
+
+it("refuses a proposal from a divergent copy with the same target and revision", () => {
+  const db = openLedger(":memory:", items);
+  const { target } = db.state().desks.library;
+  const patch = { format: "desk-change/2", target, baseRevision: 1,
+    baseReturnMode: "shelf", changes: { returnMode: "quarantine" } };
+  db.run({ op: "apply", desk: "library", patch });
+  const stale = { ...patch, baseRevision: 2, baseReturnMode: "inspect", changes: { returnMode: "shelf" } };
+  expect(() => db.review("library", stale)).toThrow(/stale/);
+  expect(() => db.run({ op: "apply", desk: "library", patch: stale })).toThrow(/stale/);
+  expect(() => db.review("library", { format:"desk-change/1", target, baseRevision:2, changes:stale.changes })).toThrow();
+  expect(db.state()).toMatchObject({ history:1, desks:{library:{ returnMode:"quarantine" }} });
+  db.close();
+});
+
+it("keeps physical row numbers and rejects explicit empty CSV records", () => {
+  expect(() => preview('ID,Item\nA1,Saw\n""\nA2,Drill',0,1)).toThrow(/Row 3/);
+  expect(() => preview('ID,Item\n\nA1,"Blue\nsaw"\nA1,B',0,1)).toThrow(/Row 5.*row 3/);
+  expect(preview('ID,Item\na, "Blue, saw"',0,1)[0]?.name).toBe("Blue, saw");
 });

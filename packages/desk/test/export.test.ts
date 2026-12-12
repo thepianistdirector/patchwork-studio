@@ -24,11 +24,18 @@ it("runs edited source away from Studio, enforces origin and survives upgrade", 
     });
     return { page, call, stop: async () => { child.kill(); await once(child, "exit"); } };
   };
+  let winner: string;
   const first = await start();
   try {
     const loan = { op: "lend", item: "1", desk: "library", member: true, borrower: "River" };
     expect((await first.call(loan, "https://example.org")).status).toBe(403);
-    expect((await first.call(loan)).ok).toBe(true);
+    const other = await start();
+    try {
+      const race = await Promise.all([first.call(loan), other.call({ ...loan, desk: "workshop", borrower: "Ash" })]);
+      expect(race.filter(r => r.ok)).toHaveLength(1);
+      expect(await race.find(r => !r.ok)!.json()).toMatchObject({ error: expect.stringMatching(/Already on loan/) });
+      winner = race[0]!.ok ? "River" : "Ash";
+    } finally { await other.stop(); }
     expect((await first.call(loan)).ok).toBe(false);
   } finally { await first.stop(); }
   const html = join(dir, "desk.html");
@@ -38,7 +45,11 @@ it("runs edited source away from Studio, enforces origin and survives upgrade", 
   try {
     expect(next.page).toContain("Tool bench");
     expect(await (await next.call({ op: "state" })).json()).toMatchObject({
-      items: [{ borrower: "River" }], version: 2, history: 1
+      items: [{ borrower: winner }], version: 2, history: 1
     });
   } finally { await next.stop(); }
+  expect(JSON.parse(readFileSync(join(dir, "package.json"), "utf8")).engines.node).toBe(">=22.13.0");
+  expect(() => execFileSync(process.execPath, ["--input-type=module", "-e",
+    "Object.defineProperty(process.versions,'node',{value:'22.12.0'});await import('./app.js')", "upgrade"],
+    { cwd:dir, stdio:"pipe", timeout:2000 })).toThrow(/22.13/);
 });

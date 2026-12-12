@@ -72,10 +72,14 @@ el("file").onchange = async () => {
 el("infer").onclick = suggest;
 el("number").onchange = el("name").onchange = preview;
 el("save").onclick = async () => {
-  el("save").disabled = true;
+  const controls = ["file","csv","infer","number","name","save"].map(el);
+  controls.forEach(control => { control.disabled = true; });
   try {
     await request(input("export"));
     el("saved").hidden = false;
-  } catch (e) { el("error").textContent = e.message; }
+  } catch (e) {
+    el("error").textContent = e.message;
+    controls.forEach(control => { control.disabled = false; });
+  }
 };
 suggest();
