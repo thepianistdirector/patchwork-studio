@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
-import { mkdtempSync } from "node:fs";
+import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawn } from "node:child_process";
@@ -119,4 +119,48 @@ test("correct a suggested column, stop Studio and reconcile two desks", async t 
   await page.setViewportSize({ width: 360, height: 760 });
   assert(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
   assert.deepEqual(errors, []);
+});
+
+test("a delayed or unreadable file cannot export the previous inventory", async t => {
+  const folder = join(mkdtempSync(join(tmpdir(), "desk-files-")), "app");
+  const editor = spawn(process.execPath, ["dist/editor.js", folder, "0"], { cwd: join(import.meta.dirname, "..") });
+  t.after(() => editor.kill());
+  const [address] = await once(editor.stdout, "data");
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM });
+  t.after(() => browser.close());
+  const page = await browser.newPage();
+  page.setDefaultTimeout(3500);
+  await page.goto(String(address).trim());
+  await page.getByText(/Row 3 repeats/).waitFor();
+  const upload = (name, row) => page.locator("#file").setInputFiles({
+    name, mimeType: "text/csv", buffer: Buffer.from("ID,Item\n" + row)
+  });
+  await upload("first.csv", "A1,Saw");
+  await page.getByText("A1 · Saw").waitFor();
+  await page.evaluate(() => {
+    const read = File.prototype.text;
+    File.prototype.text = async function () {
+      if (this.name === "failed.csv") throw Error("unreadable");
+      if (this.name === "slow.csv") await new Promise(resolve => { window.resumeRead = resolve; });
+      return read.call(this);
+    };
+  });
+  await upload("slow.csv", "B2,Drill");
+  await page.waitForFunction(() => !!window.resumeRead);
+  await page.locator("#infer").evaluate(button => button.click());
+  await page.evaluate(() => window.resumeRead());
+  await page.locator("#list li").first().waitFor();
+  assert.equal(await page.locator("#list").innerText(), "B2 · Drill");
+  await upload("slow.csv", "C3,Hammer");
+  assert(await page.locator("#csv,#infer,#name,#number,#save").evaluateAll(all => all.every(c => c.disabled)));
+  await upload("failed.csv", "D4,Tape");
+  await page.getByText(/Could not read/).waitFor();
+  await page.evaluate(() => window.resumeRead());
+  assert.equal(await page.locator("#csv").inputValue(), "");
+  assert(await page.locator("#save").isDisabled());
+  await upload("last.csv", "E5,Plane");
+  await page.getByText("E5 · Plane").waitFor();
+  await button(page, "Export independent app").click();
+  await page.getByText(/App saved/).waitFor();
+  assert.deepEqual(JSON.parse(readFileSync(join(folder, "inventory.json"), "utf8")), [{ id: "E5", name: "Plane" }]);
 });

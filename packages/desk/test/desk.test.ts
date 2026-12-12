@@ -211,3 +211,29 @@ it("rolls back the event if SQLite skips the checkout update after the initial r
   expect(db.state().items[0]?.loan).toBeNull();
   db.close();
 });
+
+it.each(["return", "clear", "apply", "history"])("rolls back a skipped %s write", op => {
+  const file = join(temp(), "ignored.sqlite");
+  const db = openLedger(file, items);
+  const { target } = db.state().desks.library;
+  const patch = { format: "desk-change/2", target, baseRevision: 1, baseReturnMode: "shelf",
+    changes: { returnMode: "inspect" } };
+  const apply = { op: "apply", desk: "library", patch };
+  if (op === "clear") db.run(apply);
+  const loan = db.run(first).items[0]!.loan;
+  const ticket = { desk: "library", item: first.item, loan };
+  if (op === "clear") db.run({ ...ticket, op: "return" });
+  const before = db.state();
+  const other = new DatabaseSync(file);
+  const write = op === "apply" ? "UPDATE ON rules" : op === "history" ? "INSERT ON events" : "UPDATE ON items";
+  other.exec("CREATE TRIGGER skip BEFORE " + write + " BEGIN SELECT RAISE(IGNORE); END");
+  other.close();
+  try {
+    const command = op === "apply" ? apply : { ...ticket, op: op === "history" ? "return" : op };
+    expect(() => db.run(command)).toThrow(/not saved/);
+    expect(db.state()).toEqual(before);
+  } finally { db.close(); }
+  const reopened = openLedger(file, items);
+  expect(reopened.state()).toEqual(before);
+  reopened.close();
+});

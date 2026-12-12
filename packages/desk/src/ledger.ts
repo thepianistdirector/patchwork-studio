@@ -144,14 +144,19 @@ export function openLedger(file: string, inventory: Item[], mode: "start" | "upg
       items: db.prepare("SELECT * FROM items ORDER BY rowid").all() as Row[] };
   }
 
+  function requireWrite({ changes }: { changes: number | bigint }) {
+    if (changes !== 1) throw Error("Change not saved. Refresh the list and try again.");
+  }
+
   function change(input: Input) {
     const { op, desk, item } = input;
     if (desk !== "library" && desk !== "workshop") throw Error("Choose a desk.");
     const policy = rule(desk);
     if (op === "apply") {
       const mode = proposedMode(policy, input.patch);
-      db.prepare("UPDATE rules SET returnMode=?, revision=revision+1 WHERE desk=?").run(mode, desk);
-      db.prepare("INSERT INTO events(desk,action) VALUES (?,?)").run(desk, "rule:" + mode);
+      requireWrite(db.prepare("UPDATE rules SET returnMode=?, revision=revision+1 WHERE desk=?")
+        .run(mode, desk));
+      requireWrite(db.prepare("INSERT INTO events(desk,action) VALUES (?,?)").run(desk, "rule:" + mode));
       return;
     }
     if (typeof item !== "string") throw Error("Choose an item.");
@@ -176,15 +181,16 @@ export function openLedger(file: string, inventory: Item[], mode: "start" | "upg
         throw Error("Take this return to the original lending counter for inspection.");
       }
       const hold = mode === "shelf" ? null : row.owner;
-      db.prepare("UPDATE items SET loan=NULL,borrower=NULL,owner=NULL,hold=?,holdLoan=? WHERE id=?")
-        .run(hold, hold ? loan : null, item);
+      requireWrite(db.prepare("UPDATE items SET loan=NULL,borrower=NULL,owner=NULL,hold=?,holdLoan=? WHERE id=?")
+        .run(hold, hold ? loan : null, item));
     } else if (op === "clear") {
       if (row.hold !== desk) throw Error("Only the lending desk can clear this inspection.");
       if (input.loan !== row.holdLoan) throw Error("This inspection belongs to an older loan. Refresh first.");
       loan = row.holdLoan;
-      db.prepare("UPDATE items SET hold=NULL,holdLoan=NULL WHERE id=?").run(item);
+      requireWrite(db.prepare("UPDATE items SET hold=NULL,holdLoan=NULL WHERE id=?").run(item));
     } else throw Error("Unknown operation.");
-    db.prepare("INSERT INTO events(desk,item,action,loan) VALUES (?,?,?,?)").run(desk, item, op, loan);
+    requireWrite(db.prepare("INSERT INTO events(desk,item,action,loan) VALUES (?,?,?,?)")
+      .run(desk, item, op, loan));
   }
 
   return {

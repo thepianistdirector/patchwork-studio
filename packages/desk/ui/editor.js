@@ -50,6 +50,7 @@ async function suggest() {
 }
 
 el("csv").oninput = () => {
+  el("file").value = "";
   reset();
   el("number").replaceChildren();
   el("name").replaceChildren();
@@ -57,16 +58,31 @@ el("csv").oninput = () => {
 };
 el("file").onchange = async () => {
   const file = el("file").files[0];
-  if (!file) return;
   const current = reset();
-  if (file.size > 500000) {
-    el("csv").value = "";
-    el("error").textContent = "Choose a CSV under 500 KB.";
+  const controls = ["csv", "infer", "number", "name"].map(el);
+  el("csv").value = "";
+  el("number").replaceChildren();
+  el("name").replaceChildren();
+  // Keep the picker available. Only the latest selection can unlock editing.
+  controls.forEach(control => { control.disabled = true; });
+  try {
+    if (!file) return;
+    if (file.size > 500000) {
+      el("error").textContent = "Choose a CSV under 500 KB.";
+      return;
+    }
+    const text = await file.text();
+    if (version !== current) return;
+    el("csv").value = text;
+  } catch {
+    if (version === current) {
+      el("file").value = "";
+      el("error").textContent = "Could not read this CSV. Choose the file again or paste the sheet.";
+    }
     return;
+  } finally {
+    if (version === current) controls.forEach(control => { control.disabled = false; });
   }
-  const text = await file.text();
-  if (version !== current) return;
-  el("csv").value = text;
   await suggest();
 };
 el("infer").onclick = suggest;
