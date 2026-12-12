@@ -156,3 +156,38 @@ test("keyboard checkout, literal design text and damaged data recovery", async t
   await button(frame, "Check out").click();
   assert.equal(await page.evaluate(() => localStorage.getItem("patchwork:desk:preview:1")), "broken");
 });
+
+test("invalid or unsaved designs cannot keep lending through the old preview", async t => {
+  const root = await mkdtemp(join(tmpdir(), "desk-"));
+  const output = join(root, "editor.html");
+  execFileSync(process.execPath, ["build.mjs", output], { cwd: import.meta.dirname });
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM });
+  t.after(() => browser.close());
+  const page = await browser.newPage();
+  page.setDefaultTimeout(3000);
+  await page.goto((await serve(t, output)).url);
+  await label(page, "Require a due date").uncheck();
+  const preview = page.frameLocator("iframe");
+  const items = label(page, "Items, one per line");
+  const storage = () => page.evaluate(() => localStorage.getItem("patchwork:desk:preview:1"));
+  for (const cause of ["duplicate", "empty", "storage"]) {
+    await label(preview, "Borrower").fill("River");
+    if (cause === "storage") {
+      await page.evaluate(() => {
+        Storage.prototype.setItem = () => { throw Error("storage unavailable"); };
+      });
+    }
+    await items.fill(cause === "duplicate" ? "Saw\nsaw" : cause === "empty" ? "" : "Toolbox");
+    assert(await button(page, "Export HTML").isDisabled());
+    const stale = button(preview, "Check out");
+    if (await stale.isVisible()) await stale.click();
+    assert.equal(await storage(), null);
+    assert.equal(await page.locator("iframe").isVisible(), false);
+    if (cause === "storage") await page.reload();
+    await items.fill("Cordless drill");
+    await label(preview, "Borrower").waitFor();
+  }
+  await label(preview, "Borrower").fill("Ash");
+  await button(preview, "Check out").click();
+  assert.match(await storage(), /Cordless drill.*Ash/);
+});

@@ -48,6 +48,7 @@ const template = /* TEMPLATE */;
 const byId = id => document.getElementById(id);
 const button = byId("download");
 const frame = document.querySelector("iframe");
+const previewPanel = frame.parentElement;
 const error = document.querySelector("[role=alert]");
 const statusLine = document.querySelector("[role=status]");
 const key = "patchwork:desk:design:1";
@@ -72,6 +73,9 @@ function refresh() {
   };
   const names = new Set(design.items.map(item => item.toLowerCase()));
   button.disabled = true;
+  button.onclick = null;
+  // Detach the old document immediately, including its storage handlers.
+  frame.remove();
   error.textContent = "";
   statusLine.textContent = "";
   if (!design.name || !design.borrower || !names.size) {
@@ -89,6 +93,7 @@ function refresh() {
     return;
   }
   frame.srcdoc = source(design, true);
+  previewPanel.append(frame);
   button.disabled = false;
   button.onclick = () => {
     const file = new Blob([source(design, false)], { type: "text/html" });
