@@ -30,6 +30,8 @@ Use precise states: **planned**, **implemented**, **checked locally**, **reviewe
 
 ## Review identity
 
+Before spending a review round, run the [read-only preflight](.github/review-bound.md) from trusted main. Stop if the deployed consumer, owner receipt path, revision or model plan cannot be verified.
+
 For current OpenAI work, use exactly `gpt-6.3-astra` at high effort or higher. Record the actual author and model in `Built-by`. Keep earlier attributions unchanged. An older identifier or a generic GPT label cannot establish current eligibility.
 
 Use the [family map](.github/review-models.json) to distinguish independent reviewers. A same-family review cannot approve its own family's work. Verify the author, reviewer identity, effort and exact current head SHA separately. The map alone grants no approval.

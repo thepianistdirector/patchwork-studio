@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-// This repository publishes a family map. No review workflow runs here.
+// The reader and preflight share this flat family map.
 const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
 const models = JSON.parse(read("../.github/review-models.json"));
 
