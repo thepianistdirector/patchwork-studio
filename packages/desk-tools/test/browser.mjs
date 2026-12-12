@@ -22,6 +22,28 @@ test("review a change without a service, correct a guess and preserve a local ed
   await click("Prepare feature");
   const data = JSON.parse(await field("Feature JSON").inputValue());
   assert.deepEqual(data, { format: "desk-feature/1", base: "shelf", proposed: "inspect" });
+  const download = async name => {
+    const event = page.waitForEvent("download");
+    await click(name);
+    return readFileSync(await (await event).path(), "utf8");
+  };
+  const json = await download("Save feature JSON");
+  const guide = await download("Save instructions");
+  assert.deepEqual(JSON.parse(json), data);
+  assert.match(guide, /Keep local eligibility/);
+  assert.doesNotMatch(json + guide, /membersOnly|target|revision|Only at the original counter/);
+  await field("Feature JSON").fill("{}");
+  assert(await page.getByRole("button", {name:"Save feature JSON"}).isDisabled());
+  const loadFile = text => page.locator('input[type="file"]').setInputFiles({
+    name: "rule.json", mimeType: "application/json", buffer: Buffer.from(text)
+  });
+  await loadFile(JSON.stringify({...data, borrower:"River"}));
+  await page.getByRole("alert").getByText(/fields/).waitFor();
+  assert.equal(await field("Feature JSON").inputValue(), "");
+  assert(!(await page.locator("body").innerText()).includes("River"));
+  await loadFile(json);
+  await page.getByText(/Loaded a return rule/).waitFor();
+  assert.deepEqual(JSON.parse(await field("Feature JSON").inputValue()), data);
   await click("Compare rules");
   await page.getByText(/Both desks changed/).waitFor();
   assert.equal(await field("Patch for the operator").inputValue(), "");

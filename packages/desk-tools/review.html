@@ -18,6 +18,7 @@ label{font-weight:650;display:grid;gap:.35rem;min-width:0}
 input,textarea,select,button{font:inherit;padding:.65rem;border:1px solid #78877a;min-height:44px;border-radius:.55rem;color:inherit;background:white;min-width:0;max-width:100%;width:100%}
 textarea{font: .9rem/1.35 monospace;resize:vertical}
 button{font-weight:650;cursor:pointer}
+button:disabled{opacity:.55;cursor:default}
 button:hover{background:#efefde}
 .primary,.primary:hover{background:#145641;color:white}
 :focus-visible{outline:3px solid #b64124;outline-offset:3px}
@@ -40,6 +41,9 @@ button:hover{background:#efefde}
       <label>Original rule<select id="base"></select></label>
       <label>Proposed rule<select id="mode"></select></label>
       <button id="make" class="primary">Prepare feature</button>
+      <button id="json" disabled>Save feature JSON</button>
+      <button id="guide" disabled>Save instructions</button>
+      <label>Open a shared rule<input type="file" id="incoming" accept=".json,application/json"></label>
       <label>Feature JSON<textarea id="feature" rows="5" spellcheck="false"></textarea></label>
       <p>Share this text or paste a feature from a different desk here. Review the original rule with the sender.</p>
     </section>
@@ -79,13 +83,55 @@ function action(work) {
   try { work(); }
   catch (e) { el("error").textContent = e instanceof SyntaxError ? "Check the JSON in both fields." : e.message; }
 }
+let generation = 0;
+function invalidateFiles() {
+  generation++;
+  el("json").disabled = el("guide").disabled = true;
+  el("json").onclick = el("guide").onclick = null;
+}
+function offer(id, filename, content, type) {
+  el(id).disabled = false;
+  el(id).onclick = () => {
+    const link = document.createElement("a");
+    link.download = filename;
+    link.href = URL.createObjectURL(new Blob([content], { type }));
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  };
+}
 function resetFeature() {
+  invalidateFiles();
   el("feature").value = "";
   el("reason").textContent = "";
   resetReview();
 }
 for (const id of ["base","mode","goal"]) el(id).oninput = resetFeature;
-for (const id of ["feature","local"]) el(id).oninput = resetReview;
+el("local").oninput = resetReview;
+el("feature").oninput = () => { invalidateFiles(); resetReview(); };
+el("incoming").onchange = async () => {
+  const file = el("incoming").files[0];
+  if (!file) return;
+  el("incoming").value = "";
+  resetFeature();
+  const current = generation;
+  if (file.size > 16384) {
+    el("error").textContent = "Choose a feature file of at most 16 KiB.";
+    return;
+  }
+  let text;
+  try { text = await file.text(); }
+  catch {
+    if (current === generation) el("error").textContent = "Could not read the selected file.";
+    return;
+  }
+  if (current !== generation) return;
+  action(() => {
+    const feature = JSON.parse(text);
+    invoke("desk_replay", { local:example, feature });
+    el("feature").value = stringify(feature);
+    el("reason").textContent = "Loaded a return rule. Check the baseline before comparing.";
+  });
+};
 el("suggest").onclick = () => action(() => {
   resetFeature();
   const guess = invoke("desk_suggest", {goal:el("goal").value});
@@ -93,9 +139,12 @@ el("suggest").onclick = () => action(() => {
   el("reason").textContent = guess.reason;
 });
 el("make").onclick = () => action(() => {
+  resetFeature();
   const output = invoke("desk_share", { original: el("base").value, include:["returnMode"],
     donor:{...example, returnMode:el("mode").value} });
   el("feature").value = stringify(output.feature);
+  offer("json", "return-rule.json", stringify(output.feature), "application/json");
+  offer("guide", "return-rule.md", output.markdown, "text/markdown");
 });
 function compare(resolution) {
   action(() => {

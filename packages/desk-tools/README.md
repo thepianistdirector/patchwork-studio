@@ -18,7 +18,7 @@ node dist/cli.js desk_review < samples/review.json
 
 ### Try the offline screen
 
-After the build, open `dist/review.html` locally. Type “Only at the original counter” and select **Suggest a rule**. The small local classifier compares word overlap with English and Spanish examples. It can be wrong and abstains on some ambiguous phrases. Select Inspect yourself and prepare a feature. Compare it with the example library. A conflict offers a choice. Keeping the local rule produces no patch. Proposing the incoming one still needs local approval. If a recipient sent you a feature, paste it in Feature JSON instead of creating one.
+After the build, open `dist/review.html` locally. Type “Only at the original counter” and select **Suggest a rule**. The small local classifier compares word overlap with English and Spanish examples. It can be wrong and abstains on some ambiguous phrases. Select Inspect yourself and prepare a feature. Compare it with the example library. A conflict offers a choice. Keeping the local rule produces no patch. Proposing the incoming one still needs local approval. Use **Save feature JSON** and **Save instructions** to take just the selected rule with you. Inspect both files. They omit the description, desk references, membership and records. Only a freshly prepared selection enables the downloads. To receive a feature, choose **Open a shared rule** and select the JSON file or paste it in Feature JSON. Confirm the original rule independently. Paste your current desk design under Local design and compare again.
 
 The page works without network requests. It embeds the compiled registry. Keep descriptions fictional. A model hosted by a client could see text supplied to that client. To check the page with Playwright and Chromium available, run `CHROMIUM=$(command -v chromium) node --test test/browser.mjs` from this package.
 
@@ -41,7 +41,7 @@ The same operations are available through four interfaces. Each consumes a JSON 
 
 - **Module.** Import `invoke` and `operations` from `dist/index.js`. Call `invoke("desk_review", input)` to obtain the comparison.
 - **CLI.** Send one object on stdin. By default the result is JSON. The flags above extract one field. Refused requests return a nonzero exit code.
-- **API.** Pass a Fetch `Request` to the exported `handle` function. Use POST, `application/json` and `/operations/desk_review`, `/operations/desk_share` `/operations/desk_replay` or `/operations/desk_suggest`. No HTTP server starts. A host must provide its own access controls and input limits.
+- **API.** Pass a Fetch `Request` to the exported `handle` function. Use POST, `application/json` and `/operations/desk_review`, `/operations/desk_share`, `/operations/desk_replay` or `/operations/desk_suggest`. No HTTP server starts. A host must provide its own access controls and input limits.
 - **MCP.** A compatible local client can launch `node` with the absolute path to `dist/mcp.js` as its only argument. Use stdio, initialize, send the initialized notification, list tools and call one of the same four operations. There is no apply tool. Use the file workflow if the client cannot run a local process.
 
 Client sign-in stays with that client. These operations neither require nor call a model provider. Sending a packet to a hosted client may disclose its contents. Check the client’s data policy and costs first. No compatibility claim is made for a specific provider.
