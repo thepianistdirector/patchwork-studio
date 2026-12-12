@@ -102,7 +102,14 @@ function render(rows) {
     button.setAttribute("aria-label", "Return " + loan.item);
     button.onclick = () => {
       clearError();
-      if (save(rows.filter(row => row !== loan), loan.item + " returned.")) item.focus();
+      const current = readLoans();
+      if (!current) return;
+      if (JSON.stringify(current) !== JSON.stringify(rows)) {
+        render(current);
+        error.textContent = "Saved loans changed. Check the refreshed list before returning an item.";
+        return;
+      }
+      if (save(current.filter((_, index) => index !== rows.indexOf(loan)), loan.item + " returned.")) item.focus();
     };
     li.append(info, button);
     list.append(li);
@@ -140,6 +147,13 @@ form.onsubmit = event => {
     item.focus();
   }
 };
+
+window.addEventListener("storage", event => {
+  if (event.key !== key && event.key !== null) return;
+  clearError();
+  const current = readLoans();
+  if (current) render(current);
+});
 
 const initial = readLoans();
 if (initial) render(initial);

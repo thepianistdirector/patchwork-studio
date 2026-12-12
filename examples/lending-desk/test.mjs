@@ -101,6 +101,27 @@ test("configure, correct, return, export, run on loopback and edit source", asyn
   await app.reload();
   assert.equal(await app.locator("h1").innerText(), "Saturday desk");
   assert.equal(await app.locator("li").innerText(), row);
+  const other = await context.newPage();
+  await other.goto(app.url());
+  other.setDefaultTimeout(3000);
+  await other.locator("#item").selectOption("Toolbox");
+  await label(other, "Member").fill("River");
+  await label(other, "Due date").fill("2030-01-17");
+  await button(other, "Check out").click();
+  await button(app, "Return Toolbox").waitFor();
+  await button(app, "Return Sewing machine").click();
+  await other.reload();
+  assert.match(await other.locator("li").innerText(), /Toolbox.*River/);
+  await app.reload();
+  const unchanged = await app.evaluate(() => {
+    const key = "patchwork:desk:loans:1";
+    const changed = localStorage.getItem(key).replace("River", "Sage");
+    localStorage.setItem(key, changed);
+    document.querySelector("li button").click();
+    return localStorage.getItem(key) === changed;
+  });
+  assert(unchanged);
+  assert.match(await app.getByRole("alert").innerText(), /changed/i);
   await app.setViewportSize({ width: 360, height: 800 });
   assert.equal(await app.evaluate(() => document.body.scrollWidth <= innerWidth), true);
   assert.deepEqual(errors, []);
@@ -124,7 +145,12 @@ test("keyboard checkout, literal design text and damaged data recovery", async t
   await label(frame, "Borrower").fill("River");
   await label(frame, "Borrower").press("Enter");
   assert.match(await frame.locator("li").innerText(), /River/);
-  await page.evaluate(() => localStorage.setItem("patchwork:desk:preview:1", "broken"));
+  const preserved = await frame.locator("li button").evaluate(button => {
+    localStorage.setItem("patchwork:desk:preview:1", "broken");
+    button.click();
+    return localStorage.getItem("patchwork:desk:preview:1");
+  });
+  assert.equal(preserved, "broken");
   await page.reload();
   assert.match(await frame.getByRole("alert").innerText(), /Cannot read/);
   await button(frame, "Check out").click();
