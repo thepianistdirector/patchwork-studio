@@ -2,18 +2,96 @@
 
 A neighborhood library lends a sewing machine to members. A workshop across town accepts walk-ins. Both want to inspect a machine before lending it again. Sharing that one improvement should never change who can borrow or expose a borrower.
 
-## What an organizer should be able to do
+## Run the drafts locally
 
-1. Choose a CSV from a spreadsheet. Check the assistant’s proposed item number against two rows. If it picked a repeated category, select the barcode instead. Review which columns leave the sheet before accepting.
-2. Start the desk without Studio. Two counters try the same barcode. Keep the first loan. Explain the second refusal. A return for an older loan must never clear a newer one.
-3. Send only the inspection rule and its fictional replay to another maintainer. Review the proposed change beside local policy. If someone edited the desk during review, start from the new version. Reject a proposed change to eligibility.
-4. Upgrade the populated copy. Restore an authenticated backup into an empty directory. With Studio still closed, check the original loan and history, attempt a duplicate, return the machine and lend it again.
+Use Node 24 LTS, Corepack with the pinned pnpm version, Git, tar and Bash on a private machine. Use fictional data throughout. These examples have no user accounts. Both counters must use the same local database. You can stop after the first exercise. The others need neither an AI account nor MCP.
 
-These are acceptance checks. A passing schema check proves structure. Independent operation requires the exported process and a persisted record. Recovery requires a fresh target, an integrity check and a successful replay.
+Start in a new directory. This checks out only Patchwork Studio. The commands extract three specific revisions into separate folders. Review the drafts before running their code. Keep this shell open so the paths remain available.
+
+```bash
+set -o pipefail
+git clone https://github.com/thepianistdirector/patchwork-studio.git studio
+cd studio
+lab=$(mktemp -d)
+prepare() {
+  mkdir "$lab/$1" &&
+    git archive "$2" | tar -xf - -C "$lab/$1" &&
+    (cd "$lab/$1" && corepack pnpm install --frozen-lockfile && corepack pnpm build)
+}
+prepare editor cf1cfac726bd4c1c5ed10760bbf66a7eab6a2cac
+node "$lab/editor/packages/desk/dist/editor.js" "$lab/desk"
+```
+
+### 1. Find the right column and leave with an app
+
+Open the address printed by [the editor · #117](https://github.com/thepianistdirector/patchwork-studio/pull/117). The assistant picks **ID**, but two rows say Tools. See the error on row 3. Select **Barcode** under **Item number**. Check **Item** under **Item name**. You should see A01, A02 and B01. The contact names stay out of the export.
+
+Select **Export independent app**, then stop the editor with Ctrl+C. Before the first launch, save a clean copy of the source and sample inventory for the restore. Keep both copies private.
+
+```bash
+cp -R "$lab/desk" "$lab/restored"
+node "$lab/desk/app.js"
+```
+
+Open the new address twice. At **Library**, try checking out the sewing machine to River without checking membership. Correct the error. At **Workshop**, try lending A01 to Ash. Refresh the inventory. River still holds the machine. Leave the loan open and stop the app with Ctrl+C.
+
+### 2. Share a rule and resolve a conflict
+
+```bash
+prepare exchange afd2da448be22a03b7cff8c03b747e1d50a4c26a
+echo "$lab/exchange/packages/desk-tools/dist/review.html"
+node "$lab/desk/app.js"
+```
+
+Open [the review page · #118](https://github.com/thepianistdirector/patchwork-studio/pull/118) from the printed file path in a separate tab. If your browser blocks local files, use the [local review server](#local-review-server). The page can work offline once loaded.
+
+1. At **Workshop** in the running app, open **Review a return rule**. Select **Suggest inspection after return**, **Preview change**, then **Apply reviewed change**. At **Library**, repeat the suggestion but replace `"inspect"` with `"quarantine"` before previewing and applying. Both counters started with `shelf`. The library now also requires returns at the original counter.
+2. On the offline page, set **Original rule** to Shelf. Describe “Check for damage” and choose **Suggest a rule**. Verify Inspect, then **Prepare feature**. Save the JSON and instructions. Inspect them before sharing. Only the rule and its baseline should travel. Keep the app folder, counter designs, patch and database local.
+3. Open the saved JSON with **Open a shared rule**. Copy the library’s **Current design** from the running app into **Local design**. **Compare rules** should report a conflict. Try **Keep local rule** and check that no patch appears.
+4. Compare again and **Propose incoming rule**. Paste **Patch for the operator** into the library’s **Proposed change**. Preview the change from quarantine to inspect. Membership stays required. Apply it once and try previewing the same patch again. It must be refused as stale. Stop the running app.
+
+### 3. Upgrade, restore and change the source
+
+Use a private filesystem that supports hard links. The [recovery tool · #119](https://github.com/thepianistdirector/patchwork-studio/pull/119) briefly stages plaintext and supports SQLite files up to 64 MiB. Use a unique test passphrase and keep it separately. Turn off shell tracing. Stop on any error and preserve the original.
+
+```bash
+prepare recovery ab8abfe60c47c836e0e9e1c04222fdfe7c04cdd7
+tool="$lab/recovery/packages/sqlite-rehearsal/dist/cli.js"
+cp -R "$lab/desk" "$lab/before-upgrade"
+node "$lab/desk/app.js" upgrade
+read -rs -p 'Test passphrase (12 or more characters) ' pass
+printf '\n'
+printf '%s' "$pass" | node "$tool" create "$lab/desk/desk.sqlite" "$lab/sealed.pw"
+printf '%s' "$pass" | node "$tool" restore "$lab/sealed.pw" "$lab/restored/desk.sqlite"
+unset pass
+node "$tool" compare "$lab/desk/desk.sqlite" "$lab/restored/desk.sqlite"
+echo "$lab/restored/desk.html"
+```
+
+Expect **Snapshots match** and schema version 2. Edit the `h1` in the printed HTML file to say “Saturday desk”. Run `node "$lab/restored/app.js"`. No workspace packages or editor are needed. Confirm the heading, the outstanding loan, the library membership check and four events. Try lending A01 again. The app should refuse.
+
+Open a second tab while River still has the machine. Return it at the workshop in the first tab. Clear the inspection at the library. Lend it to Ash at the workshop. Try River’s old **Return** button in the second tab. Refresh and verify Ash still holds A01. Keep the original intact until the check passes. Temporary folders are unsuitable for long-term storage.
+
+### Local review server
+
+If needed, stop the desk temporarily and run the following in the same shell. This serves only the review page on loopback. Open the printed address. Once the page loads, stop the server with Ctrl+C and restart `node "$lab/desk/app.js"`. Use the review tab without reloading it.
+
+```bash
+node --input-type=module - "$lab/exchange/packages/desk-tools/dist/review.html" <<'NODE'
+import { createServer } from "node:http"
+import { readFileSync } from "node:fs"
+const page = readFileSync(process.argv[2])
+const server = createServer((request, response) => {
+  response.setHeader("Content-Type", "text/html")
+  response.end(page)
+})
+server.listen(0, "127.0.0.1", () => console.log("http://127.0.0.1:" + server.address().port))
+NODE
+```
 
 ## Work that can be reviewed independently
 
-The three issues below use the merged TypeScript workspace. They are separate from the published v1 milestones. Each issue limits its own paths and lists the checks to run. Start from its branch once available. From the repository root run `pnpm install --frozen-lockfile` before the focused check.
+The three issues below use the merged TypeScript workspace. They are separate from the published v1 milestones. Each issue limits its own paths and lists the checks to run. From the corresponding extracted repository root run `pnpm install --frozen-lockfile` before the focused check.
 
 | Exercise | First failing check | Scope and proof | Outside scope |
 | --- | --- | --- | --- |

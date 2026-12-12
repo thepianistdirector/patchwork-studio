@@ -6,8 +6,17 @@ At [fd0b5aba](https://github.com/thepianistdirector/patchwork-studio/commit/fd0b
 
 ## Try the drafts separately
 
-- [#111](https://github.com/thepianistdirector/patchwork-studio/pull/111) adapts #17 for PS-Q13. The example and validation suite passed 70 local tests. A Tanduna claim remains unverified.
+- [#111](https://github.com/thepianistdirector/patchwork-studio/pull/111) adapts #17 for PS-Q13. The example and validation suite passed 70 local tests. Gauntlet reports `no_claim`. Leave this draft blocked and preserve its review history.
 - [#113](https://github.com/thepianistdirector/patchwork-studio/pull/113) is a separate [executable example](https://github.com/thepianistdirector/patchwork-studio/blob/b1a26f93eac958b075a4d5fac058ed81421e5403/examples/lending-desk/README.md) for [#112](https://github.com/thepianistdirector/patchwork-studio/issues/112). Two local browser tests exercise the single-tab handoff. It does not satisfy PS-Q92 or prove shared database behavior.
+- [#117](https://github.com/thepianistdirector/patchwork-studio/pull/117) imports a sheet and exports editable Node source. The two counters work on one SQLite file. Operators attest membership locally.
+- [#118](https://github.com/thepianistdirector/patchwork-studio/pull/118) compares two edited rules against a common baseline. It exports a selected rule and instructions without records. A local suggestion is optional.
+- [#119](https://github.com/thepianistdirector/patchwork-studio/pull/119) protects a small SQLite snapshot and compares the restored database with the original before use.
+
+### Local rehearsal
+
+At the [three pinned revisions](docs/handoff.md), a temporary workspace passed 35 tests including the eight baseline checks. Two separate Chromium tests covered the desk and offline exchange. In a separate replay, two Node processes attempted the same loan. One succeeded. A stale rule patch failed. After the upgrade, a wrong passphrase left no database. The correct restore matched the original tables. The copied app started with a new heading, refused another checkout, accepted a return and rejected an older ticket after a new loan.
+
+This was one machine with fictional data. No draft is a release, evidence of user timing, a production migration or a demonstration of v1 parity. The checks do not complete any Tanduna quest.
 
 ## Why the numbers differ
 

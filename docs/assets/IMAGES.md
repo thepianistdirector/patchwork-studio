@@ -1,6 +1,12 @@
 # Project images
 
-All images are illustrations made with an image model. They are not screenshots of working software and show no real people, products, logos or brands.
+## desk-preview.png
+
+Captured locally with Chromium from [the editor in draft #117](https://github.com/thepianistdirector/patchwork-studio/blob/cf1cfac726bd4c1c5ed10760bbf66a7eab6a2cac/packages/desk/ui/editor.html) after choosing Barcode for the fictional exercise. The preview shows the three items that will leave the sheet. Distributed with the project under AGPL-3.0-only.
+
+## Illustrations
+
+The remaining images are illustrations made with an image model. They show no real people, products, logos or brands.
 
 - **Tool:** Codex CLI built-in image generation (`codex exec`, model `gpt-6.2-astra`, reasoning effort high), run on 2026-12-08.
 - **Shared style instructions** (sent with every prompt):

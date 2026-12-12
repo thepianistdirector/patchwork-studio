@@ -2,23 +2,29 @@
 
 **Turn a spreadsheet into an app your group can keep.** Imagine two libraries sharing a better way to handle returns. Each keeps its own lending rules and borrower records. Each can run and change the app after the original volunteer leaves.
 
-**[Try the working lending desk](https://github.com/thepianistdirector/patchwork-studio/blob/b1a26f93eac958b075a4d5fac058ed81421e5403/examples/lending-desk/README.md)** in [draft #113](https://github.com/thepianistdirector/patchwork-studio/pull/113). Set the borrower label, include notes, correct a blank checkout and export a standalone HTML file. This single-tab example stores fictional loans in the browser. Shared records and the full editor are still ahead.
+**[Try two lending counters](docs/handoff.md)** with the fictional spreadsheet in [draft #117](https://github.com/thepianistdirector/patchwork-studio/pull/117). Correct a repeated ID, export the app and close Studio. When both counters try to lend the sewing machine, one borrower gets it. You can edit the source yourself.
 
-**On main** you can check an app design and fix a structural error. There is no release. [Library exercise](docs/lending.md) · [Progress](PROGRESS.md) · [Tanduna](https://tanduna.com/projects/patchwork-studio)
+- [Share a return rule offline · #118](https://github.com/thepianistdirector/patchwork-studio/pull/118) without sending borrower names or changing who can borrow.
+- [Restore a loan after an upgrade · #119](https://github.com/thepianistdirector/patchwork-studio/pull/119) and refuse a second checkout.
+- **First contribution** — try the wrong ID in the sample. Can you find the right column without help? Describe the first confusing step on [#114](https://github.com/thepianistdirector/patchwork-studio/issues/114).
 
-The release test goes further. A first-time organizer must adapt the desk, export it, run it without Studio and restore its loans after an upgrade. The browser example covers the handoff only.
+**On main** you can check the structure of an app design. The drafts above use a fixed example and a local SQLite file. They have no login or remote sync. The general editor and the volunteer signup release are ahead.
 
-[Follow the two-desk walkthrough](docs/handoff.md) · [See the 2036 goal](ROADMAP.md)
+[Run the example](docs/handoff.md) · [Progress](PROGRESS.md) · [2036 goal](ROADMAP.md) · [Tanduna](https://tanduna.com/projects/patchwork-studio)
+
+![Barcode and Item selected in the editor, with three fictional items ready to export](docs/assets/desk-preview.png)
+
+*Local Chromium run of draft #117. The Contact column stays behind.*
 
 ## Check a field in a development checkout
 
-Use the documentation branch for this example. The file is absent from the current main branch. Use Node.js 24 LTS and pnpm with the version pinned in [package.json](package.json). CI also targets Node 22. From a new directory, run the following commands.
+Use the documentation branch for this example. The file is absent from the current main branch. Use Node.js 24 LTS and Corepack for the pnpm version pinned in [package.json](package.json). CI also targets Node 22. From a new directory, run the following commands.
 
 ```sh
 git clone --branch docs/ownership-roadmap https://github.com/thepianistdirector/patchwork-studio.git
 cd patchwork-studio
-pnpm install --frozen-lockfile
-pnpm build
+corepack pnpm install --frozen-lockfile
+corepack pnpm build
 node docs/check-loan.mjs
 ```
 
@@ -34,4 +40,4 @@ A useful first contribution is to reproduce [PS-Q13 · #21](https://github.com/t
 
 ![Two organizers planning a tool together in a quilt illustration](docs/assets/cover.png)
 
-[Illustration credits](docs/assets/IMAGES.md)
+[Screenshot and illustration credits](docs/assets/IMAGES.md)

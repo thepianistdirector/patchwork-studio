@@ -2,7 +2,9 @@
 
 A volunteer at the Saturday repair club wants to know who has the sewing machine and when it should come back. Use imaginary names for this exercise.
 
-## Try the working example in draft #113
+For a CSV, two counters and a SQLite restore, start with the [two-desk rehearsal](handoff.md). The smaller example below lets you edit a form and carry away a single HTML file.
+
+## Try the browser example in draft #113
 
 [Follow the browser walkthrough](https://github.com/thepianistdirector/patchwork-studio/blob/b1a26f93eac958b075a4d5fac058ed81421e5403/examples/lending-desk/README.md) on the example branch. From a fresh clone, switch with `git switch demo/lending-desk`. Build the editor, open the local page and check out the sewing machine. Close the editor and run the exported file on a different local port. Rename the desk in the HTML and verify the loan survives. The example uses browser storage. Return to this documentation branch for the separate structural exercise.
 
