@@ -76,3 +76,20 @@ it('rejects a changed body on the final read', () => {
   assert.throws(() => preflight(args, route => route.endsWith('/pulls/41') && ++reads === 2 ?
     {...pr, body: pr.body + ' '} : source(route)));
 });
+
+it('preflight enforces the same campaign minimum for Astra and Neon', () => {
+  const review = effort => ['41', opus + '@high', author + '@' + effort, neon + '@high'];
+  const plan = read({'pulls/41': {...pr, body: 'Built-by: ' + opus + '\nBuilt-by-effort: high'}});
+  assert.throws(() => preflight(review('medium'), plan));
+  assert.throws(() => preflight([...review('high').slice(0,3), neon + '@medium'], plan));
+  assert.equal(preflight(review('high'), plan), head);
+  assert.equal(preflight(review('xhigh'), plan), head);
+});
+
+it('accepts a verified recheck from a main push only at the live tip', () => {
+  const push = {...run, event:'push', head_branch:'main'};
+  const plan = changes => read({'actions/runs/15': {...push,...changes}});
+  assert.equal(preflight(args, plan({})), head);
+  assert.throws(() => preflight(args, plan({head_branch:'other'})));
+  assert.throws(() => preflight(args, plan({head_sha:head})));
+});

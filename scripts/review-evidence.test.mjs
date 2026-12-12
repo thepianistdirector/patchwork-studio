@@ -2,7 +2,8 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
-import {verify} from '../.github/review-bound.cjs';
+import reader from '../.github/review-bound.cjs';
+const {verify} = reader;
 
 const read = path => readFileSync(new URL('../.github/' + path, import.meta.url), 'utf8');
 const hash = s => createHash('sha256').update(s).digest('hex');
@@ -60,16 +61,17 @@ function fixture(number = 119) {
   const data = x => ({data: x});
   const history = [...rounds.map(r => r.head_sha), head];
   const repos = {
+    listCommitStatusesForRef() {},
     getBranch: () => data({commit: {sha: f.tip}}),
     getCommit: () => data({sha: head, parents: f.parents}),
     compareCommitsWithBasehead({basehead}) {
       const [a,b] = basehead.split('...');
-      if (a === tip) return data({merge_base_commit: {sha: f.badBase === b ? tip : f.base}});
+      if (a === f.tip) return data({merge_base_commit: {sha: f.badBase === b ? tip : f.base}});
       const ahead = !f.detached && history.includes(a) && history.indexOf(b) > history.indexOf(a);
       return data({status: ahead ? 'ahead' : 'diverged', merge_base_commit: {sha: ahead ? a : tip}});
     },
     getContent({path, ref}) {
-      assert.equal(ref, tip);
+      assert.equal(ref, f.tip);
       const value = {'.github/review-models.json': f.models, '.github/grouped-reviews.json': f.archive}[path];
       return data({content: Buffer.from(JSON.stringify(value)).toString('base64')});
     },
@@ -79,10 +81,14 @@ function fixture(number = 119) {
   const issues = {listComments() {}};
   const actions = {getWorkflowRun: () => data(run)};
   f.github = {rest: {repos, pulls, issues, actions}, paginate(method) {
-    if (method === pulls.list) return f.duplicate ? [pr, pr] : [pr];
+    if (method === repos.listCommitStatusesForRef) {
+      if (f.unavailable) throw Error('Cannot read history');
+      return f.past ?? [];
+    }
+    if (method === pulls.list) return f.open ?? (f.duplicate ? [pr, pr] : [pr]);
     assert.equal(method, issues.listComments);
     if (++lists > 1 && f.revoke) f.rows.push({});
-    return f.rows.map((record,i) => ({id: i+1, user: f.foreign === i ? {...owner,id: 9} : (f.wrongLogin ? {...owner, login: 'other'} : owner),
+    return f.rows.map((record,i) => ({id: f.ids?.[i] ?? i+1, user: f.foreign === i ? {...owner,id: 9} : (f.wrongLogin ? {...owner, login: 'other'} : owner),
       created_at: '2026-12-12T01:00:00Z', updated_at: f.edited === i ? 'later' : '2026-12-12T01:00:00Z',
       body: typeof record === 'string' ? marker + record : encode(record)}));
   }};
@@ -269,4 +275,166 @@ test('fresh independent approval restores only the withdrawn vote', async () => 
   const [a,b] = f.ordinary;
   f.rows = [a,b,{...a,verdict:'CHANGES'}, {...a,evidence_sha256:hash('fresh')}];
   await check(f,'success');
+});
+
+function advance(f) {
+  f.past = [...f.statuses, ...(f.past ?? [])];
+  f.statuses = [];
+  f.context.eventName = 'workflow_run';
+  f.context.payload = {repository, workflow_run: {event: 'pull_request', head_sha: f.head, pull_requests: []}};
+}
+
+for (const action of ['edited', 'deleted']) {
+  test('withdrawal survives marker loss on ' + action, async () => {
+    const f = fixture(121);
+    f.rows = f.ordinary;
+    const withdrawal = encode({...f.rows[0], verdict: 'REVOKED'});
+    // The comment was changed before any reader could see the original.
+    f.context.payload = {...f.context.payload, action,
+      comment: {id: 3, user: owner, body: action === 'edited' ? 'removed' : withdrawal},
+      changes: action === 'edited' ? {body: {from: withdrawal}} : undefined};
+    await check(f);
+    advance(f);
+    await check(f);
+    advance(f);
+    f.rows = [...f.rows, ...f.ordinary.map((r,i) => ({...r, evidence_sha256:hash('new' + i)}))];
+    f.ids = [1,2,4,5];
+    await check(f, 'success');
+  });
+}
+
+test('missing revocation cannot resurrect ordinary votes on a later wake', async () => {
+  const f = fixture(121);
+  f.rows = [...f.ordinary, {...f.ordinary[0], verdict: 'REVOKED'}];
+  await check(f);
+  advance(f);
+  f.rows.pop();
+  await check(f);
+  advance(f);
+  await check(f);
+});
+
+test('missing intervening owner record blocks archived evidence', async () => {
+  const f = fixture();
+  f.rows.splice(1,0,{...f.rows[0],verdict:'REVOKED'});
+  f.rows.at(-1).supplementary = 3;
+  await check(f);
+  advance(f);
+  f.rows.splice(1,1);
+  f.ids = [1,3,4];
+  await check(f);
+});
+
+test('failure to read withdrawal history blocks approval', async () => {
+  const f = fixture(121);
+  f.rows = f.ordinary;
+  f.unavailable = true;
+  await check(f);
+});
+
+test('main push rechecks an unchanged head against the new target', async () => {
+  const f = fixture(121);
+  f.rows = f.ordinary;
+  await check(f,'success');
+  advance(f);
+  f.context.eventName = 'push';
+  f.context.sha = f.tip = 'd'.repeat(40);
+  f.context.ref = 'refs/heads/main';
+  f.context.payload = {repository, ref: f.context.ref, after: f.tip};
+  await check(f);
+});
+
+test('main push schedules all open main PRs and never a different branch', async () => {
+  const f = fixture();
+  f.context.eventName = 'push';
+  f.context.ref = 'refs/heads/main';
+  f.context.payload = {repository, ref: f.context.ref, after: tip};
+  f.open = [f.pr, {...f.pr, number: 121, head:{sha:'e'.repeat(40)}},
+    {...f.pr, number: 122, base:{...f.pr.base,ref:'other'}}];
+  assert.deepEqual(await reader.targets(f), [119,121]);
+  f.context.ref = f.context.payload.ref = 'refs/heads/other';
+  assert.deepEqual(await reader.targets(f), []);
+  assert.match(read('workflows/review-bound.yml'), /push:\s+branches: \[main\]/);
+});
+
+test('fork CI and comments serialize on the same live PR number', async () => {
+  const f = fixture(121);
+  f.pr.head.repo = {full_name:'fork/patchwork-studio'};
+  const yaml = read('workflows/review-bound.yml');
+  assert.match(yaml, /group: review-bound-\$\{\{ matrix.number \}\}/);
+  assert.doesNotMatch(yaml, /github\.run_id/);
+  assert.deepEqual(await reader.targets(f), [121]);
+  advance(f);
+  assert.deepEqual(await reader.targets(f), [121]);
+});
+
+test('campaign requires High for both Astra and Neon reviews', async () => {
+  for (const model of [astra,neon]) {
+    const f = fixture(121);
+    f.pr.body = 'Built-by: ' + opus + '\nBuilt-by-effort: high';
+    f.rows = f.ordinary.map((r,i) => ({...r, author_model: opus, pr_body_sha256: hash(f.pr.body),
+      reviewer_model: [astra,neon][i], effort: [astra,neon][i] === model ? 'medium' : 'high'}));
+    await check(f);
+    advance(f);
+    // Fresh records only. Never rewrite a prior review in place.
+    f.rows = [...f.rows, ...f.rows.map((r,i) => ({...r, effort: 'high', evidence_sha256: hash('high' + i)}))];
+    await check(f,'success');
+  }
+});
+
+test('guide distinguishes the retired Astra ID from retained Neon identifiers', () => {
+  const guide = read('review-bound.md');
+  assert.match(guide, /gpt-6\.2-astra/);
+  assert.match(guide, /gemini-4-neon-medium/);
+  assert.doesNotMatch(guide, /preserves historical spellings/);
+});
+
+test('deleted evidence persists even when policy reads fail during delivery', async () => {
+  const f = fixture();
+  f.context.payload = {...f.context.payload, action:'deleted',
+    comment:{id:4, user:owner, body:encode({verdict:'REVOKED'})}};
+  const original = f.github.rest.repos.getContent;
+  f.github.rest.repos.getContent = () => {throw Error('unavailable');};
+  await check(f);
+  f.github.rest.repos.getContent = original;
+  advance(f);
+  await check(f);
+});
+
+test('a non-owner deletion cannot invalidate genuine owner evidence', async () => {
+  const f = fixture();
+  f.context.payload = {...f.context.payload, action:'deleted',
+    comment:{id:4, user:{...owner,id:99}, body:encode({verdict:'REVOKED'})}};
+  await check(f,'success');
+});
+
+test('a failed history lookup cannot give a positive decision on later marked loss', async () => {
+  const f = fixture(121);
+  f.rows = [...f.ordinary, {...f.ordinary[0],verdict:'CHANGES'}];
+  f.unavailable = true;
+  await check(f);
+  advance(f);
+  f.unavailable = false;
+  f.rows.pop();
+  await check(f);
+});
+
+test('relabeling existing comments from medium to high cannot restore votes', async () => {
+  const f = fixture(121);
+  f.rows = f.ordinary.map(r => ({...r, effort: 'medium'}));
+  await check(f);
+  advance(f);
+  f.rows = f.ordinary;
+  await check(f);
+});
+
+test('a withdrawal observed only during the final read still prevents resurrection', async () => {
+  const f = fixture(121);
+  f.rows = [...f.ordinary];
+  f.revoke = true;
+  await check(f);
+  advance(f);
+  f.revoke = false;
+  f.rows.pop();
+  await check(f);
 });
