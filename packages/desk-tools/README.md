@@ -16,6 +16,14 @@ node dist/cli.js desk_replay < samples/replay.json
 node dist/cli.js desk_review < samples/review.json
 ```
 
+### Try the offline screen
+
+After the build, open `dist/review.html` locally. Type “Only at the original counter” and select **Suggest a rule**. The small local classifier compares word overlap with English and Spanish examples. It can be wrong and abstains on some ambiguous phrases. Select Inspect yourself and prepare a feature. Compare it with the example library. A conflict offers a choice. Keeping the local rule produces no patch. Proposing the incoming one still needs local approval. If a recipient sent you a feature, paste it in Feature JSON instead of creating one.
+
+The page works without network requests. It embeds the compiled registry. Keep descriptions fictional. A model hosted by a client could see text supplied to that client. To check the page with Playwright and Chromium available, run `CHROMIUM=$(command -v chromium) node --test test/browser.mjs` from this package.
+
+### Exchange files
+
 1. **Donor.** Replace the fictional donor in [share.json](samples/share.json) with a counter design and confirm the original rule. Only the selected return mode and its baseline cross the boundary. Save the Markdown or feature output and review it before sharing. Never send a SQLite file, spreadsheet, inventory, backup, target-specific patch or full example folder.
 2. **Recipient.** Paste the feature into [replay.json](samples/replay.json) beside your local design. The simulation uses synthetic loan numbers. Compare a walk-in, duplicate checkout, late return and return at another counter. A replay is a prediction, not a database test.
 3. **Review.** Use [review.json](samples/review.json). The shared baseline is shelf, the donor suggests inspect and the recipient already requires quarantine. The result is a conflict with no patch. Preserve the local rule with `"resolution": "keep"`. Choosing `"resolution": "adopt"` in the request explicitly asks for a proposal to change the return rule. Membership is never editable here. Always use the current local design and the revision you originally reviewed.
@@ -29,11 +37,11 @@ Shelf allows immediate reuse. Inspect holds an item for the lending counter. Qua
 
 ## Use another client
 
-The same operations are available through four interfaces. Each consumes a JSON object with exactly the fields shown in the samples. Keep packets under 16 KiB.
+The same operations are available through four interfaces. Each consumes a JSON object with exactly the fields shown in the samples. For `desk_suggest`, send only `{"goal":"Check for damage"}`. Keep packets under 16 KiB.
 
 - **Module.** Import `invoke` and `operations` from `dist/index.js`. Call `invoke("desk_review", input)` to obtain the comparison.
 - **CLI.** Send one object on stdin. By default the result is JSON. The flags above extract one field. Refused requests return a nonzero exit code.
-- **API.** Pass a Fetch `Request` to the exported `handle` function. Use POST, `application/json` and `/operations/desk_review`, `/operations/desk_share` or `/operations/desk_replay`. No HTTP server starts. A host must provide its own access controls and input limits.
-- **MCP.** A compatible local client can launch `node` with the absolute path to `dist/mcp.js` as its only argument. Use stdio, initialize, send the initialized notification, list tools and call one of the same three operations. There is no apply tool. Use the file workflow if the client cannot run a local process.
+- **API.** Pass a Fetch `Request` to the exported `handle` function. Use POST, `application/json` and `/operations/desk_review`, `/operations/desk_share` `/operations/desk_replay` or `/operations/desk_suggest`. No HTTP server starts. A host must provide its own access controls and input limits.
+- **MCP.** A compatible local client can launch `node` with the absolute path to `dist/mcp.js` as its only argument. Use stdio, initialize, send the initialized notification, list tools and call one of the same four operations. There is no apply tool. Use the file workflow if the client cannot run a local process.
 
 Client sign-in stays with that client. These operations neither require nor call a model provider. Sending a packet to a hosted client may disclose its contents. Check the client’s data policy and costs first. No compatibility claim is made for a specific provider.

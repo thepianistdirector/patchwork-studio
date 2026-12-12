@@ -14,6 +14,8 @@ const design = object({
 const feature = object({ format: { const: "desk-feature/1" }, base: mode, proposed: mode });
 
 export const operations = [
+  { name: "desk_suggest", description: "Suggest a return rule from a short description. No change is applied.",
+    inputSchema: object({ goal: { type: "string", maxLength: 500 } }) },
   { name: "desk_share", description: "Select a return rule for sharing. Exclude the counter identity and records.",
     inputSchema: object({ original: mode, donor: design, include: { type: "array", items: { const: "returnMode" }, minItems: 1, maxItems: 1 } }) },
   { name: "desk_review", description: "Compare a local rule with the shared baseline. Return a proposal, never apply it.",
@@ -94,10 +96,38 @@ function replay(local: ReturnType<typeof readDesign>, proposed: Mode) {
   } };
 }
 
+// Nearest example by cosine similarity on binary word vectors. No learning from user inputs.
+const phrases: Record<Mode, string[]> = {
+  shelf: ["put straight back on shelf", "immediate reuse", "devolver al estante"],
+  inspect: ["inspect each item before reuse", "check for damage", "revisar antes de prestar"],
+  quarantine: ["only at the original counter", "return to lending desk only", "solo en el mostrador original"]
+};
+function suggest(goal: unknown) {
+  if (typeof goal !== "string" || goal.length > 500) throw Error("Use a short description.");
+  const words = (text: string) => new Set(text.toLowerCase().match(/[\p{L}]+/gu) ?? []);
+  const asked = words(goal);
+  const uncertain = { suggestion: null, reason: "Choose a rule manually. The description is ambiguous." };
+  if (["no", "never", "not", "without", "sin", "nunca", "don", "except"].some(word => asked.has(word))) {
+    return uncertain;
+  }
+  const ranked = modes.map(name => {
+    const strongest = Math.max(...phrases[name].map(example => {
+      const sample = words(example);
+      const matches = [...sample].filter(w => asked.has(w)).length;
+      return matches / Math.sqrt(sample.size * Math.max(asked.size, 1));
+    }));
+    return { name, strongest };
+  }).sort((a,b) => b.strongest - a.strongest);
+  const first = ranked[0]!;
+  if (first.strongest < 0.55 || first.strongest - ranked[1]!.strongest < 0.15) return uncertain;
+  return { suggestion: first.name, reason: "Nearest local example. Check the selection before sharing." };
+}
+
 export function invoke(name: string, data: unknown): Dict {
   const operation = operations.find(op => op.name === name);
   if (!operation) throw Error("Unknown operation.");
   const input = fields(data, operation.inputSchema);
+  if (name === "desk_suggest") return suggest(input.goal);
   if (name === "desk_share") return share(input);
   const local = readDesign(input.local);
   const packet = fields(input.feature, feature);

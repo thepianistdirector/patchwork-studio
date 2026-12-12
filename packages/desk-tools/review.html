@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Compare return rules · Patchwork Studio</title>
+<style>
+*{box-sizing:border-box}
+body{background:#f6f4ec;color:#203b38;font:16px/1.5 system-ui;margin:0}
+main{max-width:1120px;width:92%;margin:2rem auto;display:grid;gap:1rem}
+article{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;align-items:start}
+section{background:#fffefa;border:1px solid #d1d7ca;border-radius:1rem;display:grid;gap:1rem;padding:1.5rem;min-width:0}
+h1,h2,p{margin:0}
+h1,h2{font: bold clamp(1.75rem,4vw,2.7rem) Georgia;letter-spacing:-.035em}
+h2{font-size:1.55rem}
+small{color:#705337;text-transform:uppercase;font-weight:bold;letter-spacing:.1em}
+label{font-weight:650;display:grid;gap:.35rem;min-width:0}
+input,textarea,select,button{font:inherit;padding:.65rem;border:1px solid #78877a;min-height:44px;border-radius:.55rem;color:inherit;background:white;min-width:0;max-width:100%;width:100%}
+textarea{font: .9rem/1.35 monospace;resize:vertical}
+button{font-weight:650;cursor:pointer}
+button:hover{background:#efefde}
+.primary,.primary:hover{background:#145641;color:white}
+:focus-visible{outline:3px solid #b64124;outline-offset:3px}
+[role=alert]:not(:empty){color:#922e19;background:#ffe8d7;padding:.8rem}
+#report:not(:empty){padding:.75rem;background:#e2efe8}
+:empty:is(p){display:none}
+@media(max-width:780px){article{grid-template-columns:minmax(0,1fr)}section{padding:1rem}}
+</style>
+<main>
+  <small>Patchwork Studio · Offline review</small>
+  <h1>Share a rule, keep your records</h1>
+  <p>Start with a fictional example. Only the feature JSON travels between desks. No network, database or account is needed.</p>
+  <p role="alert" id="error"></p>
+  <article>
+    <section>
+      <h2>1. Choose the improvement</h2>
+      <label>Describe a return<input maxlength="500" id="goal" value="Check for damage"></label>
+      <button id="suggest">Suggest a rule</button>
+      <p id="reason" role="status"></p>
+      <label>Original rule<select id="base"></select></label>
+      <label>Proposed rule<select id="mode"></select></label>
+      <button id="make" class="primary">Prepare feature</button>
+      <label>Feature JSON<textarea id="feature" rows="5" spellcheck="false"></textarea></label>
+      <p>Share this text or paste a feature from a different desk here. Review the original rule with the sender.</p>
+    </section>
+    <section>
+      <h2>2. Check your local rules</h2>
+      <label>Local design<textarea id="local" rows="7" spellcheck="false"></textarea></label>
+      <button class="primary" id="compare">Compare rules</button>
+      <p role="status" id="report"></p>
+      <div id="choices" hidden>
+        <button id="keep">Keep local rule</button>
+        <button id="adopt">Propose incoming rule</button>
+      </div>
+      <label>Patch for the operator<textarea readonly id="patch" rows="6"></textarea></label>
+      <p>Copy the patch to the intended counter. Preview it there and decide whether to apply. This page cannot save changes to a desk.</p>
+    </section>
+  </article>
+</main>
+<script type="module">
+/* registry */
+const el = id => document.getElementById(id);
+const labels = { shelf:"Shelf · reuse immediately", inspect:"Inspect · check before reuse", quarantine:"Quarantine · only at the original counter" };
+for (const name of ["base", "mode"]) {
+  for (const [key, label] of Object.entries(labels)) el(name).add(new Option(label, key));
+}
+el("mode").value = "inspect";
+const stringify = value => JSON.stringify(value, null, 2);
+const example = { format:"desk-design/1", target:"12345678-1234-4234-a234-123456789abc",
+  revision:4, membersOnly:true, returnMode:"quarantine" };
+el("local").value = stringify(example);
+
+function resetReview() {
+  el("choices").hidden = true;
+  el("patch").value = el("report").textContent = el("error").textContent = "";
+}
+function action(work) {
+  resetReview();
+  try { work(); }
+  catch (e) { el("error").textContent = e instanceof SyntaxError ? "Check the JSON in both fields." : e.message; }
+}
+function resetFeature() {
+  el("feature").value = "";
+  el("reason").textContent = "";
+  resetReview();
+}
+for (const id of ["base","mode","goal"]) el(id).oninput = resetFeature;
+for (const id of ["feature","local"]) el(id).oninput = resetReview;
+el("suggest").onclick = () => action(() => {
+  resetFeature();
+  const guess = invoke("desk_suggest", {goal:el("goal").value});
+  el("mode").value = guess.suggestion ?? "";
+  el("reason").textContent = guess.reason;
+});
+el("make").onclick = () => action(() => {
+  const output = invoke("desk_share", { original: el("base").value, include:["returnMode"],
+    donor:{...example, returnMode:el("mode").value} });
+  el("feature").value = stringify(output.feature);
+});
+function compare(resolution) {
+  action(() => {
+    const local = JSON.parse(el("local").value);
+    const feature = JSON.parse(el("feature").value);
+    const result = invoke("desk_review", { local, feature, resolution, expectedRevision:local.revision });
+    const replay = invoke("desk_replay", { local, feature });
+    const intro = { conflict:"Both desks changed the rule. Choose which to keep.",
+      proposed:"Proposal ready for review.", unchanged:"Already in use.", kept:"Kept your local rule." };
+    el("report").textContent = intro[result.outcome] + " Guest checkout remains " +
+      (replay.guest === "allow" ? "allowed" : "blocked") + ". Return at the other counter would change from “" +
+      replay.otherCounter.before + "” to “" + replay.otherCounter.after + "”.";
+    el("choices").hidden = result.outcome !== "conflict";
+    if (result.patch) el("patch").value = stringify(result.patch);
+  });
+}
+el("compare").onclick = () => compare();
+el("keep").onclick = () => compare("keep");
+el("adopt").onclick = () => compare("adopt");
+</script>
+</html>

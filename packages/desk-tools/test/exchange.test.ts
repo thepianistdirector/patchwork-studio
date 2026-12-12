@@ -62,7 +62,7 @@ it("can resume a CLI handoff over MCP and return the same decision as the callab
   const results = child.stdout.trim().split("\n").map(line => JSON.parse(line));
   expect(results).toHaveLength(4);
   expect(results[0].result.protocolVersion).toBe("2025-06-18");
-  expect(results[1].result.tools.map((t: { name: string }) => t.name)).toEqual(["desk_share", "desk_review", "desk_replay"]);
+  expect(results[1].result.tools.map((t: { name: string }) => t.name)).toEqual(["desk_suggest", "desk_share", "desk_review", "desk_replay"]);
   expect(results[2].result.structuredContent).toEqual(expected);
   expect(results[3].error.code).toBe(-32602);
 });
@@ -79,4 +79,15 @@ it("reports a bad CLI packet without printing any data", () => {
   expect(result.status).toBe(1);
   expect(result.stderr).not.toContain("River");
   expect(result.stdout).toBe("");
+});
+
+it("suggests a return rule locally, abstains on ambiguity and never exports free text", () => {
+  const input = { goal: "Inspect each item before reuse for River" };
+  const result = invoke("desk_suggest", input);
+  expect(result.suggestion).toBe("inspect");
+  expect(JSON.stringify(result)).not.toContain("River");
+  expect(invoke("desk_suggest", { goal: "No inspection" }).suggestion).toBeNull();
+  expect(invoke("desk_suggest", { goal: "Add colors" }).suggestion).toBeNull();
+  expect(invoke("desk_suggest", { goal: "Solo en el mostrador original" }).suggestion).toBe("quarantine");
+  expect(JSON.parse(cli("desk_suggest", input).stdout)).toEqual(result);
 });
