@@ -110,3 +110,19 @@ it("keeps a restricted return at its original counter", () => {
   expect(db.state().items[0]?.loan).toBe(loan);
   db.close();
 });
+
+it("does not suggest unrelated columns when the sheet gives no evidence", () => {
+  expect(infer("ZZZ,YYY\nx,y")).toMatchObject({ id: -1, name: -1 });
+  expect(infer("ZZZ,Item\nx,y")).toMatchObject({ id: -1, name: 1 });
+});
+
+it("refuses to pair a restored database with a different inventory", () => {
+  const file = join(temp(), "desk.sqlite");
+  const db = openLedger(file, items);
+  db.run(first);
+  db.close();
+  expect(() => openLedger(file, [{ id: "A1", name: "Different" }, items[1]!])).toThrow(/inventory/);
+  const same = openLedger(file, items);
+  expect(same.state().items[0]?.borrower).toBe("River");
+  same.close();
+});

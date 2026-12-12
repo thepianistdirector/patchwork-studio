@@ -30,6 +30,15 @@ test("correct a suggested column, stop Studio and reconcile two desks", async t 
   await page.goto(editor.url);
   await page.getByText(/Row 3 repeats/).waitFor();
   assert(await button(page, "Export independent app").isDisabled());
+  const sheet = page.locator("#csv");
+  const sample = await sheet.inputValue();
+  await sheet.fill("ZZZ,YYY\nx,y");
+  await button(page, "Suggest columns").click();
+  await page.getByText(/No close match/).waitFor();
+  assert(await button(page, "Export independent app").isDisabled());
+  await sheet.fill(sample);
+  await button(page, "Suggest columns").click();
+  await page.getByText(/Row 3 repeats/).waitFor();
   await page.getByRole("combobox", { name: "Item number" }).selectOption({ index: 1 });
   await page.getByText("A01 · Sewing machine").waitFor();
   await button(page, "Export independent app").click();
@@ -45,7 +54,10 @@ test("correct a suggested column, stop Studio and reconcile two desks", async t 
   await page.getByText(/Membership requirements stay unchanged/).waitFor();
   await button(page, "Apply reviewed change").click();
   await page.getByText(/revision 2/).waitFor();
+  await label(page, "Borrower").fill("Ash");
+  await label(page, "I verified membership").check();
   await label(page, "Borrower").fill("River");
+  assert.equal(await label(page, "I verified membership").isChecked(), false);
   await button(page, "Check out").click();
   await page.getByText(/requires a verified member/).waitFor();
   await label(page, "I verified membership").check();

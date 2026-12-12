@@ -56,7 +56,7 @@ function nearest(headers: string[], labels: string[], skip = -1) {
       if (match > score) { best = i; score = match; }
     }
   });
-  return { column: best, score };
+  return { column: score >= 0.55 ? best : -1, score };
 }
 
 export function infer(csv: string) {

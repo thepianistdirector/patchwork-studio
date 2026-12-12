@@ -39,6 +39,10 @@ async function suggest() {
       result.headers.forEach((h, i) => menu.add(new Option((i + 1) + " · " + h)));
       menu.selectedIndex = column === "number" ? result.id : result.name;
     }
+    if (result.id === -1 || result.name === -1) {
+      el("error").textContent = "No close match for a heading. Choose both columns before exporting.";
+      return;
+    }
     await preview();
   } catch (e) {
     if (version === current) el("error").textContent = e.message;

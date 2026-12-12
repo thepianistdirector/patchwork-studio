@@ -58,6 +58,7 @@ async function act(input, message) {
     clearReview();
   }
 }
+el("borrower").oninput = () => { el("member").checked = false; };
 document.querySelector("form").onsubmit = event => {
   event.preventDefault();
   act({ op: "lend", desk: desk(), item: el("item").value, borrower: el("borrower").value,

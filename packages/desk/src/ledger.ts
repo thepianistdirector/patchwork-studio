@@ -31,8 +31,8 @@ export function openLedger(file: string, inventory: Item[]) {
   const db = new DatabaseSync(file);
   db.exec("PRAGMA busy_timeout=3000");
 
-  function transaction<T>(work: () => T): T {
-    db.exec("BEGIN IMMEDIATE");
+  function transaction<T>(work: () => T, readOnly = false): T {
+    db.exec(readOnly ? "BEGIN" : "BEGIN IMMEDIATE");
     try {
       const result = work();
       db.exec("COMMIT");
@@ -48,6 +48,11 @@ export function openLedger(file: string, inventory: Item[]) {
     transaction(() => {
       if (version() > 2) throw Error("Newer desk format. Keep the original database.");
       if (version()) {
+        const saved = db.prepare("SELECT id,name FROM items ORDER BY rowid").all();
+        if (saved.length !== inventory.length ||
+            saved.some((row, i) => row.id !== inventory[i]?.id || row.name !== inventory[i]?.name)) {
+          throw Error("This database belongs to a different inventory. Restore the matching source folder.");
+        }
         db.prepare("SELECT target,revision FROM rules").all();
         return;
       }
@@ -123,7 +128,7 @@ export function openLedger(file: string, inventory: Item[]) {
   }
 
   return {
-    state,
+    state() { return transaction(state, true); },
     review(desk: Counter, patch: unknown) {
       const before = rule(desk);
       return { before, after: proposedMode(before, patch) };
