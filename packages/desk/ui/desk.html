@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="desk-key" content="DESK_KEY">
+<title>Lending desk</title>
+<link rel="stylesheet" href="/style.css">
+<header class="row split"><div class="row"><span class="quilt"></span><strong>Community tools</strong></div><span class="tag">Standalone · SQLite</span></header>
+<main class="stack">
+  <div class="row split"><h1>Lending desk</h1><button id="reload">Refresh inventory</button></div>
+  <p>One shared inventory. Library loans require membership. The workshop accepts walk-ins.</p>
+  <p role="alert" id="error"></p>
+  <p role="status" id="message" class="notice"></p>
+  <div class="columns">
+    <section class="card stack">
+      <label>Current counter<select id="counter"><option value="library">Library</option><option value="workshop">Workshop</option></select></label>
+      <p class="muted" id="rule"></p>
+      <form class="stack">
+        <label>Item<select id="item"></select></label>
+        <label>Borrower<input id="borrower" maxlength="80"></label>
+        <label class="row" id="check"><input type="checkbox" id="member">I verified membership</label>
+        <button class="primary">Check out</button>
+      </form>
+    </section>
+    <section class="card stack">
+      <div class="row split"><h2>Inventory</h2><small id="count"></small></div>
+      <ul id="list"></ul>
+      <small id="history"></small>
+    </section>
+  </div>
+  <details class="card">
+    <summary>Review a return rule</summary>
+    <div class="stack">
+      <p>Copy this desk design to ask for a change. It contains a random desk reference and its rules. No inventory or borrower names are included.</p>
+      <label>Current design<textarea readonly id="design" rows="7"></textarea></label>
+      <button id="sample">Suggest inspection after return</button>
+      <label>Proposed change<textarea id="patch" rows="6"></textarea></label>
+      <button id="review">Preview change</button>
+      <p id="diff" aria-live="polite"></p>
+      <button id="apply" class="primary" disabled>Apply reviewed change</button>
+    </div>
+  </details>
+  <small>Local exercise for trusted operators. Counter selection is not a login. Use fictional names.</small>
+</main>
+<script src="/screen.js"></script>
+</html>

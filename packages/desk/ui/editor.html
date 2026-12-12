@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="desk-key" content="DESK_KEY">
+<title>Make a lending desk · Patchwork Studio</title>
+<link rel="stylesheet" href="/style.css">
+<header class="row split"><div class="row"><span class="quilt"></span><strong>Patchwork Studio</strong></div><span class="tag">Local example</span></header>
+<main class="stack">
+  <h1>From sheet to lending desk</h1>
+  <p>Choose two columns. Take home a working app with a shared inventory for two counters.</p>
+  <div class="columns">
+    <section class="card stack">
+      <span class="tag">01 / Inventory</span>
+      <h2>Start with your sheet</h2>
+      <label>Open CSV<input type="file" id="file" accept=".csv,text/csv"></label>
+      <label>Or edit the sample<textarea id="csv" rows="5" spellcheck="false">ID,Barcode,Item,Contact
+Tools,A01,Sewing machine,River
+Tools,A02,Hand drill,Ash
+Games,B01,Chess set,Sage</textarea></label>
+      <p class="muted">Use fictional data. The local assistant compares header names on this computer. No cloud calls.</p>
+      <button id="infer">Suggest columns</button>
+    </section>
+    <section class="card stack">
+      <span class="tag">02 / Review before export</span>
+      <h2>Which number identifies one copy?</h2>
+      <p class="muted" id="why">Review the suggested columns. A category can repeat, a copy number cannot.</p>
+      <div class="row">
+        <label>Item number<select id="number"></select></label>
+        <label>Item name<select id="name"></select></label>
+      </div>
+      <p role="alert" id="error"></p>
+      <ul id="list"></ul>
+      <p id="summary" class="muted">Only selected item numbers and names go into the export. Check the entire list first.</p>
+      <button class="primary" id="save" disabled>Export independent app</button>
+      <div role="status" class="notice" id="saved" hidden>App saved. Stop the editor. In the new folder, run <code>node app.js</code> and open the local address it prints.</div>
+    </section>
+  </div>
+</main>
+<script src="/screen.js"></script>
+</html>

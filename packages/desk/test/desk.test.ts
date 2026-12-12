@@ -1,0 +1,112 @@
+import { describe, it, expect } from "vitest";
+import { mkdtempSync, readFileSync, existsSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { infer, preview, exportDesk, openLedger } from "../src/index.js";
+
+const sheet = 'ID,Barcode,Item,Private\r\nTools,A1,"Drill, blue",Hidden\r\nTools,B2,Saw,Secret';
+const items = [{ id: "A1", name: "Drill, blue" }, { id: "B2", name: "Saw" }];
+const temp = () => mkdtempSync(join(tmpdir(), "desk-"));
+const first = { op: "lend", desk: "library", item: "A1", borrower: "River", member: true };
+const second = { ...first, desk: "workshop", borrower: "Ash", member: false };
+
+describe("sheet review", () => {
+  it("exposes a wrong suggestion, then accepts an explicit correction without copying private columns", () => {
+    const { id, name } = infer(sheet);
+    expect([id, name]).toEqual([0, 2]);
+    expect(() => preview(sheet, id, name)).toThrow(/Row 3/);
+    expect(preview(sheet, 1, name)).toEqual(items);
+    const folder = join(temp(), "app");
+    expect(() => exportDesk(folder, sheet, 0, 2)).toThrow();
+    expect(existsSync(folder)).toBe(false);
+    exportDesk(folder, sheet, 1, 2);
+    expect(JSON.parse(readFileSync(join(folder, "inventory.json"), "utf8"))).toEqual(items);
+    expect(() => exportDesk(folder, sheet, 1, 2)).toThrow();
+  });
+  it.each(['id,name\nx,"bad', 'id,name\nx', 'id,name\na,', 'id,name\nx,y\nX,z'])(
+    "rejects invalid or ambiguous input", csv => expect(() => preview(csv, 0, 1)).toThrow());
+  it("keeps quotes, line breaks and leading zeroes", () => {
+    expect(preview('Code,Title\n001,"Four ""tools""\nin a bag"', 0, 1)).toEqual([
+      { id: "001", name: 'Four "tools"\nin a bag' }
+    ]);
+  });
+});
+
+describe("one inventory at two counters", () => {
+  it("rejects duplicate loans and stale returns, including across connections, upgrade and restart", () => {
+    const file = join(temp(), "live.sqlite");
+    const a = openLedger(file, items);
+    const b = openLedger(file, items);
+    expect(() => a.run({ ...first, member: false })).toThrow(/member/);
+    expect(() => a.run({ ...first, borrower: " " })).toThrow(/borrower/);
+    a.run(first);
+    const slip = a.state().items[0]!.loan;
+    expect(slip).toBeTruthy();
+    expect(() => b.run(second)).toThrow(/already/i);
+    const back = { op: "return", desk: "workshop", item: "A1", loan: slip };
+    b.run(back);
+    b.run(second);
+    expect(() => a.run(back)).toThrow(/older/);
+    expect(a.state().history).toBe(3);
+    a.close();
+    b.close();
+    const copy = openLedger(file, items);
+    copy.upgrade();
+    copy.upgrade();
+    expect(copy.state()).toMatchObject({ version: 2, history: 3 });
+    expect(copy.state().items[0]?.borrower).toBe("Ash");
+    expect(() => copy.run(first)).toThrow(/already/i);
+    copy.close();
+  });
+  it("keeps membership local and requires the lending desk to clear a hold", () => {
+    const db = openLedger(":memory:", items);
+    const rule = db.state().desks.library;
+    const patch = { format: "desk-change/1", target: rule.target, baseRevision: 1,
+      changes: { returnMode: "inspect" } };
+    const apply = { op: "apply", desk: "library", patch };
+    expect(() => db.run({ ...apply, patch: { ...patch, changes: { membersOnly: false } } })).toThrow();
+    expect(() => db.run({ ...apply, desk: "workshop" })).toThrow();
+    expect(db.state().desks.library).toEqual(rule);
+    db.run(apply);
+    expect(() => db.run(apply)).toThrow(/stale/);
+    expect(db.state().desks.library).toMatchObject({ membersOnly: true, revision: 2 });
+    db.run(first);
+    db.run({ op: "return", desk: "workshop", item: "A1", loan: db.state().items[0]!.loan });
+    expect(() => db.run(second)).toThrow(/inspect/);
+    expect(() => db.run({ op: "clear", desk: "workshop", item: "A1" })).toThrow();
+    db.run({ op: "clear", desk: "library", item: "A1", loan: db.state().items[0]!.holdLoan });
+    db.run(second);
+    expect(db.state().items[0]?.borrower).toBe("Ash");
+    db.close();
+  });
+});
+
+it("cannot clear a different inspection using a stale screen", () => {
+  const db = openLedger(":memory:", items);
+  const { target } = db.state().desks.library;
+  db.run({ op: "apply", desk: "library", patch: {
+    format: "desk-change/1", target, baseRevision: 1, changes: { returnMode: "inspect" }
+  } });
+  const turn = () => {
+    const loan = db.run(first).items[0]!.loan;
+    db.run({ op: "return", desk: "library", item: "A1", loan });
+    return { op: "clear", desk: "library", item: "A1", loan };
+  };
+  const stale = turn();
+  db.run(stale);
+  turn();
+  expect(() => db.run(stale)).toThrow(/older/);
+  db.close();
+});
+
+it("keeps a restricted return at its original counter", () => {
+  const db = openLedger(":memory:", items);
+  const { target } = db.state().desks.library;
+  db.run({ op: "apply", desk: "library", patch: {
+    format: "desk-change/1", target, baseRevision: 1, changes: { returnMode: "quarantine" }
+  } });
+  const loan = db.run(first).items[0]!.loan;
+  expect(() => db.run({ op: "return", desk: "workshop", item: "A1", loan })).toThrow(/original/);
+  expect(db.state().items[0]?.loan).toBe(loan);
+  db.close();
+});
