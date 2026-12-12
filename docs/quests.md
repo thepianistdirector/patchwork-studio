@@ -8,6 +8,10 @@ Q11 needs Q13, Q27 and Q33. Q12 needs Q27. Their public links still point to can
 
 **Stop at the scope boundary.** Q65 needs a project flag and promotion event. Q92 needs an atomic loan rule. If prerequisites lack these contracts, document the missing interface before implementing. Never bypass the server in a template. Q12 covers archives, Q67 covers CSV. Q38 owns signing, Q40 owns attempts and Q80 owns retries.
 
+## Evidence across milestones
+
+W6 connects PS-Q92 (desk), PS-Q61 (export), PS-Q59 (parity) and PS-Q90 (first use). Q2 connects PS-Q11 (upgrade) and PS-Q12 (restore). For Q4, replay the upgraded desk with 100,000 records and 100 concurrent users on SQLite and Postgres. Check for lost rows or double loans. PS-Q95 covers 10,000 records only. The larger test has no assigned quest. These are evidence links only. All published prerequisites and scopes stay unchanged.
+
 ## History
 
 Q01 merged in [#16](https://github.com/thepianistdirector/patchwork-studio/pull/16). Q02–10 were replaced. The other 32 closed issues were folded into larger briefs. Their original IDs remain in the catalog with a successor. The old draft map is preserved at [fd0b5aba](https://github.com/thepianistdirector/patchwork-studio/blob/fd0b5aba9ad0f6974d710fab56af99243e842c85/tanduna/quarter-plan.json). Do not republish those drafts.

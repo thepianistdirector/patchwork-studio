@@ -70,7 +70,8 @@
       ],
       "publicationId": "tpub_9f3fa49fecca26055312e31b15c0682f",
       "waveId": "wave_5a9cbe97183e5cd6ee1fe0952b0281b7",
-      "publishedName": "Wave 1 · Dec 8–21: Project files and rules you can trust"
+      "publishedName": "Wave 1 · Dec 8–21: Project files and rules you can trust",
+      "deskDemo": "Ask the assistant to map one item and two applicants. Correct a wrong ID before saving."
     },
     {
       "key": "W2",
@@ -110,7 +111,8 @@
       ],
       "publicationId": "tpub_9f3fa49fecca26055312e31b15c0682f",
       "waveId": "wave_a146f833b987a452333ccc65e99c475a",
-      "publishedName": "Wave 2 · Dec 22–Jan 4: Data safe on your own computer"
+      "publishedName": "Wave 2 · Dec 22–Jan 4: Data safe on your own computer",
+      "deskDemo": "Have two desks request one item. Explain the refusal and replay a valid return."
     },
     {
       "key": "W3",
@@ -150,7 +152,8 @@
       ],
       "publicationId": "tpub_9f3fa49fecca26055312e31b15c0682f",
       "waveId": "wave_e8608f80bb15f37bc3a2e1e2eade517a",
-      "publishedName": "Wave 3 · Jan 5–18: Your own Postgres, waitlists and imports"
+      "publishedName": "Wave 3 · Jan 5–18: Your own Postgres, waitlists and imports",
+      "deskDemo": "Preview a volunteer spreadsheet locally. Correct a duplicate ID and confirm that rejected rows wrote nothing."
     },
     {
       "key": "W4",
@@ -190,7 +193,8 @@
       ],
       "publicationId": "tpub_9f3fa49fecca26055312e31b15c0682f",
       "waveId": "wave_0a67e4c39cf5bd02927bc280f8d498c5",
-      "publishedName": "Wave 4 · Jan 19–Feb 1: Sign-up page, messages out, two languages"
+      "publishedName": "Wave 4 · Jan 19–Feb 1: Sign-up page, messages out, two languages",
+      "deskDemo": "Show why a proposed return conflicts with a desk role. Keep the local restriction."
     },
     {
       "key": "W5",
@@ -250,7 +254,8 @@
       ],
       "publicationId": "tpub_9f3fa49fecca26055312e31b15c0682f",
       "waveId": "wave_af48c12cb21c1885c4a91178b5ee92e5",
-      "publishedName": "Wave 5 · Feb 2–15: Coordinators at work, builder begins"
+      "publishedName": "Wave 5 · Feb 2–15: Coordinators at work, builder begins",
+      "deskDemo": "Run an early desk export with Studio stopped. Let another client inspect a record-free design."
     },
     {
       "key": "W6",
@@ -338,7 +343,8 @@
       ],
       "publicationId": "tpub_9f3fa49fecca26055312e31b15c0682f",
       "waveId": "wave_0fd48eae387739e07be910dfe8a4d19f",
-      "publishedName": "Wave 6 · Feb 16–Mar 1: Take your app home"
+      "publishedName": "Wave 6 · Feb 16–Mar 1: Take your app home",
+      "deskDemo": "Rehearse an upgrade and restore on a populated example. Check the loan after a restart."
     },
     {
       "key": "Q2",
@@ -358,7 +364,8 @@
       ],
       "publicationId": "tpub_febef718ba57e255603b33d657c032ac",
       "waveId": "wave_8cf61096b5caee28f460ff299456f24e",
-      "publishedName": "Q2 live-data safety"
+      "publishedName": "Q2 live-data safety",
+      "deskDemo": "Repeat on a second machine with the production storage contract and a different client."
     }
   ],
   "notes": [

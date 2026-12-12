@@ -1,17 +1,21 @@
 # Patchwork Studio
 
-**Build a small app your group can keep.** Imagine a library with one sewing machine and two borrowers. A volunteer picks the fields, tries the checkout form and takes home readable source. When the next volunteer wants a different label, they can edit the app without opening Studio.
+**Turn a spreadsheet into an app your group can keep.** Imagine two libraries sharing a better way to handle returns. Each keeps its own lending rules and borrower records. Each can run and change the app after the original volunteer leaves.
 
 **[Try the working lending desk](https://github.com/thepianistdirector/patchwork-studio/blob/b1a26f93eac958b075a4d5fac058ed81421e5403/examples/lending-desk/README.md)** in [draft #113](https://github.com/thepianistdirector/patchwork-studio/pull/113). Set the borrower label, include notes, correct a blank checkout and export a standalone HTML file. This single-tab example stores fictional loans in the browser. Shared records and the full editor are still ahead.
 
 **On main** you can check an app design and fix a structural error. There is no release. [Library exercise](docs/lending.md) · [Progress](PROGRESS.md) · [Tanduna](https://tanduna.com/projects/patchwork-studio)
 
-## Try a broken checkout form
+The release test goes further. A first-time organizer must adapt the desk, export it, run it without Studio and restore its loans after an upgrade. The browser example covers the handoff only.
 
-Use Node.js 24 LTS and pnpm with the version pinned in [package.json](package.json). CI also targets Node 22. From a new directory, run the following commands.
+[Follow the two-desk walkthrough](docs/handoff.md) · [See the 2036 goal](ROADMAP.md)
+
+## Check a field in a development checkout
+
+Use the documentation branch for this example. The file is absent from the current main branch. Use Node.js 24 LTS and pnpm with the version pinned in [package.json](package.json). CI also targets Node 22. From a new directory, run the following commands.
 
 ```sh
-git clone https://github.com/thepianistdirector/patchwork-studio.git
+git clone --branch docs/ownership-roadmap https://github.com/thepianistdirector/patchwork-studio.git
 cd patchwork-studio
 pnpm install --frozen-lockfile
 pnpm build

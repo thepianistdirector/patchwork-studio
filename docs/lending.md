@@ -8,7 +8,7 @@ A volunteer at the Saturday repair club wants to know who has the sewing machine
 
 ## Try the design today
 
-Follow the [quickstart](../README.md#try-a-broken-checkout-form). The [sample](check-loan.mjs) declares a Loans table and a checkout form. A project file describes an app. It contains no loan records.
+Follow the [quickstart](../README.md#check-a-field-in-a-development-checkout). The [sample](check-loan.mjs) declares a Loans table and a checkout form. A project file describes an app. It contains no loan records.
 
 1. Run `node docs/check-loan.mjs`. The first check deliberately uses the string `"yes"` for a setting that takes a boolean. The path points to the first field of the first table. The second check uses `true`.
 2. Rename Item to Equipment. Leave `f1` intact. The form uses that ID to refer to the field even after a rename.

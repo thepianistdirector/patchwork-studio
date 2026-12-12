@@ -6,7 +6,7 @@ Start with the [library exercise](docs/lending.md). Then try one failing case fr
 
 1. Match the task ID on [Tanduna](https://tanduna.com/projects/patchwork-studio) to the [catalog](tanduna/quests.json) and linked issue. Read the current revision, claims, scope, exclusions, commands and line budget. Preserve the published limits. Check the [known dependency discrepancies](docs/quests.md#proposed-dependency-repairs).
 2. Check merged prerequisites on main and look for overlapping [pull requests](https://github.com/thepianistdirector/patchwork-studio/pulls). An open issue alone cannot establish readiness. Coordinate before touching someone else’s work.
-3. Read [AGENTS.md](AGENTS.md) and the [contribution skill](skills/patchwork-studio-contribution/SKILL.md). Use fictional data. Run the [quickstart](README.md#try-a-broken-checkout-form), then `node scripts/validate-quests.mjs`, `pnpm typecheck` and `pnpm test`.
+3. Read [AGENTS.md](AGENTS.md) and the [contribution skill](skills/patchwork-studio-contribution/SKILL.md). Use fictional data. Run the [quickstart](README.md#check-a-field-in-a-development-checkout), then `node scripts/validate-quests.mjs`, `pnpm typecheck` and `pnpm test`.
 
 ## Pull Request Flow
 

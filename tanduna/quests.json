@@ -8,43 +8,50 @@
       "id": "W1",
       "name": "Repair the signup sheet",
       "dates": "Dec 8–21, 2026",
-      "done_when": "Break a field link, follow its diagnostic, fix the file and reject a forged status before saving."
+      "done_when": "Break a field link, follow its diagnostic, fix the file and reject a forged status before saving.",
+      "desk_demo": "Ask the assistant to map one item and two applicants. Correct a wrong ID before saving."
     },
     {
       "id": "W2",
       "name": "Protect the last seat",
       "dates": "Dec 22, 2026 – Jan 4, 2027",
-      "done_when": "Race two confirmations in SQLite, refresh the grouped list and find one winner and one history entry."
+      "done_when": "Race two confirmations in SQLite, refresh the grouped list and find one winner and one history entry.",
+      "desk_demo": "Have two desks request one item. Explain the refusal and replay a valid return."
     },
     {
       "id": "W3",
       "name": "Move the desk to Postgres",
       "dates": "Jan 5–18, 2027",
-      "done_when": "Replay the race on Postgres, compare committed rows and promote the oldest waiting volunteer after cancellation."
+      "done_when": "Replay the race on Postgres, compare committed rows and promote the oldest waiting volunteer after cancellation.",
+      "desk_demo": "Preview a volunteer spreadsheet locally. Correct a duplicate ID and confirm that rejected rows wrote nothing."
     },
     {
       "id": "W4",
       "name": "Accept a signup from a browser",
       "dates": "Jan 19 – Feb 1, 2027",
-      "done_when": "Correct a bad email, save once and inspect a signed delivery attempt after commit. A timeout must leave the row intact."
+      "done_when": "Correct a bad email, save once and inspect a signed delivery attempt after commit. A timeout must leave the row intact.",
+      "desk_demo": "Show why a proposed return conflicts with a desk role. Keep the local restriction."
     },
     {
       "id": "W5",
       "name": "Hand the list to a coordinator",
       "dates": "Feb 2–15, 2027",
-      "done_when": "Reorder fields visually, sign in, confirm the last seat and reload. A viewer must still be unable to confirm."
+      "done_when": "Reorder fields visually, sign in, confirm the last seat and reload. A viewer must still be unable to confirm.",
+      "desk_demo": "Run an early desk export with Studio stopped. Let another client inspect a record-free design."
     },
     {
       "id": "W6",
       "name": "Leave Studio behind",
       "dates": "Feb 16 – Mar 1, 2027",
-      "done_when": "Run a clean export without the builder, change a label and compare both databases with preview. Try lending the same item twice once the template is ready."
+      "done_when": "Run a clean export without the builder, change a label and compare both databases with preview. Try lending the same item twice once the template is ready.",
+      "desk_demo": "Rehearse an upgrade and restore on a populated example. Check the loan after a restart."
     },
     {
       "id": "Q2",
       "dates": "Mar 2–May 31, 2027",
       "name": "Recover after a mistake",
-      "done_when": "Rehearse an upgrade, reject a damaged backup, then restore a clean archive into an empty database and compare every row and history entry."
+      "done_when": "Rehearse an upgrade, reject a damaged backup, then restore a clean archive into an empty database and compare every row and history entry.",
+      "desk_demo": "Repeat on a second machine with the production storage contract and a different client."
     }
   ],
   "quests": [
