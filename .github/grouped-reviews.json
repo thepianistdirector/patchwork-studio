@@ -1,0 +1,38 @@
+{
+  "repository": "thepianistdirector/patchwork-studio",
+  "pulls": {
+    "111": {
+      "reviewed": "a2e85303898ad88b19822e5c823075877c69e057",
+      "base": "fd0b5aba9ad0f6974d710fab56af99243e842c85",
+      "digest": "384e4b458c3fed91d093103cb08bef761d6c6a607783088e32bee08daf2eaa5f",
+      "opus": "APPROVE",
+      "astra": "FINDINGS",
+      "round": 3,
+      "candidate": "8ba529cb13776d2354586d7d5dd8d24b4d6f8cd3"
+    },
+    "119": {
+      "reviewed": "54bc5452eec2273ff2631858c7e63a161d1a66b6",
+      "base": "fd0b5aba9ad0f6974d710fab56af99243e842c85",
+      "digest": "1d632d9b39c5c2512097dc5861753bf7f4d5cefed5549e019d1fc36b11392047",
+      "opus": "APPROVE",
+      "astra": "CLEAR",
+      "round": 3,
+      "candidate": "54bc5452eec2273ff2631858c7e63a161d1a66b6"
+    }
+  },
+  "sources": {
+    "1": {
+      "opus": "d045913b92661e6ce251b837b2eef33fb864b26a37969d123af1fa30a13cd241",
+      "astra": "51a89c0e5d57b6fb5d01d1d83274b509802135604a97c85e6c06c5484f1613bc"
+    },
+    "2": {
+      "opus": "bb20b053138914c57c222134be835545ed2c9ed4620dff5a88d96920d76b8d57",
+      "astra": "206017d2fa134542b5a2aa6575c30185254d7d1390525107148ca6596f79c5c3"
+    },
+    "3": {
+      "opus": "057de1d3ad16e139bf82bfe7de27e4c61a219b852aadba8c2f2659bc3392724b",
+      "astra": "f6134b165b06e715725baeb86d48a658b29ab1acfc91a9c789435330d80aeeb1"
+    }
+  },
+  "quotaEvidence": "318b494cddb735abd7b139f60b50ae4f143233beec88ee5442ec89c7924f4ab1"
+}
