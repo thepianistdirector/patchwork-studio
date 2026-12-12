@@ -125,7 +125,7 @@ async function correction(record, records, binding, compare) {
 // This path covers Astra-authored work in the approved historical campaign.
 function outagePair(record, records, binding, id) {
   const { author, head, target, base, number, project, models } = binding;
-  if (!absentOrEmpty(record.findings) || !absentOrEmpty(record.unresolved) ||
+  if (binding.floor || !absentOrEmpty(record.findings) || !absentOrEmpty(record.unresolved) ||
       !binding.ownerAuthored || number === 120 || record.mode !== 'neon-quota-outage' || record.repo !== project ||
       record.pull_number !== number || record.target_sha !== target ||
       record.head_sha !== head || record.base_sha !== base ||
@@ -217,6 +217,9 @@ async function decision(records, binding, compare) {
         await correction(rec, records, binding, compare);
       continue;
     }
+    // Preserve all correction checks. Only fresh ordinary votes may recover
+    // after an owner record disappeared, including a removed objection.
+    if (id <= binding.floor) continue;
     if (rec.kind === 'grouped_review' && rec.verdict === 'RECORDED' &&
         rec.reviewer_model === undefined && bound) continue;
     const reviewer = family(models, rec.reviewer_model);
@@ -258,7 +261,61 @@ async function decision(records, binding, compare) {
   return [true, prefix + 'Approved by ' + [...approvals.values()].map(r => r.reviewer_model).join(' + ')];
 }
 
-async function verify({ github, context, core }) {
+// Commit statuses are append-only for a head. A checkpoint can invalidate votes,
+// never supply one. Hash the entire marked prefix so a missing middle record
+// also breaks continuity. No comment text or review details enter the status.
+function checkpoints(records) {
+  const seen = new Map();
+  let chain = '';
+  for (const [id, row] of records) {
+    chain = hash(chain + JSON.stringify([id, row]));
+    seen.set(id, chain);
+  }
+  return seen;
+}
+
+function withdrawnThrough(history, number, seen) {
+  const prefix = 'rb1:' + number + ':';
+  let floor = 0;
+  for (const status of history) {
+    if (status.context !== 'review-bound' || !status.description?.startsWith(prefix)) continue;
+    const match = /^(\d+):(lost|[0-9a-f]{64}) /.exec(status.description.slice(prefix.length));
+    const id = Number(match?.[1]);
+    if (!Number.isSafeInteger(id) || id <= 0) throw Error('Unreadable review checkpoint');
+    if (seen.get(id) !== match[2]) floor = Math.max(floor, id);
+  }
+  return floor;
+}
+
+// A deletion or edit may reach GitHub before the first read of the original.
+// Preserve that boundary even if the policy or history query subsequently fails.
+function changedRecord(context, owner) {
+  if (context.eventName !== 'issue_comment') return;
+  const {comment, action, changes} = context.payload;
+  if (!comment || comment.user?.id !== owner.id) return;
+  const marked = body => typeof body === 'string' && body.trimStart().startsWith(marker);
+  if (!marked(comment.body) && !marked(changes?.body?.from)) return;
+  if (!Number.isSafeInteger(comment.id) || comment.id <= 0) throw Error('Missing comment ID');
+  return {id: comment.id, lost: action !== 'created'};
+}
+
+// Resolve a fork run from the live head, even when its payload lists no PRs.
+// The workflow serializes each selected number with every other wake-up source.
+async function targets({github, context}) {
+  const {eventName, payload, repo} = context;
+  if (eventName === 'issue_comment') {
+    return payload.issue?.pull_request ? [payload.issue.number] : [];
+  }
+  const push = eventName === 'push' && context.ref === 'refs/heads/main' &&
+    payload.ref === context.ref && payload.after === context.sha;
+  const run = payload.workflow_run;
+  if (!push && !(eventName === 'workflow_run' && run?.event === 'pull_request' && sha(run.head_sha))) return [];
+  const open = await github.paginate(github.rest.pulls.list, {...repo, state:'open', per_page:100});
+  return [...new Set(open.filter(pr => push ? pr.base.ref === 'main' : pr.head.sha === run.head_sha)
+    .map(pr => pr.number))];
+}
+
+async function verify({ github, context, core, number }) {
   const repo = context.repo;
   const { payload, sha: trusted } = context;
   const owner = payload.repository.owner;
@@ -270,18 +327,11 @@ async function verify({ github, context, core }) {
   const { pulls, issues, repos } = github.rest;
   const get = async number => (await pulls.get({ ...repo, pull_number: number })).data;
   const open = async () => github.paginate(pulls.list, { ...repo, state: 'open', per_page: 100 });
-  let number;
-  if (context.eventName === 'issue_comment' && payload.issue?.pull_request) {
-    number = payload.issue.number;
-  } else if (context.eventName === 'workflow_run' && payload.workflow_run.event === 'pull_request') {
-    // A completed run is only a wake-up signal. Do not trust the run's PR
-    // numbers, artifacts, conclusion or checkout for the verdict.
-    const trigger = payload.workflow_run.head_sha;
-    if (!sha(trigger)) return;
-    const matches = (await open()).filter(p => p.head.sha === trigger);
-    if (!matches.length) return;
-    number = matches[0].number;
-  } else return;
+  // Re-resolve after waiting for the PR-specific concurrency slot.
+  const selected = await targets({github, context});
+  if (number === undefined && selected.length === 1) [number] = selected;
+  if (!selected.includes(number)) return;
+  if (!Number.isSafeInteger(number) || number <= 0) throw Error('Invalid PR number');
   const pr = await get(number);
   if (pr.number !== number || pr.state !== 'open' || pr.merged) return;
   const head = pr.head.sha;
@@ -294,8 +344,22 @@ async function verify({ github, context, core }) {
   const defaultBranch = payload.repository.default_branch;
   let pass = false;
   let message = 'Could not verify review evidence';
-  let target, records;
+  let target, records, floor = 0;
+  let checkpoint = '';
   try {
+    const change = changedRecord(context, owner);
+    const prefix = 'rb1:' + number + ':';
+    if (change) checkpoint = prefix + change.id + ':lost ';
+    records = await readRecords();
+    const seen = checkpoints(records);
+    const lost = change && (change.lost || !seen.has(change.id));
+    if (!lost && seen.size) {
+      const [last, chain] = [...seen].at(-1);
+      checkpoint = prefix + last + ':' + chain + ' ';
+    }
+    const history = await github.paginate(repos.listCommitStatusesForRef,
+      {...repo, ref:head, per_page:100});
+    floor = Math.max(lost ? change.id : 0, withdrawnThrough(history, number, seen));
     if (pr.base.ref !== defaultBranch || pr.base.repo.full_name !== project) {
       throw new Error('Untrusted revision');
     }
@@ -313,17 +377,24 @@ async function verify({ github, context, core }) {
     const author = declaration(pr, models, owner.id);
     if (!author) message = 'Missing or unsupported author identity or effort';
     else {
-      records = await readRecords();
       [pass, message] = await decision(records, {
-        author, head, base, target, models, archive, github, repo, number, project,
+        author, head, base, target, models, archive, github, repo, number, project, floor,
         ownerAuthored: pr.user.id === owner.id && pr.head.repo?.full_name === project
       }, compare);
     }
     if (pass) {
       const candidates = (await open()).filter(p => p.head.sha === head);
+      const latest = checkpoints(await readRecords());
+      const [last, chain] = [...seen].at(-1);
+      const intact = latest.get(last) === chain;
+      if (!lost && intact && latest.size > seen.size) {
+        // Preserve an objection first observed on the final read, even if
+        // the comment disappears before a subsequent notification runs.
+        const [end, fingerprint] = [...latest].at(-1);
+        checkpoint = prefix + end + ':' + fingerprint + ' ';
+      }
       if (candidates.length !== 1 || candidates[0].number !== number ||
-          await readBranch(defaultBranch) !== trusted ||
-          JSON.stringify([...(await readRecords())]) !== JSON.stringify([...records])) {
+          await readBranch(defaultBranch) !== trusted || !intact || latest.size !== seen.size) {
         pass = false;
         message = 'Ambiguous head or changed evidence';
       }
@@ -339,12 +410,12 @@ async function verify({ github, context, core }) {
     pass = false;
     message = 'PR changed during verification';
   }
-  const description = message.slice(0, 140);
+  const description = (checkpoint + message).slice(0, 140);
   await repos.createCommitStatus({ ...repo, sha: head, state: pass ? 'success' : 'failure',
     context: 'review-bound', description,
     target_url: 'https://github.com/' + repo.owner + '/' + repo.repo + '/actions/runs/' + context.runId });
-  if (!pass) core.setFailed(description);
-  else core.info(description);
+  if (!pass) core.setFailed(message);
+  else core.info(message);
 }
 
-module.exports = { verify, declaration, family, eligible };
+module.exports = { targets, verify, declaration, family, eligible };

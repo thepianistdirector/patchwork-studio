@@ -68,7 +68,8 @@ function preflight(args, read) {
   'No usable review-bound status for this head');
   const run = get('actions/runs/' + id);
   requireCheck(run.id === Number(id) && run.repository?.full_name === repo && run.workflow_id === consumer.id && run.path === workflow && run.head_sha === tip &&
-    ['workflow_run', 'issue_comment'].includes(run.event) && run.status === 'completed' &&
+    (['workflow_run', 'issue_comment'].includes(run.event) ||
+      (run.event === 'push' && run.head_branch === 'main')) && run.status === 'completed' &&
     run.conclusion === status.state, 'No verified default-branch consumer run');
   const current = get('pulls/' + number);
   requireCheck(current.head.sha === pr.head.sha && current.body === pr.body && current.state === 'open' &&
